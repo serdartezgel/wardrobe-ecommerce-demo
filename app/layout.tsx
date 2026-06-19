@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Noto_Serif } from "next/font/google";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils/index";
 
 import "./globals.css";
 
@@ -28,10 +28,11 @@ export default function RootLayout({
         "h-full",
         "antialiased",
         inter.variable,
-        notoSerifHeading.variable
+        notoSerifHeading.variable,
+        "font-sans"
       )}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }
