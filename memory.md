@@ -1,49 +1,37 @@
-# Memory - Features 03 and 04 Prisma Schema and Seed
+# Memory - Feature 05 Root Layout and Providers
 
-Last updated: 2026-06-20 14:45 +03:00
+Last updated: 2026-06-20 15:02 +03:00
 
 ## What was built
 
-Features 03 and 04 are complete. Added `prisma.config.ts`, replaced the placeholder `lib/db/index.ts` with a real Prisma v7 `PrismaClient` plus `PrismaPg` singleton, created `prisma/schema.prisma`, generated the Prisma client under `generated/prisma`, and created/applied migration `prisma/migrations/20260620002836_init/migration.sql`.
+Feature 05 is complete. Added `app/fonts.ts` for Inter and Noto Serif, updated `app/layout.tsx` with root `NuqsAdapter`, `ThemeProvider`, `TooltipProvider`, `NextTopLoader`, and Sonner `Toaster`, and expanded `app/globals.css` with the full Wardrobe semantic token set.
 
-Added reset-first deterministic seed data in `prisma/seed.ts`. The seed uses Faker with `faker.seed(42)` and creates Better Auth-compatible credential accounts, store settings, brands, categories, collections, products, variants, product images, orders, reviews, coupons, promotions, wishlists, and authenticated carts.
+Added Radix shadcn UI primitives `components/ui/dropdown-menu.tsx` and `components/ui/tooltip.tsx`, then created `components/shared/theme-toggle.tsx` for light, dark, and system theme switching.
 
-Updated `context/progress-tracker.md`, `context/ui-registry.md`, `context/library-docs.md`, and `context/code-standards.md`. Installed `@prisma/client` because the generated Prisma v7 client needs that runtime package, while app code still imports Prisma only from `@/generated/prisma/client`.
+Added global fallback and SEO route stubs: `app/error.tsx`, `app/not-found.tsx`, `app/robots.ts`, and `app/sitemap.ts`. Updated `context/library-docs.md`, `context/progress-tracker.md`, and `context/ui-registry.md`. Installed `sonner` because Feature 05 requires the root toaster and the package was missing from the checkout.
 
 ## Decisions made
 
-Deals is static navigation only and is not a `Category`. Active coupons and promotions provide deal data for `/deals`.
+This project is shadcn `radix-luma` with `base: "radix"`. Use Radix `asChild` composition for shadcn triggers, not Base UI `render`. The docs were corrected so the ThemeToggle example and library table no longer imply Base UI for this project.
 
-The seed script is intentionally destructive for demo data: it deletes known tables in dependency order, then reseeds a deterministic dataset.
-
-Reviews include both `Review.status` (`PENDING`, `APPROVED`, `REJECTED`) and `Review.isApproved` so later moderation can support approve and reject without a schema rework.
-
-Prisma CLI config and the seed script explicitly load `.env.local` before `.env`, matching the project's ignored local environment file.
+Feature 05 keeps `robots.ts` and `sitemap.ts` as valid lightweight stubs. Full DB-backed SEO remains Feature 31.
 
 ## Problems solved
 
-Prisma v7 CLI needed network access in this environment to download/use the schema engine. The production build also still requires network access for Google Fonts via `next/font`.
+The earlier architecture pass mistakenly treated the generic shadcn skill's Base UI examples as applicable. The installed `components.json`, `npx shadcn@latest info --json`, and existing `components/ui/button.tsx` confirmed Radix, so the docs and implementation were corrected.
 
-The generated Prisma client requires the `@prisma/client` runtime package even though the project must never import from `@prisma/client` in application code.
-
-`tsx` seed execution needed escalated execution because esbuild spawning was blocked by the sandbox.
-
-Prisma v7 selected row inference was weak inside the seed runtime, so `prisma/seed.ts` uses one narrow `selectedRows<T>()` helper around selected `findMany` results.
+`sonner` was listed as an approved/expected dependency in the context but was not installed. Installing it resolved the root layout import and TypeScript failure.
 
 ## Current state
 
-Verification passed: `npx prisma validate`, `npx prisma migrate status`, `npx prisma generate`, `npx tsx prisma/seed.ts`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` with network access for Google Fonts.
+Verification passed after Feature 05: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`.
 
-Seed output was: 33 users, 10 brands, 56 categories, 80 products, 245 variants, 8 collections, 50 orders, 40 reviews, 5 coupons, and 4 promotions.
-
-Smoke check confirmed `admin@wardrobe.test` has a credential account, `deals` is not a category, and active coupons/promotions exist for the static Deals route. Seeded demo credential accounts use the planned shared demo password documented in the build plan.
-
-`.gitignore` was kept with `generated/` ignored per the user's requested setup, so the generated Prisma client remains a local generated artifact.
+Progress tracker now marks Feature 05 complete and Feature 06 Auth Pages as next. UI registry includes the shared `ThemeToggle` pattern.
 
 ## Next session starts with
 
-Start Feature 05 Root Layout and Providers. Read the required context files first, load the Tailwind and shadcn skills before UI work, then update `app/globals.css`, `app/fonts.ts`, `app/layout.tsx`, `components/shared/theme-toggle.tsx`, `app/error.tsx`, `app/not-found.tsx`, `app/robots.ts`, and `app/sitemap.ts` according to the build plan.
+Start Feature 06 Auth Pages. Read the required context files first, load Better Auth, email/password, shadcn, and Tailwind skills before implementation, then build `/sign-in`, `/sign-up`, and `/forgot-password` with the current Radix shadcn component patterns.
 
 ## Open questions
 
-No product decisions are open. Feature 05 may still need network access during `npm run build` because `next/font` fetches Google Fonts.
+No product decisions are open. Future builds may still need network access for `next/font/google` during `npm run build`.

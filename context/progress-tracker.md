@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 1 — Foundation
-**Last completed:** 04 Seed Script
+**Phase:** Phase 2 — Layout & Shell
+**Last completed:** 05 Root Layout and Providers
 **In progress:** None
-**Next:** 05 Root Layout and Providers
+**Next:** 06 Auth Pages
 
 ---
 
@@ -24,7 +24,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 2 — Layout & Shell
 
-- [ ] 05 Root Layout and Providers
+- [x] 05 Root Layout and Providers
 - [ ] 06 Auth Pages
 - [ ] 07 Shop Layout
 - [ ] 08 Dashboard Layout
@@ -92,6 +92,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-20 - Feature 03 added `@prisma/client` as a runtime dependency for the generated Prisma v7 client, while preserving the project rule that app code imports Prisma types/client only from `@/generated/prisma/client`.
 - 2026-06-20 - Feature 03 added `ReviewStatus` alongside `Review.isApproved` so later review moderation can represent pending, approved, and rejected states without a schema rework.
 - 2026-06-20 - Prisma CLI and seed scripts explicitly load `.env.local` before `.env` so local database values work with the project's ignored environment file.
+- 2026-06-20 - Feature 05 confirmed this project uses shadcn `radix-luma` with `base: "radix"`; custom shadcn trigger composition uses `asChild`, not Base UI `render`.
 
 ---
 
@@ -103,3 +104,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-20 - Feature 02 Better Auth Setup: replaced the temporary `lib/auth/auth.ts` with Better Auth credentials + Google OAuth configuration, added `lib/auth/auth-client.ts`, added `app/api/auth/[...all]/route.ts`, created root `proxy.ts` with Next.js 16 `proxy` export and role redirects, and added local env placeholders in ignored `.env.local`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, `/api/auth/ok` returned `{"ok":true}`, `/api/auth/get-session` returned guest `null`, and `/dashboard` redirected to `/sign-in`.
 - 2026-06-20 - Feature 03 Database Schema: added `prisma.config.ts`, replaced the DB placeholder with a real `PrismaClient` + `PrismaPg` singleton in `lib/db/index.ts`, created the full Prisma v7 schema with Better Auth models and Wardrobe domain models, generated the client at `generated/prisma`, and created/applied migration `20260620002836_init`. Verification passed: `npx prisma validate`, `npx prisma migrate status`, `npx prisma generate`, and `npx tsc --noEmit`.
 - 2026-06-20 - Feature 04 Seed Script: added reset-first deterministic `prisma/seed.ts` using `faker.seed(42)`, seeded Better Auth-compatible credential accounts, store settings, 10 brands, 56 categories, 8 collections, 80 products, 245 variants, 50 orders, 40 reviews, 5 coupons, 4 promotions, wishlists, and carts. Smoke check confirmed `admin@wardrobe.test` has a credential account, `deals` is not a category, and active coupons/promotions exist. Verification passed: `npx tsx prisma/seed.ts`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` with network access for Google Fonts.
+- 2026-06-20 - Feature 05 Root Layout and Providers: added global font definitions, root Nuqs/Theme/Tooltip/Sonner/TopLoader providers, complete Wardrobe semantic Tailwind tokens, Radix shadcn `ThemeToggle`, global error and not-found pages, and initial robots/sitemap metadata routes. Corrected local docs from Base UI `render` examples to Radix `asChild` for this project. Verification passed: `npx tsc --noEmit`, `npm run lint`, and `npm run build` with network access for Google Fonts.

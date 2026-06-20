@@ -884,8 +884,7 @@ Uses `useSyncExternalStore` instead of `useState` + `useEffect`. This is the cor
 import { useSyncExternalStore } from "react";
 import { ComputerIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -919,25 +918,20 @@ export function ThemeToggle() {
   return (
     <Tooltip>
       <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <TooltipTrigger
-              render={
-                <button
-                  aria-label="Toggle theme"
-                  className={cn(
-                    buttonVariants({ variant: "ghost", size: "icon" }),
-                    "relative",
-                  )}
-                  type="button"
-                >
-                  <SunIcon className="scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                  <MoonIcon className="absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-                </button>
-              }
-            />
-          }
-        />
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button
+              aria-label="Toggle theme"
+              className="relative"
+              size="icon"
+              type="button"
+              variant="ghost"
+            >
+              <SunIcon className="scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+              <MoonIcon className="absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuGroup>
             <DropdownMenuItem
@@ -1342,7 +1336,7 @@ This section grows as new libraries are added during implementation. Before addi
 | `pino` + `pino-pretty` | latest | Server-side structured logging |
 | `@hookform/resolvers` | latest | Zod + React Hook Form bridge |
 | `shadcn` | latest | shadcn/ui CLI initialization and component installs |
-| `@base-ui/react` | latest | shadcn base-nova primitive package |
+| `radix-ui` | latest | shadcn radix-luma primitive package |
 | `class-variance-authority` + `clsx` + `tailwind-merge` | latest | shadcn component composition |
 | `tw-animate-css` | latest | shadcn Tailwind v4 animation layer |
 | `@prisma/client` | 7.x | Runtime package required by generated Prisma v7 client |
