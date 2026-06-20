@@ -5,20 +5,31 @@ import { useState } from "react";
 import { CartPanel } from "@/components/shop/layout/cart-panel";
 import { Footer } from "@/components/shop/layout/footer";
 import { Navbar } from "@/components/shop/layout/navbar";
-import type { ShopCategory, ShopUser } from "@/components/shop/layout/types";
+import type {
+  ShopBranding,
+  ShopCategory,
+  ShopUser,
+} from "@/components/shop/layout/types";
 
 type ShopShellProps = {
+  branding: ShopBranding;
   categories: ShopCategory[];
   user: ShopUser;
   children: React.ReactNode;
 };
 
-export function ShopShell({ categories, user, children }: ShopShellProps) {
+export function ShopShell({
+  branding,
+  categories,
+  user,
+  children,
+}: ShopShellProps) {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
       <Navbar
+        branding={branding}
         categories={categories}
         user={user}
         isCartOpen={isCartOpen}
@@ -33,7 +44,7 @@ export function ShopShell({ categories, user, children }: ShopShellProps) {
           {children}
         </main>
       </div>
-      <Footer />
+      <Footer branding={branding} />
     </div>
   );
 }

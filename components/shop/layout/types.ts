@@ -12,3 +12,8 @@ export type ShopUser = {
   image: string | null | undefined;
   role: string;
 } | null;
+
+export type ShopBranding = {
+  name: string;
+  logoUrl: string | null;
+};

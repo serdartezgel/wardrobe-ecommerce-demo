@@ -13,11 +13,13 @@ import {
 type PasswordResetEmailProps = {
   resetUrl: string;
   email: string;
+  storeName: string;
 };
 
 export function PasswordResetEmail({
   resetUrl,
   email,
+  storeName,
 }: PasswordResetEmailProps) {
   return (
     <Html lang="en">
@@ -27,7 +29,8 @@ export function PasswordResetEmail({
         <Container>
           <Heading>Reset your password</Heading>
           <Text>
-            A password reset was requested for your Wardrobe account: {email}
+            A password reset was requested for your {storeName} account:{" "}
+            {email}
           </Text>
           <Text>
             Use the button below to continue. This link expires in 1 hour and
@@ -48,4 +51,5 @@ export function PasswordResetEmail({
 PasswordResetEmail.PreviewProps = {
   resetUrl: "https://example.com/reset-password?token=example",
   email: "customer@example.com",
+  storeName: "Wardrobe",
 } satisfies PasswordResetEmailProps;

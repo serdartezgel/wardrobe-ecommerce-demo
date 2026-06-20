@@ -44,16 +44,18 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 ### AuthCard
 - **File:** `components/shop/auth/auth-card.tsx`
 - **Used on:** Feature 06 auth pages: `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`.
+- **Props:** `storeName: string` — settings-backed brand name rendered above the auth card.
 - **Props:** `title: string` — card heading.
 - **Props:** `description: string` — muted explanatory copy below the heading.
 - **Props:** `children: ReactNode` — auth form or placeholder content.
-- **Key classes:** `min-h-svh`, `bg-muted/30`, `max-w-md`, `font-heading text-3xl font-bold text-foreground`, `text-center`
+- **Key classes:** `min-h-svh`, `bg-muted/30`, `max-w-md`, `font-heading text-3xl font-bold uppercase text-primary`, `text-center`
 - **Notes:** Establishes the centered auth-page shell. Uses one shadcn `Card` per auth page and keeps all form UI inside `CardContent`; future auth pages should reuse this wrapper instead of creating a new centered card layout.
 
 ### SignInForm
 - **File:** `components/shop/auth/sign-in-form.tsx`
 - **Used on:** `/sign-in`.
 - **Props:** `callbackUrl?: string` — safe post-auth redirect target for customer users.
+- **Props:** `storeName: string` — settings-backed brand name for account creation copy.
 - **Key classes:** `flex flex-col gap-6`, `text-sm text-muted-foreground`, `font-medium text-foreground underline-offset-4 hover:text-primary hover:underline`, `cursor-pointer`
 - **Notes:** Client component using React Hook Form, Zod, shadcn `FieldGroup`/`Field`/`FieldLabel`/`FieldError`, Sonner toasts, and `useRouter` from `nextjs-toploader/app`. Credentials redirect by narrowed role; Google OAuth routes through `/auth/callback` so admin/staff still land on `/dashboard`.
 
@@ -74,6 +76,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 ### ShopShell
 - **File:** `components/shop/layout/shop-shell.tsx`
 - **Used on:** Feature 07 `(shop)` layout wrapper.
+- **Props:** `branding: ShopBranding` — settings-backed store name and logo URL for shell branding.
 - **Props:** `categories: ShopCategory[]` — category tree for navigation.
 - **Props:** `user: ShopUser` — simplified session user for shop menus.
 - **Props:** `children: ReactNode` — active shop route content.
@@ -83,12 +86,13 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 ### Navbar
 - **File:** `components/shop/layout/navbar.tsx`
 - **Used on:** Feature 07 shop layout.
+- **Props:** `branding: ShopBranding` — settings-backed store name and logo URL.
 - **Props:** `categories: ShopCategory[]` — category tree for desktop and mobile navigation.
 - **Props:** `user: ShopUser` — controls guest/customer/admin menu items.
 - **Props:** `isCartOpen: boolean` — cart panel state for `aria-expanded`.
 - **Props:** `onCartOpenChange: (open: boolean) => void` — toggles the cart panel.
 - **Key classes:** `sticky top-0 z-50 h-16`, `border-b border-border bg-background`, `absolute left-1/2 -translate-x-1/2`, `font-heading text-2xl font-bold uppercase tracking-normal text-primary`, `cursor-pointer`
-- **Notes:** Three-zone shop nav. Logo is absolutely centered, uppercase, and primary-colored. Right-side icon actions use shadcn `Tooltip`; guest account icon links directly to `/sign-in`, while authenticated customers get Profile, Orders, Addresses, Wishlist, and destructive Sign Out. Account dropdown items use primary-tint focus colors to match the category menus. Theme toggle is desktop-only here and moves to `MobileSidebar` on mobile. User sign-out uses Better Auth client sign-out plus router refresh.
+- **Notes:** Three-zone shop nav. Store name comes from Store Settings, is absolutely centered, uppercase, and primary-colored. Right-side icon actions use shadcn `Tooltip`; guest account icon links directly to `/sign-in`, while authenticated customers get Profile, Orders, Addresses, Wishlist, and destructive Sign Out. Account dropdown items use primary-tint focus colors to match the category menus. Theme toggle is desktop-only here and moves to `MobileSidebar` on mobile. User sign-out uses Better Auth client sign-out plus router refresh.
 
 ### CategoryMenu
 - **File:** `components/shop/layout/category-menu.tsx`
@@ -100,6 +104,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 ### MobileSidebar
 - **File:** `components/shop/layout/mobile-sidebar.tsx`
 - **Used on:** Mobile shop navbar.
+- **Props:** `branding: ShopBranding` — settings-backed store name and logo URL.
 - **Props:** `categories: ShopCategory[]` — category tree for accordion links.
 - **Props:** `user: ShopUser` — account links for guest/customer state.
 - **Props:** `children: ReactNode` — hamburger trigger.
@@ -109,6 +114,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 ### SearchDrawer
 - **File:** `components/shop/layout/search-drawer.tsx`
 - **Used on:** Shop navbar search action.
+- **Props:** `storeName: string` — settings-backed name used in the accessible sheet title.
 - **Props:** `children: ReactNode` — search icon trigger.
 - **Key classes:** `mx-auto`, `max-w-screen-2xl`, `px-4 py-6 md:px-6 lg:px-8`, `h-12 text-base`, `cursor-pointer`
 - **Notes:** Uses shadcn `Sheet` from the top because global search is a focused action. The search icon trigger is wrapped with shadcn `Tooltip`. Auto-focuses the input on open and routes to `/search?q=...`.
@@ -124,16 +130,17 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 ### Footer
 - **File:** `components/shop/layout/footer.tsx`
 - **Used on:** Feature 07 shop layout.
-- **Props:** None.
+- **Props:** `branding: ShopBranding` — settings-backed store name and logo URL.
 - **Key classes:** `bg-muted`, `max-w-screen-2xl`, `px-4 py-10 md:px-6 lg:px-8`, `font-heading text-2xl font-bold`, `text-sm leading-6 text-muted-foreground`, `grid gap-8`
-- **Notes:** Professional placeholder footer with brand copy, Help/About/Policies link groups, newsletter email field, and icon buttons. Links are intentionally placeholder routes until their pages exist.
+- **Notes:** Professional placeholder footer with settings-backed store name, Help/About/Policies link groups, newsletter email field, and icon buttons. Links are intentionally placeholder routes until their pages exist.
 
 ### DashboardSidebar
 - **File:** `components/dashboard/layout/sidebar.tsx`
 - **Used on:** Feature 08 dashboard layout.
+- **Props:** `branding: StoreBranding` — settings-backed store name and logo URL.
 - **Props:** `role: "admin" | "staff"` — controls admin-only navigation visibility.
 - **Key classes:** `h-14`, `border-b border-sidebar-border`, `border-t border-sidebar-border p-3`, `group-data-[collapsible=icon]:p-2`, `group-data-[collapsible=icon]:hidden`, `bg-primary/10 text-primary`
-- **Notes:** Composes the shadcn `Sidebar` primitive with `collapsible="icon"` and delegates nav item filtering to `DashboardSidebarNav`. The sidebar header height matches the dashboard header in expanded and icon modes, the collapsed header shows the `W` brand mark, and the footer toggle uses a visible `Collapse Sidebar` label when expanded.
+- **Notes:** Composes the shadcn `Sidebar` primitive with `collapsible="icon"` and delegates nav item filtering to `DashboardSidebarNav`. The sidebar header height matches the dashboard header in expanded and icon modes, the expanded/collapsed brand reads from Store Settings, and the footer toggle uses a visible `Collapse Sidebar` label when expanded.
 
 ### DashboardSidebarNav
 - **File:** `components/dashboard/layout/sidebar-nav.tsx`
@@ -157,6 +164,53 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `sticky top-0 z-40 h-14`, `border-b border-border bg-background`, `max-w-screen-2xl`, `cursor-pointer`
 - **Notes:** Owns breadcrumb rendering, notification dropdown, and user avatar dropdown. All icon-only controls, including sidebar trigger, theme toggle, notifications, and avatar dropdown, are tooltip-wrapped.
 
+### DataTable
+- **File:** `components/shared/data-table/data-table.tsx`
+- **Used on:** Feature 09 Audit Log table and future dashboard TanStack tables.
+- **Props:** `table: Table<TData>` — fully configured TanStack table instance; wrapper never receives raw rows or columns.
+- **Props:** `toolbarFilters?: ReactNode` — optional table-specific filter controls rendered beside global search.
+- **Key classes:** `flex flex-col gap-4`, `rounded-3xl border border-border bg-card`, `h-24 text-center text-muted-foreground`
+- **Notes:** Pure client render wrapper. Owns the global search input, column visibility dropdown, table shell, empty state, and pagination. Dashboard feature tables must configure TanStack state client-side and pass the table instance in; never use manual pagination/sorting/filtering. Search resets pagination to the first page. Because `reactCompiler: true` is enabled and TanStack Table exposes compiler-incompatible mutable APIs, shared table files use `use no memo` so table state updates render visually.
+
+### SettingsTabs
+- **File:** `components/dashboard/settings/settings-tabs.tsx`
+- **Used on:** Feature 09 `/dashboard/settings`.
+- **Props:** `activeTab: "general" | "tax-shipping" | "audit-log"` — active URL-backed tab.
+- **Props:** `children: ReactNode` — server-rendered content for the active tab only.
+- **Key classes:** `w-full justify-start overflow-x-auto`, `mt-4`
+- **Notes:** Uses shadcn Tabs with Link-backed triggers for `?tab=general`, `?tab=tax-shipping`, and `?tab=audit-log`. The page branches on the active tab before fetching, so hidden tab content is not mounted or fetched.
+
+### GeneralSettingsForm
+- **File:** `components/dashboard/settings/general-settings-form.tsx`
+- **Used on:** Feature 09 General settings tab.
+- **Props:** `settings: StoreSettingsView` — singleton store settings with parsed shipping tiers.
+- **Key classes:** `flex flex-col gap-3`, `size-20`, `rounded-3xl border border-border bg-muted`, `w-80 max-w-full`, `pb-6`, `justify-end border-t`
+- **Notes:** Full shadcn Card composition with React Hook Form, Zod, Field/FieldLabel/FieldError, Sonner toasts, and disabled submit spinner. Logo preview uses Next Image with `unoptimized`; upload is attempted only when a file is selected and R2 env values exist. Logo file input uses a visually hidden native input with a fixed-width outline button label and truncated filename line.
+
+### TaxShippingForm
+- **File:** `components/dashboard/settings/tax-shipping-form.tsx`
+- **Used on:** Feature 09 Tax & Shipping settings tab.
+- **Props:** `settings: StoreSettingsView` — current tax percent and parsed shipping tiers.
+- **Key classes:** `flex flex-col gap-3`, `rounded-3xl border border-border p-3`, `pb-6`, `justify-end border-t`
+- **Notes:** Uses React Hook Form `useFieldArray` for shipping tiers. Fee and free-over inputs are stored in cents to match checkout calculations and `shippingTiersJson`.
+
+### ShippingTierRow
+- **File:** `components/dashboard/settings/shipping-tier-row.tsx`
+- **Used on:** Feature 09 Tax & Shipping settings tab.
+- **Props:** `control: Control<TaxShippingSettingsInput>` — React Hook Form control.
+- **Props:** `index: number` — field array row index.
+- **Props:** `canRemove: boolean` — disables removing the final required tier.
+- **Props:** `onRemove: () => void` — removes this field array row.
+- **Key classes:** `grid gap-3 rounded-3xl border border-border p-3`, `md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto]`
+- **Notes:** Compact editable row with token borders and rounded radius matching dashboard cards. Numeric inputs intentionally store cents, not dollars.
+
+### AuditLogTable
+- **File:** `components/dashboard/settings/audit-log-table.tsx`
+- **Used on:** Feature 09 Audit Log settings tab.
+- **Props:** `data: AuditLogRow[]` — audit rows with resolved actor display name.
+- **Key classes:** `font-medium`, `text-xs text-muted-foreground`, `max-h-80 overflow-auto rounded-3xl bg-muted p-4`, `w-36`
+- **Notes:** First consumer of shared `DataTable`. Uses TanStack client-side sort/search/pagination, explicit global search across audit fields, a role dropdown filter, reset control, role badge display, and a shadcn Dialog for before/after JSON details.
+
 ---
 
 ## Update Log
@@ -173,3 +227,7 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-20 | ShopShell, Navbar, CategoryMenu, MobileSidebar, SearchDrawer, CartPanel, Footer | Feature 07 added | Storefront shell with sticky nav, category navigation, modal search, custom non-modal cart panel, and professional placeholder footer. |
 | 2026-06-20 | DashboardSidebar, DashboardSidebarNav, DashboardHeader | Feature 08 added | Dashboard shell with shadcn Sidebar, breadcrumb header, notifications, role-gated nav, and tooltip-wrapped icon controls. |
 | 2026-06-20 | DashboardSidebar, DashboardSidebarNav, DashboardSidebarToggle, DashboardHeader | Feature 08 polished | Desktop sidebar trigger moved into the sidebar footer with a visible label, collapsed sidebar brand shows `W`, sidebar header height matches the dashboard header, and nav states preserve sidebar-primary transparency styling. |
+| 2026-06-21 | DataTable, SettingsTabs, GeneralSettingsForm, TaxShippingForm, ShippingTierRow, AuditLogTable | Feature 09 added | Admin settings page with URL-backed lazy tabs, settings forms, reusable dashboard table wrapper, and audit-log JSON dialog. |
+| 2026-06-21 | AuthCard, SignInForm, ShopShell, Navbar, MobileSidebar, SearchDrawer, Footer, DashboardSidebar, GeneralSettingsForm, TaxShippingForm | Feature 09 polished | Store settings name now drives visible shop/dashboard/auth branding, and settings form content has extra bottom padding before card footers. |
+| 2026-06-21 | GeneralSettingsForm | Feature 09 polished | Logo upload now uses a fixed-width button-style file picker with a stable truncated filename line. |
+| 2026-06-21 | DataTable, AuditLogTable | Feature 09 fixed | Audit log search and column visibility are explicitly wired, the audit table now includes a role filter plus reset control, and TanStack table components opt out of React Compiler memoization. |

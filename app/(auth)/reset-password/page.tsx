@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 
 import { AuthCard } from "@/components/shop/auth/auth-card";
 import { Button } from "@/components/ui/button";
+import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 
 export const metadata: Metadata = {
   title: "Reset password",
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
     follow: false,
   },
 };
+
+export const dynamic = "force-dynamic";
 
 type ResetPasswordPageProps = {
   searchParams: Promise<{
@@ -23,10 +26,12 @@ export default async function ResetPasswordPage({
   searchParams,
 }: ResetPasswordPageProps) {
   const { token, error } = await searchParams;
+  const branding = await getStoreBranding();
   const hasValidToken = Boolean(token) && !error;
 
   return (
     <AuthCard
+      storeName={branding.name}
       title="Reset password"
       description={
         hasValidToken

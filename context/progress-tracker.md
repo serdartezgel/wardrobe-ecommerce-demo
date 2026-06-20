@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 2 — Layout & Shell
-**Last completed:** 08 Dashboard Layout
+**Phase:** Phase 3 — Settings & Config
+**Last completed:** 09 Settings Page
 **In progress:** None
-**Next:** 09 Settings Page
+**Next:** 10 Dashboard Overview
 
 ---
 
@@ -31,7 +31,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 3 — Settings & Config
 
-- [ ] 09 Settings Page
+- [x] 09 Settings Page
 
 ### Phase 4 — Dashboard Overview
 
@@ -99,6 +99,11 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-20 - Feature 07 deliberately defers authenticated database cart reads and guest-cart merge to Feature 28; the shell cart uses the persisted guest Zustand store only.
 - 2026-06-20 - Feature 07 uses shadcn `Sheet` for the mobile category menu and top search drawer, while the mobile storefront nav stays a lightweight `Sheet` + `Accordion` instead of the dashboard-style Sidebar component.
 - 2026-06-20 - Feature 08 installs and uses the shadcn Sidebar primitive for the dashboard shell; admin-only nav items are filtered out before render for staff, and all icon-only dashboard controls are wrapped with Tooltip.
+- 2026-06-21 - Feature 09 settings tabs are URL-backed with `?tab=general|tax-shipping|audit-log`, and the page only fetches the active tab's data so tab content loads when opened.
+- 2026-06-21 - Feature 09 initializes the R2 storage wrapper but treats missing R2 env values as a friendly configuration error during logo upload; text-only General settings can still save without configured storage.
+- 2026-06-21 - Feature 09 adds settings-specific audit entries for General and Tax/Shipping updates while leaving the broader cross-feature audit logging rollout to Feature 33.
+- 2026-06-21 - Feature 09 store name changes now drive visible storefront, dashboard sidebar, auth page, homepage placeholder, search drawer, footer, and password reset email branding; auth branding pages are forced dynamic so Store Settings changes render at request time, while static root metadata remains the default project title until the SEO feature owns dynamic metadata.
+- 2026-06-21 - Feature 09 logo replacement deletes the previous R2 object after the new logo and settings transaction succeed when the previous URL belongs to the configured R2 public URL.
 
 ---
 
@@ -114,3 +119,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-20 - Feature 06 Auth Pages: added `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` placeholder, and internal `/auth/callback`; created centered auth UI components and React Hook Form/Zod forms wired to Better Auth credentials, Google OAuth, and password reset email requests. Added the minimal Resend/React Email password reset sender required by Better Auth while leaving broader transactional emails for Feature 32. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, local HTTP 200 smoke checks for all auth pages, unauthenticated `/dashboard` proxy redirect, and Better Auth credential sign-in for seeded admin and customer users.
 - 2026-06-20 - Feature 07 Shop Layout: moved the placeholder homepage into the `(shop)` route group, added the storefront shell, sticky navbar, desktop category mega-menu, mobile category/account sheet, top search sheet, custom non-modal cart panel, professional footer, guest cart Zustand store, and `getCategoryTree()` query. Added shadcn primitives for `Sheet`, `NavigationMenu`, `Accordion`, `Badge`, `Avatar`, and `ScrollArea`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`.
 - 2026-06-20 - Feature 08 Dashboard Layout: added the authenticated `(dashboard)` layout with shadcn Sidebar, sticky breadcrumb header, tooltip-wrapped theme/notifications/avatar/sidebar controls, role-gated admin-only nav items, dashboard user menu, and `getDashboardNotifications()` for low-stock variants, pending orders, and pending reviews. Added an empty `/dashboard` page so the shell is renderable before Feature 10 fills the overview content. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`. HTTP smoke tests were intentionally skipped per user instruction.
+- 2026-06-21 - Feature 09 Settings Page: added admin-only `/dashboard/settings` with URL-backed lazy tabs for General, Tax & Shipping, and Audit Log; added R2 storage helpers, settings validations, settings queries/actions, settings-specific audit records, shadcn Tabs/Table/Dialog primitives, and a reusable TanStack `DataTable` wrapper. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+- 2026-06-21 - Feature 09 Settings Page polish: connected Store Settings name to visible app branding across the shop shell, dashboard sidebar, auth pages, homepage placeholder, search drawer, footer, and password reset email content; added bottom padding inside settings card content before footers; and added old-logo R2 cleanup when a replacement logo is uploaded. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+- 2026-06-21 - Feature 09 Settings Page UI polish: replaced the browser-default logo file input with a fixed-width button-style picker and stable truncated filename display. Verification passed: `npx tsc --noEmit`, `npm run lint`, and `git diff --check`.
+- 2026-06-21 - Feature 09 Audit Log table fix: explicitly wired global audit search, added a role filter dropdown, added a reset control for active table filters, and opted TanStack table components out of React Compiler memoization so table state changes render visually. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.

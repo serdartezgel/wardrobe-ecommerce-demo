@@ -3,7 +3,11 @@
 import { TagIcon } from "lucide-react";
 import Link from "next/link";
 
-import type { ShopCategory, ShopUser } from "@/components/shop/layout/types";
+import type {
+  ShopBranding,
+  ShopCategory,
+  ShopUser,
+} from "@/components/shop/layout/types";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import {
   Accordion,
@@ -22,12 +26,14 @@ import {
 } from "@/components/ui/sheet";
 
 type MobileSidebarProps = {
+  branding: ShopBranding;
   categories: ShopCategory[];
   user: ShopUser;
   children: React.ReactNode;
 };
 
 export function MobileSidebar({
+  branding,
   categories,
   user,
   children,
@@ -37,7 +43,7 @@ export function MobileSidebar({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent side="left" className="gap-0 p-0">
         <SheetHeader className="border-b border-border p-4">
-          <SheetTitle className="text-xl font-bold">Wardrobe</SheetTitle>
+          <SheetTitle className="text-xl font-bold">{branding.name}</SheetTitle>
         </SheetHeader>
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
           <nav className="flex flex-col gap-3">

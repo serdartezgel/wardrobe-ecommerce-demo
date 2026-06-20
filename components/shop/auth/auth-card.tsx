@@ -10,12 +10,18 @@ import {
 } from "@/components/ui/card";
 
 type AuthCardProps = {
+  storeName: string;
   title: string;
   description: string;
   children: ReactNode;
 };
 
-export function AuthCard({ title, description, children }: AuthCardProps) {
+export function AuthCard({
+  storeName,
+  title,
+  description,
+  children,
+}: AuthCardProps) {
   return (
     <main className="flex min-h-svh items-center justify-center bg-muted/30 px-4 py-10">
       <div className="flex w-full max-w-md flex-col gap-6">
@@ -23,7 +29,7 @@ export function AuthCard({ title, description, children }: AuthCardProps) {
           href="/"
           className="self-center font-heading text-3xl font-bold uppercase text-primary"
         >
-          Wardrobe
+          {storeName}
         </Link>
         <Card>
           <CardHeader className="text-center">

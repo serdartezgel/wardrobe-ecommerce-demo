@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import type { ShopBranding } from "@/components/shop/layout/types";
 
 const navGroups = [
   {
@@ -35,7 +36,11 @@ const navGroups = [
   },
 ];
 
-export function Footer() {
+type FooterProps = {
+  branding: ShopBranding;
+};
+
+export function Footer({ branding }: FooterProps) {
   return (
     <footer className="mt-auto bg-muted">
       <div className="mx-auto flex max-w-screen-2xl flex-col gap-8 px-4 py-10 md:px-6 lg:px-8">
@@ -45,7 +50,7 @@ export function Footer() {
               href="/"
               className="font-heading text-2xl font-bold uppercase text-primary"
             >
-              Wardrobe
+              {branding.name}
             </Link>
             <p className="max-w-sm text-sm leading-6 text-muted-foreground">
               Multi-brand essentials for sport, travel, and everyday style.
@@ -135,7 +140,7 @@ export function Footer() {
         <Separator />
 
         <div className="flex flex-col gap-2 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>© 2026 Wardrobe. Portfolio demo storefront.</p>
+          <p>© 2026 {branding.name}. Portfolio demo storefront.</p>
           <p>Stripe test mode, transactional emails, and demo inventory.</p>
         </div>
       </div>

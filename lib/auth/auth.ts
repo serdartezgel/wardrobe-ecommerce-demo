@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 
 import { ForbiddenError, UnauthorizedError } from "@/lib/config/http-errors";
 import { prisma } from "@/lib/db";
+import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 import { sendEmail } from "@/lib/email";
 import { PasswordResetEmail } from "@/lib/email/templates/password-reset";
 
@@ -15,11 +16,17 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     sendResetPassword: async ({ user, url }) => {
+      const branding = await getStoreBranding();
+
       await sendEmail(
         {
           to: user.email,
-          subject: "Reset your Wardrobe password",
-          react: PasswordResetEmail({ resetUrl: url, email: user.email }),
+          subject: `Reset your ${branding.name} password`,
+          react: PasswordResetEmail({
+            resetUrl: url,
+            email: user.email,
+            storeName: branding.name,
+          }),
         },
         {
           idempotencyKey: `password-reset/${user.id}/${Date.now()}`,

@@ -32,9 +32,13 @@ import {
 
 type SignInFormProps = {
   callbackUrl?: string;
+  storeName: string;
 };
 
-export function SignInForm({ callbackUrl = "/" }: SignInFormProps) {
+export function SignInForm({
+  callbackUrl = "/",
+  storeName,
+}: SignInFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -154,7 +158,7 @@ export function SignInForm({ callbackUrl = "/" }: SignInFormProps) {
         Continue with Google
       </Button>
       <p className="text-center text-sm text-muted-foreground">
-        New to Wardrobe?{" "}
+        New to {storeName}?{" "}
         <Link
           href={`/sign-up?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`}
           className="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"

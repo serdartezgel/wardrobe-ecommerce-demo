@@ -5,6 +5,7 @@ import { ForbiddenError } from "@/lib/config/http-errors";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import type { Role } from "@/lib/auth/auth";
 import { getDashboardNotifications } from "@/lib/db/queries/notifications.queries";
+import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 
 function getDashboardRole(role: string): Extract<Role, "admin" | "staff"> {
   if (role === "admin" || role === "staff") return role;
@@ -20,11 +21,14 @@ export default async function DashboardLayout({
   requireRole(session, "admin", "staff");
 
   const role = getDashboardRole(session.user.role);
-  const notifications = await getDashboardNotifications();
+  const [notifications, branding] = await Promise.all([
+    getDashboardNotifications(),
+    getStoreBranding(),
+  ]);
 
   return (
     <SidebarProvider>
-      <DashboardSidebar role={role} />
+      <DashboardSidebar branding={branding} role={role} />
       <SidebarInset>
         <DashboardHeader
           notifications={notifications}

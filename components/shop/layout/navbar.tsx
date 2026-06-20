@@ -9,7 +9,11 @@ import { toast } from "sonner";
 import { CategoryMenu } from "@/components/shop/layout/category-menu";
 import { MobileSidebar } from "@/components/shop/layout/mobile-sidebar";
 import { SearchDrawer } from "@/components/shop/layout/search-drawer";
-import type { ShopCategory, ShopUser } from "@/components/shop/layout/types";
+import type {
+  ShopBranding,
+  ShopCategory,
+  ShopUser,
+} from "@/components/shop/layout/types";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +35,7 @@ import { authClient } from "@/lib/auth/auth-client";
 import { useCartSummary } from "@/lib/stores/cart-store";
 
 type NavbarProps = {
+  branding: ShopBranding;
   categories: ShopCategory[];
   user: ShopUser;
   isCartOpen: boolean;
@@ -38,6 +43,7 @@ type NavbarProps = {
 };
 
 export function Navbar({
+  branding,
   categories,
   user,
   isCartOpen,
@@ -53,7 +59,11 @@ export function Navbar({
             <CategoryMenu categories={categories} />
           </div>
           <div className="lg:hidden">
-            <MobileSidebar categories={categories} user={user}>
+            <MobileSidebar
+              branding={branding}
+              categories={categories}
+              user={user}
+            >
               <Button
                 aria-label="Open menu"
                 className="cursor-pointer"
@@ -71,11 +81,11 @@ export function Navbar({
           href="/"
           className="absolute left-1/2 -translate-x-1/2 font-heading text-2xl font-bold uppercase tracking-normal text-primary"
         >
-          Wardrobe
+          {branding.name}
         </Link>
 
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
-          <SearchDrawer>
+          <SearchDrawer storeName={branding.name}>
             <Button
               aria-label="Search"
               className="cursor-pointer"

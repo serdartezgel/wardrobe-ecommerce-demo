@@ -1,8 +1,14 @@
-export default function HomePage() {
+import { getStoreBranding } from "@/lib/db/queries/settings.queries";
+
+export default async function HomePage() {
+  const branding = await getStoreBranding();
+
   return (
     <main className="flex flex-col gap-6">
       <section className="rounded-3xl border border-border bg-card p-6">
-        <p className="text-sm text-muted-foreground">Welcome to Wardrobe</p>
+        <p className="text-sm text-muted-foreground">
+          Welcome to {branding.name}
+        </p>
         <h1 className="mt-2 font-heading text-3xl font-bold text-foreground">
           Shop the latest multi-brand essentials.
         </h1>
