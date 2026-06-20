@@ -197,8 +197,8 @@ Full storefront shell: navbar, mobile sidebar, search drawer, cart drawer, foote
   - Right — search icon (opens top drawer), theme toggle (desktop only), user dropdown (guest: Sign In / Create Account; customer: Profile/Orders/Wishlist/Sign Out), cart icon with count badge
 - Hamburger opens left `Sheet` — category accordion, account links, theme toggle
 - Search icon opens full-width top-sliding drawer with auto-focus input, submits to `/search?q=...`
-- Cart icon opens right `Sheet` (`max-w-md`) — line items with image, name, variant, qty stepper, remove. Subtotal, Checkout CTA.
-- Footer — nav links, brand tagline, social icon row
+- Cart icon opens a custom non-modal cart panel below the sticky navbar — line items with image, name, variant, qty stepper, remove. Subtotal, Checkout CTA. The storefront remains usable while open.
+- Footer — brand tagline, Help/About/Policies placeholder nav links, newsletter signup fields, and icon row
 
 **Logic:**
 
@@ -207,7 +207,7 @@ Full storefront shell: navbar, mobile sidebar, search drawer, cart drawer, foote
 - Create `components/shop/layout/category-menu.tsx` — shadcn `NavigationMenu`, categories fetched server-side, "Deals" always first
 - Create `components/shop/layout/mobile-sidebar.tsx` — shadcn `Sheet` left, shadcn `Accordion` per top-level category
 - Create `components/shop/layout/search-drawer.tsx` — top panel, auto-focus `Input`, submits to `/search?q=...`
-- Create `components/shop/layout/cart-drawer.tsx` — guest reads `useCartItems()`, authenticated reads DB cart via query
+- Create `components/shop/layout/cart-panel.tsx` — guest reads `useCartItems()`; authenticated DB cart and guest merge remain Feature 28
 - Create `components/shop/layout/footer.tsx`
 - Create `lib/stores/cart-store.ts` — exact Zustand v5 `persist` + `useShallow` pattern from `library-docs.md`
 - Create `lib/db/queries/category.queries.ts` — `getCategoryTree()` for navbar

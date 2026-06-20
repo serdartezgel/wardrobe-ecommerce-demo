@@ -58,8 +58,8 @@ Three-zone horizontal bar. Full width, `h-16`, `bg-background`, `border-b border
 **Right zone (left to right):**
 1. Search icon → opens search drawer (slides down from top)
 2. Theme toggle dropdown → light / dark / system (desktop only; on mobile lives in sidebar)
-3. User icon → if authenticated: dropdown (Profile, Orders, Wishlist, Sign Out); if guest: Sign In button
-4. Cart icon → opens cart drawer (slides in from right), shows item count badge when `count > 0`
+3. User icon → if authenticated: dropdown (Profile, Orders, Addresses, Wishlist, destructive Sign Out); if guest: direct link to `/sign-in`
+4. Cart icon → opens custom non-modal cart panel, shows item count badge when `count > 0`
 
 All right-zone icon buttons: `variant="ghost"`, `size="icon"`, `cursor-pointer`.
 
@@ -81,14 +81,25 @@ Triggered by search icon. Slides down from the top of the viewport, full width. 
 
 ### Cart Drawer
 
-Triggered by cart icon. shadcn `Sheet` from the right, `max-w-md`.
+Triggered by cart icon. Use a custom non-modal panel, not shadcn `Sheet` or `Drawer`, so the shop remains usable while the cart is open.
+
+Desktop behavior:
+- Top navbar remains visible and unchanged.
+- Panel lives in the shop content layer below the navbar, aligned to the right.
+- Panel overlays the content without pushing the page or shifting the centered logo.
+- No backdrop, focus trap, or inert main layout.
+
+Mobile behavior:
+- Top navbar remains visible.
+- Panel opens downward from beneath the navbar and can occupy the remaining viewport height.
+- The panel scrolls internally.
 
 Contents:
 - Title "Your Cart" + item count
 - Scrollable line item list (image, name, variant, qty stepper, remove)
 - Subtotal
 - "Checkout" button (primary) and "Continue Shopping" link
-- Guest: shows merge prompt if localStorage cart exists after sign-in
+- Feature 07: guest Zustand cart only; authenticated DB cart and guest merge are completed in Feature 28
 
 ### Footer
 
@@ -342,4 +353,5 @@ Tables on mobile and tablet: wrap in `overflow-x-auto` — never break the layou
 - Never render admin-only sidebar items for staff — conditional render, not hidden with CSS
 - Never use `loading.tsx` — handle loading states inside components with `isPending`
 - Never place the theme toggle in the shop top nav on mobile — it lives in the mobile sidebar
+- Never implement the shop cart as a modal `Sheet` or `Drawer` that disables the underlying storefront
 - Never use a left-sidebar filter layout for shop product grids — always a horizontal filter bar above the grid

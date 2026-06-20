@@ -1,45 +1,43 @@
-# Memory - Feature 06 Auth Pages
+# Memory - Feature 07 Shop Layout
 
-Last updated: 2026-06-20 15:29 +03:00
+Last updated: 2026-06-20 20:38 +03:00
 
 ## What was built
 
-Feature 06 is complete. Added auth route pages for `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`, and internal `/auth/callback` under `app/(auth)`.
+Feature 07 is complete. Added the public storefront shell under `app/(shop)` with `layout.tsx` and moved the home placeholder from root `app/page.tsx` to `app/(shop)/page.tsx`.
 
-Created `components/shop/auth/auth-card.tsx`, `sign-in-form.tsx`, `sign-up-form.tsx`, and `forgot-password-form.tsx` using React Hook Form, Zod, shadcn `Field` primitives, Sonner toasts, Better Auth credentials, and Google OAuth. Added shadcn primitives `card`, `field`, `input`, `label`, `separator`, and `spinner`.
+Created `components/shop/layout/shop-shell.tsx`, `navbar.tsx`, `category-menu.tsx`, `mobile-sidebar.tsx`, `search-drawer.tsx`, `cart-panel.tsx`, `footer.tsx`, and `types.ts`. Added the category tree query in `lib/db/queries/category.queries.ts` and the guest cart Zustand store in `lib/stores/cart-store.ts`.
 
-Added `lib/validations/auth.validation.ts`, `lib/auth/redirect.ts`, `lib/email/index.ts`, and `lib/email/templates/password-reset.tsx`. Updated `lib/auth/auth.ts` with Better Auth `sendResetPassword`, 1-hour reset tokens, and session revocation on password reset. Updated `app/robots.ts`, `.gitignore`, `context/progress-tracker.md`, and `context/ui-registry.md`.
+Added shadcn primitives needed by the layout: `accordion`, `avatar`, `badge`, `navigation-menu`, `scroll-area`, and `sheet`. Updated `context/build-plan.md`, `context/progress-tracker.md`, `context/project-overview.md`, `context/ui-rules.md`, and `context/ui-registry.md`.
 
 ## Decisions made
 
-Better Auth v1.6.19 uses `authClient.requestPasswordReset`, not the stale build-plan `authClient.forgetPassword` wording.
+The cart uses a custom non-modal panel instead of shadcn `Sheet` or `Drawer`, so the shop remains usable while the cart is open. It lives in the content layer below the sticky navbar, opens from the right on desktop, opens downward from under the navbar on mobile, does not push layout, and keeps the top bar visible.
 
-The forgot-password flow is functional only through the email/token handoff in Feature 06. `/reset-password` is intentionally a placeholder that accepts the valid token redirect, while the actual password update form remains out of scope for now.
+Global search uses a modal shadcn `Sheet`, where blocking the page is acceptable. Mobile category navigation uses shadcn `Sheet` plus accordion-style category links.
 
-Google OAuth uses internal `/auth/callback` so customer users can honor `callbackUrl`, while admin and staff users always land on `/dashboard`.
+The navbar keeps the logo absolutely centered, uppercase, and primary-colored. Right-side icon buttons use tooltips. Guest account clicks go directly to `/sign-in`; authenticated customers get a dropdown with Profile, Orders, Addresses, Wishlist, and destructive Sign Out. Account dropdown hover/focus colors match the primary-tint category menu language.
 
-The Resend client is instantiated lazily inside `sendEmail()` so `npm run build` does not fail when `RESEND_API_KEY` is absent. Missing Resend env vars fail only when a reset email is requested.
+The footer includes Help, About, Policies, and newsletter sections with placeholder links. Keep the footer store name as currently edited by the user in `components/shop/layout/footer.tsx`.
 
 ## Problems solved
 
-`next dev` can hit Windows `spawn EPERM` in this environment. Production build and HTTP smoke checks still passed. Local dev log files are now ignored via `.next-dev*.log`.
+shadcn `Sheet` and `Drawer` would both make the main layout unusable while open, so cart behavior was separated from search and sidebar behavior.
 
-`npm run build` initially failed because `new Resend()` threw at module evaluation without an API key. Lazy construction fixed the build.
+The account dropdown no longer appears for signed-out users, which avoids showing unavailable account links before authentication.
 
-Lucide does not provide a Google brand icon in this installed version, so the Google OAuth buttons use `LogInIcon`.
+`next dev` can still hit the known Windows `spawn EPERM` issue in this environment. Build verification remains the reliable check.
 
 ## Current state
 
-Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, `git diff --check`, local HTTP 200 checks for `/sign-in`, `/sign-up`, `/forgot-password`, and `/reset-password`, unauthenticated `/dashboard` proxy redirect, and Better Auth credential sign-in for seeded admin and customer users.
+Feature 07 is ready to continue from. TypeScript, lint, production build, and diff hygiene passed during the feature work. A later polish pass also passed `npx tsc --noEmit`, `npm run lint`, and `git diff --check`; the only diff-check output was LF-to-CRLF warnings on markdown files.
 
-Seeded login examples: `admin@wardrobe.test` and `customer1@wardrobe.test`, both using the seed password already defined in the seed script.
-
-Forgot-password email sending requires `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in local env. No real secret values were saved.
+HTTP smoke testing was intentionally stopped at the user's request. No live smoke result is saved for Feature 07.
 
 ## Next session starts with
 
-Start Feature 07 Shop Layout. Read the required context files first, load shadcn and Tailwind skills, then build the storefront shell: `(shop)/layout.tsx`, navbar, category menu, mobile sidebar, search drawer, cart drawer, footer, guest cart store, and category tree query.
+Start the next planned feature after Feature 07 from `context/build-plan.md` and `context/progress-tracker.md`. Before implementing, restore memory, read the required AGENTS context order, and load any relevant installed library skills.
 
 ## Open questions
 
-No product decisions are open for Feature 06. Future password reset completion should be added when password management/reset form scope is explicitly reached.
+No Feature 07 product decisions are open.

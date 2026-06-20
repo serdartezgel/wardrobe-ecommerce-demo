@@ -111,7 +111,7 @@ Three-zone horizontal bar:
 
 1. **Search icon** — opens a full-width drawer sliding down from the top containing the global search input (submits to `/search?q=...`)
 2. **Theme toggle dropdown** — light / dark / system (desktop only)
-3. **User icon with dropdown** — if authenticated: Profile, Orders, Wishlist, Sign Out; if guest: Sign In, Create Account
+3. **User icon** — if authenticated: dropdown with Profile, Orders, Addresses, Wishlist, Sign Out; if guest: direct link to Sign In
 4. **Cart icon** — opens cart drawer, shows item count badge
 
 ### Storefront — mobile

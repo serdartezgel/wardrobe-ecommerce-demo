@@ -71,6 +71,63 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `flex flex-col gap-6`, `text-center`, `text-sm text-muted-foreground`, `font-medium text-foreground underline-offset-4 hover:text-primary hover:underline`, `cursor-pointer`
 - **Notes:** Email-only reset request form. Calls Better Auth `requestPasswordReset` with `/reset-password` as the callback target, then replaces the form with a neutral success message.
 
+### ShopShell
+- **File:** `components/shop/layout/shop-shell.tsx`
+- **Used on:** Feature 07 `(shop)` layout wrapper.
+- **Props:** `categories: ShopCategory[]` — category tree for navigation.
+- **Props:** `user: ShopUser` — simplified session user for shop menus.
+- **Props:** `children: ReactNode` — active shop route content.
+- **Key classes:** `min-h-svh`, `bg-background text-foreground`, `max-w-screen-2xl`, `px-4 md:px-6 lg:px-8`, `py-6`
+- **Notes:** Owns cart panel open state and keeps the cart panel in the content layer below the sticky navbar. Future shop pages should rely on this content wrapper rather than adding their own page-width shell.
+
+### Navbar
+- **File:** `components/shop/layout/navbar.tsx`
+- **Used on:** Feature 07 shop layout.
+- **Props:** `categories: ShopCategory[]` — category tree for desktop and mobile navigation.
+- **Props:** `user: ShopUser` — controls guest/customer/admin menu items.
+- **Props:** `isCartOpen: boolean` — cart panel state for `aria-expanded`.
+- **Props:** `onCartOpenChange: (open: boolean) => void` — toggles the cart panel.
+- **Key classes:** `sticky top-0 z-50 h-16`, `border-b border-border bg-background`, `absolute left-1/2 -translate-x-1/2`, `font-heading text-2xl font-bold uppercase tracking-normal text-primary`, `cursor-pointer`
+- **Notes:** Three-zone shop nav. Logo is absolutely centered, uppercase, and primary-colored. Right-side icon actions use shadcn `Tooltip`; guest account icon links directly to `/sign-in`, while authenticated customers get Profile, Orders, Addresses, Wishlist, and destructive Sign Out. Account dropdown items use primary-tint focus colors to match the category menus. Theme toggle is desktop-only here and moves to `MobileSidebar` on mobile. User sign-out uses Better Auth client sign-out plus router refresh.
+
+### CategoryMenu
+- **File:** `components/shop/layout/category-menu.tsx`
+- **Used on:** Desktop shop navbar.
+- **Props:** `categories: ShopCategory[]` — top-level categories with nested children.
+- **Key classes:** `w-120`, `grid-cols-2 gap-3`, `data-open:bg-primary/10 data-open:text-primary`, `data-popup-open:bg-primary/10 data-popup-open:text-primary`, `hover:bg-primary/10 hover:text-primary`, `rounded-2xl border border-primary/20 bg-primary/10 p-4 hover:bg-primary/15`, `font-heading text-lg font-semibold text-primary`, `text-sm text-muted-foreground`
+- **Notes:** Renders static `/deals` first, then dynamic level-1 categories via shadcn `NavigationMenu`. Open category triggers, dropdown links, and the dropdown hero link use a primary-tinted treatment to make active menus feel more polished while staying token-based. Level-2 and level-3 links are shown inside dropdown panels.
+
+### MobileSidebar
+- **File:** `components/shop/layout/mobile-sidebar.tsx`
+- **Used on:** Mobile shop navbar.
+- **Props:** `categories: ShopCategory[]` — category tree for accordion links.
+- **Props:** `user: ShopUser` — account links for guest/customer state.
+- **Props:** `children: ReactNode` — hamburger trigger.
+- **Key classes:** `border-b border-border p-4`, `flex flex-1 flex-col gap-5 overflow-y-auto p-4`, `rounded-2xl`, `hover:bg-muted`, `text-sm font-medium`
+- **Notes:** Uses shadcn `Sheet` from the left and Radix `Accordion`; does not use the dashboard Sidebar component. Contains the mobile theme toggle.
+
+### SearchDrawer
+- **File:** `components/shop/layout/search-drawer.tsx`
+- **Used on:** Shop navbar search action.
+- **Props:** `children: ReactNode` — search icon trigger.
+- **Key classes:** `mx-auto`, `max-w-screen-2xl`, `px-4 py-6 md:px-6 lg:px-8`, `h-12 text-base`, `cursor-pointer`
+- **Notes:** Uses shadcn `Sheet` from the top because global search is a focused action. The search icon trigger is wrapped with shadcn `Tooltip`. Auto-focuses the input on open and routes to `/search?q=...`.
+
+### CartPanel
+- **File:** `components/shop/layout/cart-panel.tsx`
+- **Used on:** Feature 07 shop layout cart interaction.
+- **Props:** `isOpen: boolean` — controls visibility.
+- **Props:** `onClose: () => void` — closes the panel from buttons and links.
+- **Key classes:** `fixed inset-x-0 top-16 bottom-0`, `md:absolute md:top-4 md:right-4`, `pointer-events-none`, `pointer-events-auto`, `bg-card shadow-xl`, `md:w-105 md:rounded-3xl md:border`, `border-border`
+- **Notes:** Custom non-modal panel, not shadcn `Sheet` or `Drawer`. No backdrop or focus trap; top navbar remains visible; storefront behind the panel stays usable. Reads only the guest Zustand cart in Feature 07.
+
+### Footer
+- **File:** `components/shop/layout/footer.tsx`
+- **Used on:** Feature 07 shop layout.
+- **Props:** None.
+- **Key classes:** `bg-muted`, `max-w-screen-2xl`, `px-4 py-10 md:px-6 lg:px-8`, `font-heading text-2xl font-bold`, `text-sm leading-6 text-muted-foreground`, `grid gap-8`
+- **Notes:** Professional placeholder footer with brand copy, Help/About/Policies link groups, newsletter email field, and icon buttons. Links are intentionally placeholder routes until their pages exist.
+
 ---
 
 ## Update Log
@@ -84,3 +141,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-20 | None | Features 03 and 04 reviewed | Database schema and seed script added no custom UI components. |
 | 2026-06-20 | ThemeToggle | Feature 05 added | Shared Radix shadcn theme menu for light, dark, and system modes. |
 | 2026-06-20 | AuthCard, SignInForm, SignUpForm, ForgotPasswordForm | Feature 06 added | Centered auth shell and Better Auth client forms for credentials, Google OAuth, and reset email requests. |
+| 2026-06-20 | ShopShell, Navbar, CategoryMenu, MobileSidebar, SearchDrawer, CartPanel, Footer | Feature 07 added | Storefront shell with sticky nav, category navigation, modal search, custom non-modal cart panel, and professional placeholder footer. |
