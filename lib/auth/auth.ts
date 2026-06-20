@@ -5,6 +5,8 @@ import { headers } from "next/headers";
 
 import { ForbiddenError, UnauthorizedError } from "@/lib/config/http-errors";
 import { prisma } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
+import { PasswordResetEmail } from "@/lib/email/templates/password-reset";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -12,6 +14,20 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail(
+        {
+          to: user.email,
+          subject: "Reset your Wardrobe password",
+          react: PasswordResetEmail({ resetUrl: url, email: user.email }),
+        },
+        {
+          idempotencyKey: `password-reset/${user.id}/${Date.now()}`,
+        }
+      );
+    },
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
   },
   socialProviders: {
     google: {

@@ -1,37 +1,45 @@
-# Memory - Feature 05 Root Layout and Providers
+# Memory - Feature 06 Auth Pages
 
-Last updated: 2026-06-20 15:02 +03:00
+Last updated: 2026-06-20 15:29 +03:00
 
 ## What was built
 
-Feature 05 is complete. Added `app/fonts.ts` for Inter and Noto Serif, updated `app/layout.tsx` with root `NuqsAdapter`, `ThemeProvider`, `TooltipProvider`, `NextTopLoader`, and Sonner `Toaster`, and expanded `app/globals.css` with the full Wardrobe semantic token set.
+Feature 06 is complete. Added auth route pages for `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`, and internal `/auth/callback` under `app/(auth)`.
 
-Added Radix shadcn UI primitives `components/ui/dropdown-menu.tsx` and `components/ui/tooltip.tsx`, then created `components/shared/theme-toggle.tsx` for light, dark, and system theme switching.
+Created `components/shop/auth/auth-card.tsx`, `sign-in-form.tsx`, `sign-up-form.tsx`, and `forgot-password-form.tsx` using React Hook Form, Zod, shadcn `Field` primitives, Sonner toasts, Better Auth credentials, and Google OAuth. Added shadcn primitives `card`, `field`, `input`, `label`, `separator`, and `spinner`.
 
-Added global fallback and SEO route stubs: `app/error.tsx`, `app/not-found.tsx`, `app/robots.ts`, and `app/sitemap.ts`. Updated `context/library-docs.md`, `context/progress-tracker.md`, and `context/ui-registry.md`. Installed `sonner` because Feature 05 requires the root toaster and the package was missing from the checkout.
+Added `lib/validations/auth.validation.ts`, `lib/auth/redirect.ts`, `lib/email/index.ts`, and `lib/email/templates/password-reset.tsx`. Updated `lib/auth/auth.ts` with Better Auth `sendResetPassword`, 1-hour reset tokens, and session revocation on password reset. Updated `app/robots.ts`, `.gitignore`, `context/progress-tracker.md`, and `context/ui-registry.md`.
 
 ## Decisions made
 
-This project is shadcn `radix-luma` with `base: "radix"`. Use Radix `asChild` composition for shadcn triggers, not Base UI `render`. The docs were corrected so the ThemeToggle example and library table no longer imply Base UI for this project.
+Better Auth v1.6.19 uses `authClient.requestPasswordReset`, not the stale build-plan `authClient.forgetPassword` wording.
 
-Feature 05 keeps `robots.ts` and `sitemap.ts` as valid lightweight stubs. Full DB-backed SEO remains Feature 31.
+The forgot-password flow is functional only through the email/token handoff in Feature 06. `/reset-password` is intentionally a placeholder that accepts the valid token redirect, while the actual password update form remains out of scope for now.
+
+Google OAuth uses internal `/auth/callback` so customer users can honor `callbackUrl`, while admin and staff users always land on `/dashboard`.
+
+The Resend client is instantiated lazily inside `sendEmail()` so `npm run build` does not fail when `RESEND_API_KEY` is absent. Missing Resend env vars fail only when a reset email is requested.
 
 ## Problems solved
 
-The earlier architecture pass mistakenly treated the generic shadcn skill's Base UI examples as applicable. The installed `components.json`, `npx shadcn@latest info --json`, and existing `components/ui/button.tsx` confirmed Radix, so the docs and implementation were corrected.
+`next dev` can hit Windows `spawn EPERM` in this environment. Production build and HTTP smoke checks still passed. Local dev log files are now ignored via `.next-dev*.log`.
 
-`sonner` was listed as an approved/expected dependency in the context but was not installed. Installing it resolved the root layout import and TypeScript failure.
+`npm run build` initially failed because `new Resend()` threw at module evaluation without an API key. Lazy construction fixed the build.
+
+Lucide does not provide a Google brand icon in this installed version, so the Google OAuth buttons use `LogInIcon`.
 
 ## Current state
 
-Verification passed after Feature 05: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`.
+Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, `git diff --check`, local HTTP 200 checks for `/sign-in`, `/sign-up`, `/forgot-password`, and `/reset-password`, unauthenticated `/dashboard` proxy redirect, and Better Auth credential sign-in for seeded admin and customer users.
 
-Progress tracker now marks Feature 05 complete and Feature 06 Auth Pages as next. UI registry includes the shared `ThemeToggle` pattern.
+Seeded login examples: `admin@wardrobe.test` and `customer1@wardrobe.test`, both using the seed password already defined in the seed script.
+
+Forgot-password email sending requires `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in local env. No real secret values were saved.
 
 ## Next session starts with
 
-Start Feature 06 Auth Pages. Read the required context files first, load Better Auth, email/password, shadcn, and Tailwind skills before implementation, then build `/sign-in`, `/sign-up`, and `/forgot-password` with the current Radix shadcn component patterns.
+Start Feature 07 Shop Layout. Read the required context files first, load shadcn and Tailwind skills, then build the storefront shell: `(shop)/layout.tsx`, navbar, category menu, mobile sidebar, search drawer, cart drawer, footer, guest cart store, and category tree query.
 
 ## Open questions
 
-No product decisions are open. Future builds may still need network access for `next/font/google` during `npm run build`.
+No product decisions are open for Feature 06. Future password reset completion should be added when password management/reset form scope is explicitly reached.

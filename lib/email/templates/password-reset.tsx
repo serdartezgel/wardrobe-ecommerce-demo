@@ -1,0 +1,51 @@
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Hr,
+  Html,
+  Preview,
+  Text,
+} from "@react-email/components";
+
+type PasswordResetEmailProps = {
+  resetUrl: string;
+  email: string;
+};
+
+export function PasswordResetEmail({
+  resetUrl,
+  email,
+}: PasswordResetEmailProps) {
+  return (
+    <Html lang="en">
+      <Head />
+      <Preview>This password reset link expires in 1 hour.</Preview>
+      <Body>
+        <Container>
+          <Heading>Reset your password</Heading>
+          <Text>
+            A password reset was requested for your Wardrobe account: {email}
+          </Text>
+          <Text>
+            Use the button below to continue. This link expires in 1 hour and
+            can only be used once.
+          </Text>
+          <Button href={resetUrl}>Reset password</Button>
+          <Hr />
+          <Text>
+            If you did not request this, you can ignore this email. Your
+            password will stay the same.
+          </Text>
+        </Container>
+      </Body>
+    </Html>
+  );
+}
+
+PasswordResetEmail.PreviewProps = {
+  resetUrl: "https://example.com/reset-password?token=example",
+  email: "customer@example.com",
+} satisfies PasswordResetEmailProps;
