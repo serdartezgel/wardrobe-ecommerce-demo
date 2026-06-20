@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  MenuIcon,
-  SearchIcon,
-  ShoppingBagIcon,
-  UserIcon,
-} from "lucide-react";
+import { MenuIcon, SearchIcon, ShoppingBagIcon, UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useTransition } from "react";
 import { useRouter } from "nextjs-toploader/app";
@@ -136,7 +131,7 @@ function UserMenu({ user }: { user: ShopUser }) {
       }
 
       toast.success("Signed out.");
-      router.push("/sign-in");
+      router.push("/");
       router.refresh();
     });
   }

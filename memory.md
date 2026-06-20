@@ -1,43 +1,49 @@
-# Memory - Feature 07 Shop Layout
+# Memory - Feature 08 Dashboard Shell
 
-Last updated: 2026-06-20 20:38 +03:00
+Last updated: 2026-06-20 21:23 +03:00
 
 ## What was built
 
-Feature 07 is complete. Added the public storefront shell under `app/(shop)` with `layout.tsx` and moved the home placeholder from root `app/page.tsx` to `app/(shop)/page.tsx`.
+Feature 08 dashboard shell is complete. Added `app/(dashboard)/layout.tsx` and `app/(dashboard)/dashboard/page.tsx` for the protected dashboard area.
 
-Created `components/shop/layout/shop-shell.tsx`, `navbar.tsx`, `category-menu.tsx`, `mobile-sidebar.tsx`, `search-drawer.tsx`, `cart-panel.tsx`, `footer.tsx`, and `types.ts`. Added the category tree query in `lib/db/queries/category.queries.ts` and the guest cart Zustand store in `lib/stores/cart-store.ts`.
+Created dashboard layout components in `components/dashboard/layout/`: `header.tsx`, `sidebar.tsx`, `sidebar-nav.tsx`, and `sidebar-toggle.tsx`. Added notification count data in `lib/db/queries/notifications.queries.ts`.
 
-Added shadcn primitives needed by the layout: `accordion`, `avatar`, `badge`, `navigation-menu`, `scroll-area`, and `sheet`. Updated `context/build-plan.md`, `context/progress-tracker.md`, `context/project-overview.md`, `context/ui-rules.md`, and `context/ui-registry.md`.
+Added shadcn primitives needed by the dashboard shell: `components/ui/breadcrumb.tsx`, `components/ui/sidebar.tsx`, `components/ui/skeleton.tsx`, and `hooks/use-mobile.ts`.
+
+Updated `context/progress-tracker.md` and `context/ui-registry.md`. The working tree also includes the user's polish edits to `components/shop/auth/auth-card.tsx` and `components/shop/layout/navbar.tsx`.
 
 ## Decisions made
 
-The cart uses a custom non-modal panel instead of shadcn `Sheet` or `Drawer`, so the shop remains usable while the cart is open. It lives in the content layer below the sticky navbar, opens from the right on desktop, opens downward from under the navbar on mobile, does not push layout, and keeps the top bar visible.
+Dashboard layout uses the shadcn `Sidebar` primitive with `collapsible="icon"` and a root `SidebarProvider` in the dashboard layout. Route protection remains in root `proxy.ts`; no `middleware.ts` was added.
 
-Global search uses a modal shadcn `Sheet`, where blocking the page is acceptable. Mobile category navigation uses shadcn `Sheet` plus accordion-style category links.
+The desktop sidebar toggle lives in the sidebar footer as a labeled `DashboardSidebarToggle`. Expanded mode shows `Collapse Sidebar`; collapsed icon mode hides the text and keeps tooltip/aria labeling.
 
-The navbar keeps the logo absolutely centered, uppercase, and primary-colored. Right-side icon buttons use tooltips. Guest account clicks go directly to `/sign-in`; authenticated customers get a dropdown with Profile, Orders, Addresses, Wishlist, and destructive Sign Out. Account dropdown hover/focus colors match the primary-tint category menu language.
+The sidebar header is fixed to `h-14` so it matches the dashboard header height in both expanded and icon-only collapsed views. The expanded brand shows `Wardrobe` in primary text; collapsed mode shows the `W` brand mark.
 
-The footer includes Help, About, Policies, and newsletter sections with placeholder links. Keep the footer store name as currently edited by the user in `components/shop/layout/footer.tsx`.
+Dashboard navigation uses client-side active-state detection with `usePathname()`, role-gates Management and Settings to admin users, and keeps `SidebarMenuButton` tooltips for collapsed labels. The user-adjusted nav transparency is `hover:bg-sidebar-primary/50`, `data-active:bg-sidebar-primary/50`, and `data-active:hover:bg-sidebar-primary/60`.
+
+Header icon-only controls are tooltip-wrapped: mobile sidebar trigger, theme toggle, notifications, and account dropdown. The desktop sidebar trigger was removed from the dashboard header; the header trigger is mobile-only so the sheet sidebar can still open on small screens.
 
 ## Problems solved
 
-shadcn `Sheet` and `Drawer` would both make the main layout unusable while open, so cart behavior was separated from search and sidebar behavior.
+Better Auth session access in the dashboard layout uses the existing server helpers and guards admin/staff access before rendering the dashboard shell.
 
-The account dropdown no longer appears for signed-out users, which avoids showing unavailable account links before authentication.
+The sidebar polish settled on footer placement for the desktop toggle, visible labeling while expanded, matching header heights, primary-colored brand treatment, and preserving the user's stronger sidebar-primary transparency values for nav hover/selected states.
 
-`next dev` can still hit the known Windows `spawn EPERM` issue in this environment. Build verification remains the reliable check.
+No HTTP smoke tests were run because the user explicitly requested no HTTP smoke tests.
 
 ## Current state
 
-Feature 07 is ready to continue from. TypeScript, lint, production build, and diff hygiene passed during the feature work. A later polish pass also passed `npx tsc --noEmit`, `npm run lint`, and `git diff --check`; the only diff-check output was LF-to-CRLF warnings on markdown files.
+Verification passed after the latest sidebar polish: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 
-HTTP smoke testing was intentionally stopped at the user's request. No live smoke result is saved for Feature 07.
+The build passed with escalated network/cache access because Next.js production builds in this repo may fetch remote font assets. The recurring PowerShell profile permission warnings appeared during commands but did not affect verification.
+
+All current changes, including the user's auth-card and navbar edits, are ready to be committed together.
 
 ## Next session starts with
 
-Start the next planned feature after Feature 07 from `context/build-plan.md` and `context/progress-tracker.md`. Before implementing, restore memory, read the required AGENTS context order, and load any relevant installed library skills.
+Start the next planned feature after Feature 08 from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, and load any relevant installed library skills before implementation.
 
 ## Open questions
 
-No Feature 07 product decisions are open.
+No Feature 08 product decisions are open.

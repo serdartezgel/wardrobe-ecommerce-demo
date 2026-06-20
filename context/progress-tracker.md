@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 2 — Layout & Shell
-**Last completed:** 07 Shop Layout
+**Last completed:** 08 Dashboard Layout
 **In progress:** None
-**Next:** 08 Dashboard Layout
+**Next:** 09 Settings Page
 
 ---
 
@@ -27,7 +27,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 05 Root Layout and Providers
 - [x] 06 Auth Pages
 - [x] 07 Shop Layout
-- [ ] 08 Dashboard Layout
+- [x] 08 Dashboard Layout
 
 ### Phase 3 — Settings & Config
 
@@ -98,6 +98,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-20 - Feature 07 keeps the cart panel custom and non-modal instead of shadcn `Sheet`/`Drawer`: the sticky navbar remains visible, desktop cart overlays the right side of the content layer without shifting layout, mobile cart opens beneath the navbar, and the storefront remains usable while the cart is open.
 - 2026-06-20 - Feature 07 deliberately defers authenticated database cart reads and guest-cart merge to Feature 28; the shell cart uses the persisted guest Zustand store only.
 - 2026-06-20 - Feature 07 uses shadcn `Sheet` for the mobile category menu and top search drawer, while the mobile storefront nav stays a lightweight `Sheet` + `Accordion` instead of the dashboard-style Sidebar component.
+- 2026-06-20 - Feature 08 installs and uses the shadcn Sidebar primitive for the dashboard shell; admin-only nav items are filtered out before render for staff, and all icon-only dashboard controls are wrapped with Tooltip.
 
 ---
 
@@ -112,3 +113,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-20 - Feature 05 Root Layout and Providers: added global font definitions, root Nuqs/Theme/Tooltip/Sonner/TopLoader providers, complete Wardrobe semantic Tailwind tokens, Radix shadcn `ThemeToggle`, global error and not-found pages, and initial robots/sitemap metadata routes. Corrected local docs from Base UI `render` examples to Radix `asChild` for this project. Verification passed: `npx tsc --noEmit`, `npm run lint`, and `npm run build` with network access for Google Fonts.
 - 2026-06-20 - Feature 06 Auth Pages: added `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password` placeholder, and internal `/auth/callback`; created centered auth UI components and React Hook Form/Zod forms wired to Better Auth credentials, Google OAuth, and password reset email requests. Added the minimal Resend/React Email password reset sender required by Better Auth while leaving broader transactional emails for Feature 32. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, local HTTP 200 smoke checks for all auth pages, unauthenticated `/dashboard` proxy redirect, and Better Auth credential sign-in for seeded admin and customer users.
 - 2026-06-20 - Feature 07 Shop Layout: moved the placeholder homepage into the `(shop)` route group, added the storefront shell, sticky navbar, desktop category mega-menu, mobile category/account sheet, top search sheet, custom non-modal cart panel, professional footer, guest cart Zustand store, and `getCategoryTree()` query. Added shadcn primitives for `Sheet`, `NavigationMenu`, `Accordion`, `Badge`, `Avatar`, and `ScrollArea`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`.
+- 2026-06-20 - Feature 08 Dashboard Layout: added the authenticated `(dashboard)` layout with shadcn Sidebar, sticky breadcrumb header, tooltip-wrapped theme/notifications/avatar/sidebar controls, role-gated admin-only nav items, dashboard user menu, and `getDashboardNotifications()` for low-stock variants, pending orders, and pending reviews. Added an empty `/dashboard` page so the shell is renderable before Feature 10 fills the overview content. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`. HTTP smoke tests were intentionally skipped per user instruction.

@@ -21,7 +21,7 @@ export function AuthCard({ title, description, children }: AuthCardProps) {
       <div className="flex w-full max-w-md flex-col gap-6">
         <Link
           href="/"
-          className="self-center font-heading text-3xl font-bold text-foreground"
+          className="self-center font-heading text-3xl font-bold uppercase text-primary"
         >
           Wardrobe
         </Link>

@@ -128,6 +128,35 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `bg-muted`, `max-w-screen-2xl`, `px-4 py-10 md:px-6 lg:px-8`, `font-heading text-2xl font-bold`, `text-sm leading-6 text-muted-foreground`, `grid gap-8`
 - **Notes:** Professional placeholder footer with brand copy, Help/About/Policies link groups, newsletter email field, and icon buttons. Links are intentionally placeholder routes until their pages exist.
 
+### DashboardSidebar
+- **File:** `components/dashboard/layout/sidebar.tsx`
+- **Used on:** Feature 08 dashboard layout.
+- **Props:** `role: "admin" | "staff"` — controls admin-only navigation visibility.
+- **Key classes:** `h-14`, `border-b border-sidebar-border`, `border-t border-sidebar-border p-3`, `group-data-[collapsible=icon]:p-2`, `group-data-[collapsible=icon]:hidden`, `bg-primary/10 text-primary`
+- **Notes:** Composes the shadcn `Sidebar` primitive with `collapsible="icon"` and delegates nav item filtering to `DashboardSidebarNav`. The sidebar header height matches the dashboard header in expanded and icon modes, the collapsed header shows the `W` brand mark, and the footer toggle uses a visible `Collapse Sidebar` label when expanded.
+
+### DashboardSidebarNav
+- **File:** `components/dashboard/layout/sidebar-nav.tsx`
+- **Used on:** Feature 08 dashboard layout.
+- **Props:** `role: "admin" | "staff"` — filters Management and Settings before render for staff.
+- **Key classes:** `cursor-pointer rounded-md`, `hover:bg-sidebar-primary/50`, `data-active:bg-sidebar-primary/50`, `data-active:hover:bg-sidebar-primary/60`
+- **Notes:** Client component using `usePathname()` for active links. `SidebarMenuButton` receives `tooltip` so labels remain available in icon-only collapsed mode, and active/hover states use sidebar primary backgrounds while preserving the default sidebar text contrast.
+
+### DashboardSidebarToggle
+- **File:** `components/dashboard/layout/sidebar-toggle.tsx`
+- **Used on:** Feature 08 dashboard layout sidebar footer.
+- **Props:** None.
+- **Key classes:** `hidden w-full cursor-pointer justify-start md:inline-flex`, `group-data-[collapsible=icon]:size-8`, `group-data-[collapsible=icon]:hidden`
+- **Notes:** Client component using `useSidebar()` for the dashboard footer control. Expanded mode shows `Collapse Sidebar`; icon mode hides the label and relies on the tooltip/aria label.
+
+### DashboardHeader
+- **File:** `components/dashboard/layout/header.tsx`
+- **Used on:** Feature 08 dashboard layout.
+- **Props:** `notifications: DashboardNotifications` — low-stock, pending-order, and pending-review counts.
+- **Props:** `user: { name: string; email: string; image?: string | null; role: "admin" | "staff" }` — dashboard account dropdown data.
+- **Key classes:** `sticky top-0 z-40 h-14`, `border-b border-border bg-background`, `max-w-screen-2xl`, `cursor-pointer`
+- **Notes:** Owns breadcrumb rendering, notification dropdown, and user avatar dropdown. All icon-only controls, including sidebar trigger, theme toggle, notifications, and avatar dropdown, are tooltip-wrapped.
+
 ---
 
 ## Update Log
@@ -142,3 +171,5 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-20 | ThemeToggle | Feature 05 added | Shared Radix shadcn theme menu for light, dark, and system modes. |
 | 2026-06-20 | AuthCard, SignInForm, SignUpForm, ForgotPasswordForm | Feature 06 added | Centered auth shell and Better Auth client forms for credentials, Google OAuth, and reset email requests. |
 | 2026-06-20 | ShopShell, Navbar, CategoryMenu, MobileSidebar, SearchDrawer, CartPanel, Footer | Feature 07 added | Storefront shell with sticky nav, category navigation, modal search, custom non-modal cart panel, and professional placeholder footer. |
+| 2026-06-20 | DashboardSidebar, DashboardSidebarNav, DashboardHeader | Feature 08 added | Dashboard shell with shadcn Sidebar, breadcrumb header, notifications, role-gated nav, and tooltip-wrapped icon controls. |
+| 2026-06-20 | DashboardSidebar, DashboardSidebarNav, DashboardSidebarToggle, DashboardHeader | Feature 08 polished | Desktop sidebar trigger moved into the sidebar footer with a visible label, collapsed sidebar brand shows `W`, sidebar header height matches the dashboard header, and nav states preserve sidebar-primary transparency styling. |
