@@ -819,6 +819,7 @@ Never install a new package without a clear reason. Check first:
 | `react`, `react-dom`                                 | UI runtime                                               |
 | `typescript`                                         | Language                                                 |
 | `prisma`                                             | ORM CLI and schema tooling                               |
+| `@prisma/client`                                     | Prisma generated client runtime (do not import directly) |
 | `@prisma/adapter-pg`                                 | Prisma v7 PostgreSQL driver adapter                      |
 | `pg`                                                 | PostgreSQL connection pool                               |
 | `better-auth`                                        | Authentication (credentials + Google OAuth)              |

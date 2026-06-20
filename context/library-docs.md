@@ -1345,6 +1345,7 @@ This section grows as new libraries are added during implementation. Before addi
 | `@base-ui/react` | latest | shadcn base-nova primitive package |
 | `class-variance-authority` + `clsx` + `tailwind-merge` | latest | shadcn component composition |
 | `tw-animate-css` | latest | shadcn Tailwind v4 animation layer |
+| `@prisma/client` | 7.x | Runtime package required by generated Prisma v7 client |
 | `@prisma/adapter-pg` + `pg` | latest | Prisma v7 PostgreSQL driver adapter |
 | `tsx` | latest | TypeScript seed script runner |
 | `dotenv` | latest | Env var loading for `prisma.config.ts` |

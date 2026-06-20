@@ -1,47 +1,49 @@
-# Memory - Feature 02 Better Auth Setup
+# Memory - Features 03 and 04 Prisma Schema and Seed
 
-Last updated: 2026-06-20 03:07 +03:00
+Last updated: 2026-06-20 14:45 +03:00
 
 ## What was built
 
-Feature 02 Better Auth Setup is complete. The temporary `lib/auth/auth.ts` placeholder was replaced with the Better Auth server instance, role-aware helper exports, async Next.js 16 `headers()` session lookup, and the Better Auth `nextCookies()` plugin.
+Features 03 and 04 are complete. Added `prisma.config.ts`, replaced the placeholder `lib/db/index.ts` with a real Prisma v7 `PrismaClient` plus `PrismaPg` singleton, created `prisma/schema.prisma`, generated the Prisma client under `generated/prisma`, and created/applied migration `prisma/migrations/20260620002836_init/migration.sql`.
 
-New auth infrastructure was added at `lib/auth/auth-client.ts`, `app/api/auth/[...all]/route.ts`, and root `proxy.ts`. The proxy uses the Next.js 16 `proxy` export, not middleware, and enforces the planned account/dashboard/auth-page redirects.
+Added reset-first deterministic seed data in `prisma/seed.ts`. The seed uses Faker with `faker.seed(42)` and creates Better Auth-compatible credential accounts, store settings, brands, categories, collections, products, variants, product images, orders, reviews, coupons, promotions, wishlists, and authenticated carts.
 
-`context/progress-tracker.md` now marks Feature 02 complete and Feature 03 Database Schema in progress. `context/ui-registry.md` notes that Feature 02 added no custom UI components.
+Updated `context/progress-tracker.md`, `context/ui-registry.md`, `context/library-docs.md`, and `context/code-standards.md`. Installed `@prisma/client` because the generated Prisma v7 client needs that runtime package, while app code still imports Prisma only from `@/generated/prisma/client`.
 
 ## Decisions made
 
-Feature 02 stayed scoped to auth infrastructure only. Sign-in, sign-up, forgot-password UI, password reset email wiring, and real seeded login tests remain later features.
+Deals is static navigation only and is not a `Category`. Active coupons and promotions provide deal data for `/deals`.
 
-Better Auth roles are configured as a user additional field with default `"customer"` and `input: false`, so role is never accepted from client input.
+The seed script is intentionally destructive for demo data: it deletes known tables in dependency order, then reseeds a deterministic dataset.
 
-The installed Better Auth v1.6.19 health/session endpoints were treated as source of truth: `/api/auth/ok` is valid and `/api/auth/get-session` returns the current session. The older build-plan check for `/api/auth/session` is stale.
+Reviews include both `Review.status` (`PENDING`, `APPROVED`, `REJECTED`) and `Review.isApproved` so later moderation can support approve and reject without a schema rework.
 
-Feature 03 still owns the real Prisma schema, generated client, migrations, and the final `lib/db/index.ts` Prisma singleton. Feature 02 compiles against the current placeholder database export.
+Prisma CLI config and the seed script explicitly load `.env.local` before `.env`, matching the project's ignored local environment file.
 
 ## Problems solved
 
-Next.js 16 docs confirm `proxy.ts` must export `proxy`; old `middleware.ts` / `middleware` export guidance is deprecated for this project.
+Prisma v7 CLI needed network access in this environment to download/use the schema engine. The production build also still requires network access for Google Fonts via `next/font`.
 
-The first production build failed in the sandbox because `next/font` could not fetch Google Fonts. The same build passed with network access.
+The generated Prisma client requires the `@prisma/client` runtime package even though the project must never import from `@prisma/client` in application code.
 
-Runtime smoke testing confirmed `/dashboard` redirects unauthenticated users to `/sign-in`. Better Auth smoke tests confirmed `/api/auth/ok` returns healthy JSON and `/api/auth/get-session` returns `null` for a guest.
+`tsx` seed execution needed escalated execution because esbuild spawning was blocked by the sandbox.
+
+Prisma v7 selected row inference was weak inside the seed runtime, so `prisma/seed.ts` uses one narrow `selectedRows<T>()` helper around selected `findMany` results.
 
 ## Current state
 
-Verification passed: `npx tsc --noEmit`, `npm run lint`, and `npm run build` with network access for Google Fonts.
+Verification passed: `npx prisma validate`, `npx prisma migrate status`, `npx prisma generate`, `npx tsx prisma/seed.ts`, `npx tsc --noEmit`, `npm run lint`, and `npm run build` with network access for Google Fonts.
 
-The temporary smoke-test server was stopped and the `.tmp` log folder was removed.
+Seed output was: 33 users, 10 brands, 56 categories, 80 products, 245 variants, 8 collections, 50 orders, 40 reviews, 5 coupons, and 4 promotions.
 
-`.env.local` was added with local placeholder values only and remains ignored by git. Real local values for database, Better Auth, and Google OAuth still need to be supplied outside version control.
+Smoke check confirmed `admin@wardrobe.test` has a credential account, `deals` is not a category, and active coupons/promotions exist for the static Deals route. Seeded demo credential accounts use the planned shared demo password documented in the build plan.
+
+`.gitignore` was kept with `generated/` ignored per the user's requested setup, so the generated Prisma client remains a local generated artifact.
 
 ## Next session starts with
 
-Start Feature 03 Database Schema. Create `prisma.config.ts`, replace the placeholder `lib/db/index.ts` with the real Prisma v7 `PrismaClient` + `PrismaPg` singleton, create `prisma/schema.prisma` with Better Auth tables and all Wardrobe domain models, then run Prisma generate and migrations.
-
-Before writing Prisma code, load the Prisma skills required by AGENTS.md and read the relevant installed Prisma v7 docs/project rules.
+Start Feature 05 Root Layout and Providers. Read the required context files first, load the Tailwind and shadcn skills before UI work, then update `app/globals.css`, `app/fonts.ts`, `app/layout.tsx`, `components/shared/theme-toggle.tsx`, `app/error.tsx`, `app/not-found.tsx`, `app/robots.ts`, and `app/sitemap.ts` according to the build plan.
 
 ## Open questions
 
-No product decisions are open. The only external setup needed is valid local environment values for PostgreSQL, Better Auth, and Google OAuth.
+No product decisions are open. Feature 05 may still need network access during `npm run build` because `next/font` fetches Google Fonts.

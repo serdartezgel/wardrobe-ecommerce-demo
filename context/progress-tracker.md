@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 1 — Foundation
-**Last completed:** 02 Better Auth Setup
-**In progress:** 03 Database Schema
-**Next:** 04 Seed Script
+**Last completed:** 04 Seed Script
+**In progress:** None
+**Next:** 05 Root Layout and Providers
 
 ---
 
@@ -19,8 +19,8 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 01 Project Setup
 - [x] 02 Better Auth Setup
-- [ ] 03 Database Schema
-- [ ] 04 Seed Script
+- [x] 03 Database Schema
+- [x] 04 Seed Script
 
 ### Phase 2 — Layout & Shell
 
@@ -88,6 +88,10 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-20 - Feature 01 added temporary `lib/auth/auth.ts` and `lib/db/index.ts` placeholders so foundational handlers can type-check before Features 02 and 03 replace them with real auth and Prisma implementations.
 - 2026-06-20 - Feature 02 kept Better Auth scoped to infrastructure only: auth pages and password reset UI remain Feature 06, while the real Prisma schema/client remain Feature 03. Added `nextCookies()` to the Better Auth config per installed Better Auth Next.js guidance.
 - 2026-06-20 - Better Auth v1.6.19 exposes the guest session endpoint at `/api/auth/get-session` and the health endpoint at `/api/auth/ok`; `/api/auth/session` is not a valid endpoint in this installed version.
+- 2026-06-20 - Features 03 and 04 model Deals as static navigation only, not as a `Category`; active coupons and promotions provide deal data for `/deals`.
+- 2026-06-20 - Feature 03 added `@prisma/client` as a runtime dependency for the generated Prisma v7 client, while preserving the project rule that app code imports Prisma types/client only from `@/generated/prisma/client`.
+- 2026-06-20 - Feature 03 added `ReviewStatus` alongside `Review.isApproved` so later review moderation can represent pending, approved, and rejected states without a schema rework.
+- 2026-06-20 - Prisma CLI and seed scripts explicitly load `.env.local` before `.env` so local database values work with the project's ignored environment file.
 
 ---
 
@@ -97,3 +101,5 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - 2026-06-20 - Feature 01 Project Setup: installed approved dependencies, created foundation folders, added global action response types, HTTP errors, logger, action/error handlers, utility helpers, and SEO/JSON-LD stubs. `lib/utils.ts` was replaced with `lib/utils/index.ts` per build instruction. Verification passed: `npx tsc --noEmit`, `npm run lint`, and `npm run build` (build required network access for `next/font` Google Fonts fetch).
 - 2026-06-20 - Feature 02 Better Auth Setup: replaced the temporary `lib/auth/auth.ts` with Better Auth credentials + Google OAuth configuration, added `lib/auth/auth-client.ts`, added `app/api/auth/[...all]/route.ts`, created root `proxy.ts` with Next.js 16 `proxy` export and role redirects, and added local env placeholders in ignored `.env.local`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, `/api/auth/ok` returned `{"ok":true}`, `/api/auth/get-session` returned guest `null`, and `/dashboard` redirected to `/sign-in`.
+- 2026-06-20 - Feature 03 Database Schema: added `prisma.config.ts`, replaced the DB placeholder with a real `PrismaClient` + `PrismaPg` singleton in `lib/db/index.ts`, created the full Prisma v7 schema with Better Auth models and Wardrobe domain models, generated the client at `generated/prisma`, and created/applied migration `20260620002836_init`. Verification passed: `npx prisma validate`, `npx prisma migrate status`, `npx prisma generate`, and `npx tsc --noEmit`.
+- 2026-06-20 - Feature 04 Seed Script: added reset-first deterministic `prisma/seed.ts` using `faker.seed(42)`, seeded Better Auth-compatible credential accounts, store settings, 10 brands, 56 categories, 8 collections, 80 products, 245 variants, 50 orders, 40 reviews, 5 coupons, 4 promotions, wishlists, and carts. Smoke check confirmed `admin@wardrobe.test` has a credential account, `deals` is not a category, and active coupons/promotions exist. Verification passed: `npx tsx prisma/seed.ts`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` with network access for Google Fonts.
