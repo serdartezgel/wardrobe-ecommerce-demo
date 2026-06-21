@@ -1,47 +1,49 @@
-# Memory — Feature 15 Collections Management
+# Memory - Feature 16 Discounts and Coupons
 
-Last updated: 2026-06-22 00:25 +03:00
+Last updated: 2026-06-22 00:56 +03:00
 
 ## What was built
 
-Feature 15 Collections Management is complete. Added `/dashboard/collections` for admin/staff collection CRUD and curated product assignment.
+Feature 16 Discounts and Coupons is complete. Added `/dashboard/discounts` for admin/staff management of automatic promotions and code-based coupons.
 
-Created collection dashboard queries, validation, and server actions in `lib/db/queries/collection.queries.ts`, `lib/validations/collection.validation.ts`, and `lib/db/actions/collection.action.ts`.
+Created discount queries, validation, and server actions in `lib/db/queries/discount.queries.ts`, `lib/validations/discount.validation.ts`, and `lib/db/actions/discount.action.ts`.
 
-Added collection dashboard components under `components/dashboard/collections/`: `CollectionsManager`, `CollectionsTable`, `CollectionRowActions`, `CollectionFormDialog`, `DeleteCollectionDialog`, and `CollectionStatusBadge`.
+Added discount dashboard components under `components/dashboard/discounts/`: URL-backed tabs, promotion and coupon managers, TanStack tables, row actions, create/edit dialogs, delete dialogs, status/type badges, and shared formatting helpers.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 15, including the collection KPI row and searchable product assignment patterns.
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 16. The commit also intentionally includes the unrelated `components/dashboard/settings/general-settings-form.tsx` logo/file-input edit at the user's request.
 
 ## Decisions made
 
-Collection KPIs are lightweight catalog indicators, not analytics charts: Total Collections, Active Collections, Assigned Products, and Empty Collections. They appear before the collections action row and reuse `KpiCard`.
+The discounts page uses URL-backed tabs with `?tab=promotions` and `?tab=coupons`, following the `/dashboard/settings` pattern. Promotions are the default and appear before coupons.
 
-Collection product assignment is limited to active published products from `getPublishedProductsForSelect()` and syncs through `CollectionProduct` rows. Update replaces assignment rows inside a transaction so metadata and product links stay consistent.
+The page fetches only the active tab's data. Promotions load promotion rows, promotion KPIs, and full promotion scope options. Coupons load coupon rows, coupon KPIs, and collections only.
 
-Staff can create and edit collections. Delete remains admin-only, matching the broader dashboard permission model.
+KPIs are lightweight page indicators placed before each tab's action row, not full analytics. Promotions show Total Promotions, Active Promotions, Upcoming Promotions, and Scoped Promotions. Coupons show Total Coupons, Active Coupons, Redeemed Uses, and Scoped Coupons.
 
-The collections table follows the established dashboard table pattern: server-fetched rows with client-side TanStack search, active-status filtering, sort, column visibility, and pagination. `CollectionsTable` uses `"use no memo"` for the React Compiler and TanStack Table interaction.
+Dashboard discount tables use server-fetched rows with client-side TanStack search/filter/sort/pagination and `"use no memo"` where needed for React Compiler compatibility.
 
-Collection cover upload uses the existing R2 helper pattern. Missing R2 env values produce the existing friendly storage configuration error during upload.
+Coupon fixed amounts and promotion fixed amounts are entered in dollars in forms and converted to cents in server actions. Percentage values remain whole-number percentages.
 
 ## Problems solved
 
-The initial TypeScript check caught a React Hook Form/Zod resolver mismatch because `productIds` used a Zod default. The schema now requires an explicit array, and the form supplies `[]`, keeping input/output types aligned.
+The page hit a Zod runtime error: `.omit() cannot be used on object schemas containing refinements`. The validation schema now applies `.omit()` and `.extend()` before `.refine()`, preserving both runtime behavior and React Hook Form/Zod resolver types.
+
+The first schema fix erased Zod input inference through a generic helper and caused TypeScript form control errors. The final validation code uses direct refinements on each shaped schema, and `npx tsc --noEmit` passes.
 
 ## Current state
 
-Feature 15 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+Feature 16 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 
-`git diff --check` reports only the usual Windows CRLF warnings on edited context markdown files.
+`npm run build` required network access because Next/font fetched remote font assets during production build. `git diff --check` reports only the usual Windows CRLF warnings.
 
-The working tree contains Feature 15 changes plus this memory update, ready to commit.
+The working tree is ready to commit with Feature 16 changes, this memory update, and the requested general settings form edit.
 
 ## Next session starts with
 
-Start Feature 16 Discounts and Coupons from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, and load the relevant Tailwind/shadcn/Prisma skills before implementation.
+Restore memory and continue with the next incomplete item in `context/build-plan.md` and `context/progress-tracker.md`.
 
-Review the existing `Coupon`, `Promotion`, `CollectionCoupon`, and promotion scope junction tables first. Reuse the dashboard table/dialog patterns from Brands, Products, and Collections.
+Before starting the next dashboard feature, follow the AGENTS context reading order and load Tailwind/shadcn/Prisma skills as needed.
 
 ## Open questions
 
-No Feature 15 decisions are open.
+No Feature 16 decisions are open.

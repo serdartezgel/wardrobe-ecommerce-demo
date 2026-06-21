@@ -127,7 +127,7 @@ export function GeneralSettingsForm({ settings }: GeneralSettingsFormProps) {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                   <FieldLabel htmlFor={field.name}>Logo</FieldLabel>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
                     <div className="flex size-20 items-center justify-center overflow-hidden rounded-3xl border border-border bg-muted">
                       {logoPreview ? (
                         <Image
@@ -149,7 +149,7 @@ export function GeneralSettingsForm({ settings }: GeneralSettingsFormProps) {
                         type="file"
                         accept="image/png,image/jpeg,image/webp"
                         ref={field.ref}
-                        className="sr-only"
+                        className="hidden"
                         aria-invalid={fieldState.invalid}
                         onBlur={field.onBlur}
                         onChange={(event) => {

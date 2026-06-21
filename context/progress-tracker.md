@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 5 — Catalog Management
-**Last completed:** 15 Collections Management
+**Phase:** Phase 6 — Transactions & Moderation
+**Last completed:** 16 Discounts and Coupons
 **In progress:** None
-**Next:** 16 Discounts and Coupons
+**Next:** 17 Orders Management
 
 ---
 
@@ -47,7 +47,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 6 — Transactions & Moderation
 
-- [ ] 16 Discounts and Coupons
+- [x] 16 Discounts and Coupons
 - [ ] 17 Orders Management
 - [ ] 18 Customers Management
 - [ ] 19 Reviews Moderation
@@ -117,6 +117,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 14 keeps inventory as inline `ProductVariant.stock` edits only; stock status is derived from `stock` and `lowStockThreshold`, with no separate inventory table or stock-adjustment history model.
 - 2026-06-22 - Feature 15 collection KPIs stay catalog-focused and lightweight: Total Collections, Active Collections, Assigned Products, and Empty Collections. They appear before the collections action row and reuse `KpiCard` rather than introducing analytics charts.
 - 2026-06-22 - Feature 15 product assignment is limited to active published products from `getPublishedProductsForSelect()` and syncs by replacing `CollectionProduct` rows inside the collection update transaction.
+- 2026-06-22 - Feature 16 discounts tabs follow the Feature 09 Settings pattern: `?tab=promotions|coupons` is parsed in the page, tab triggers are Link-backed, promotions appear before coupons, and only the active tab's rows/options/KPIs are fetched before rendering.
+- 2026-06-22 - Feature 16 discount KPIs stay lightweight and tab-specific: Promotions show Total Promotions, Active Promotions, Upcoming Promotions, and Scoped Promotions; Coupons show Total Coupons, Active Coupons, Redeemed Uses, and Scoped Coupons.
+- 2026-06-22 - Feature 16 dashboard table filters remain local TanStack state even though the top-level tab is URL-backed; dashboard discount tables continue to use `"use no memo"` for React Compiler compatibility.
 
 ---
 
@@ -142,3 +145,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 13 Products Management: added `/dashboard/products`, `/dashboard/products/new`, and `/dashboard/products/[id]` with product KPI cards, action row, client-side TanStack products table, product filters, row actions, admin-only delete confirmation, full-page create/edit form, variant manager, multi-image R2 upload, image ordering/removal, publish/draft footer buttons, and cancel confirmation for unsaved changes. Added product dashboard queries, validations, and server actions with slug/SKU uniqueness, variant ownership checks, R2 image cleanup, protected delete guards, and active-state toggling. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-21 - Feature 14 Inventory Management: added `/dashboard/inventory` with inventory KPI cards, a client-side TanStack SKU table, stock status/brand/category filters, semantic stock badges, and inline stock adjustment that saves on blur or Enter and cancels on Escape. Added inventory dashboard queries, validation, and server action with admin/staff role checks and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-22 - Feature 15 Collections Management: added `/dashboard/collections` with collection KPI cards, action row, client-side TanStack collections table, active/inactive filter, create/edit dialog with R2 cover upload and searchable product assignment, status badges, and admin-only delete confirmation. Added collection dashboard queries, validations, and server actions with slug uniqueness, active/published product assignment validation, `CollectionProduct` sync, cover image cleanup, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+- 2026-06-22 - Feature 16 Discounts and Coupons: added `/dashboard/discounts` with URL-backed lazy tabs ordered Promotions then Coupons, tab-specific KPI cards before each action row, client-side TanStack tables for promotions and coupons, create/edit/delete dialogs, semantic discount/status badges, collection-scoped coupon assignment, and promotion scope assignment across categories, brands, products, and collections. Added discount dashboard queries, validations, and server actions with code uniqueness checks, value conversion for percentage vs fixed amount discounts, junction-table sync, and route/deals revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.

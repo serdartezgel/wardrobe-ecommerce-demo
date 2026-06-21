@@ -354,6 +354,80 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `bg-product-active-subtle text-product-active`, `bg-product-inactive-subtle text-product-inactive`
 - **Notes:** Thin token-based wrapper around shadcn `Badge`, reusing existing product active/inactive semantic tokens for collection availability.
 
+### DiscountTabs
+- **File:** `components/dashboard/discounts/discount-tabs.tsx`
+- **Used on:** Feature 16 `/dashboard/discounts`.
+- **Props:** `activeTab: "promotions" | "coupons"` — active URL-backed tab value.
+- **Props:** `children: ReactNode` — server-rendered content for the active tab only.
+- **Key classes:** `w-full justify-start overflow-x-auto`, `mt-4 flex flex-col gap-6`
+- **Notes:** Mirrors the Feature 09 `SettingsTabs` pattern. Tabs are Link-backed with `?tab=promotions` and `?tab=coupons`; the page branches before fetching so inactive discount tab content is not mounted or fetched. Promotions intentionally render before coupons.
+
+### PromotionsManager
+- **File:** `components/dashboard/discounts/promotions-manager.tsx`
+- **Used on:** Feature 16 Promotions tab.
+- **Props:** `promotions: PromotionRow[]` — dashboard promotion rows with scope summaries.
+- **Props:** `options: DiscountFormOptions` — selectable categories, brands, products, and collections for promotion scope dialogs.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`, `w-full cursor-pointer sm:w-auto`
+- **Notes:** Owns the promotions action row plus create/edit and delete dialog state. KPIs live on the page before this manager so the action row remains below metrics.
+
+### PromotionsTable
+- **File:** `components/dashboard/discounts/promotions-table.tsx`
+- **Used on:** Feature 16 Promotions tab.
+- **Props:** `data: PromotionRow[]` — full promotion row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Props:** `onEdit: (promotion: PromotionRow) => void` — opens the edit dialog.
+- **Props:** `onDelete: (promotion: PromotionRow) => void` — opens the delete dialog.
+- **Key classes:** `min-w-56`, `text-xs text-muted-foreground`, `line-clamp-2 min-w-52 text-muted-foreground`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out pattern. Toolbar filters are dashboard-local native selects for promotion type and active status; no URL params or manual TanStack flags.
+
+### PromotionFormDialog
+- **File:** `components/dashboard/discounts/promotion-form-dialog.tsx`
+- **Used on:** Feature 16 Promotions tab.
+- **Props:** `mode: PromotionDialogMode` — create/edit/null dialog state.
+- **Props:** `options: DiscountFormOptions` — selectable scope data.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets dialog state.
+- **Key classes:** `max-h-[90vh] overflow-y-auto sm:max-w-2xl`, `flex flex-col gap-6`, `grid gap-4 sm:grid-cols-2`, `max-h-56 overflow-y-auto rounded-3xl border border-border`, `cursor-pointer`
+- **Notes:** React Hook Form + Zod dialog for automatic promotions. Fixed-amount fields accept dollars and actions convert to cents; percentage fields store whole percentage values. Scope pickers are searchable checkbox lists for categories, brands, products, and collections, hidden when Apply To All Products is enabled.
+
+### CouponsManager
+- **File:** `components/dashboard/discounts/coupons-manager.tsx`
+- **Used on:** Feature 16 Coupons tab.
+- **Props:** `coupons: CouponRow[]` — dashboard coupon rows with collection scope data.
+- **Props:** `collections: DiscountOption[]` — selectable collection scope options.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`, `w-full cursor-pointer sm:w-auto`
+- **Notes:** Owns the coupons action row plus create/edit and delete dialog state. KPIs live on the page before this manager so the action row remains below metrics.
+
+### CouponsTable
+- **File:** `components/dashboard/discounts/coupons-table.tsx`
+- **Used on:** Feature 16 Coupons tab.
+- **Props:** `data: CouponRow[]` — full coupon row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Props:** `onEdit: (coupon: CouponRow) => void` — opens the edit dialog.
+- **Props:** `onDelete: (coupon: CouponRow) => void` — opens the delete dialog.
+- **Key classes:** `min-w-40`, `text-xs text-muted-foreground`, `min-w-44`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out pattern. Toolbar filters are dashboard-local native selects for coupon type and active status; no URL params or manual TanStack flags.
+
+### CouponFormDialog
+- **File:** `components/dashboard/discounts/coupon-form-dialog.tsx`
+- **Used on:** Feature 16 Coupons tab.
+- **Props:** `mode: CouponDialogMode` — create/edit/null dialog state.
+- **Props:** `collections: DiscountOption[]` — selectable collection scope options.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets dialog state.
+- **Key classes:** `max-h-[90vh] overflow-y-auto sm:max-w-lg`, `flex flex-col gap-6`, `grid gap-4 sm:grid-cols-2`, `max-h-56 overflow-y-auto rounded-3xl border border-border`, `cursor-pointer`
+- **Notes:** React Hook Form + Zod dialog for code-based coupons. Fixed-amount fields accept dollars and actions convert to cents; percentage fields store whole percentage values. Collection scope is optional, leaving the coupon storewide when empty.
+
+### DiscountStatusBadge
+- **File:** `components/dashboard/discounts/discount-status-badge.tsx`
+- **Used on:** Feature 16 Promotions and Coupons tables.
+- **Props:** `isActive: boolean` — discount active state.
+- **Key classes:** `bg-product-active-subtle text-product-active`, `bg-product-inactive-subtle text-product-inactive`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`, reusing existing active/inactive semantic tokens for discount availability.
+
+### DiscountTypeBadge
+- **File:** `components/dashboard/discounts/discount-type-badge.tsx`
+- **Used on:** Feature 16 Promotions and Coupons tables.
+- **Props:** `type: DiscountTypeValue | PromotionTypeValue` — coupon discount type or promotion rule type.
+- **Key classes:** `bg-discount-promotion-subtle text-discount-promotion`, `bg-discount-coupon-subtle text-discount-coupon`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`. Promotion rule types use the promotion semantic pair; coupon value types use the coupon semantic pair.
+
 ### CategoriesManager
 - **File:** `components/dashboard/categories/categories-manager.tsx`
 - **Used on:** Feature 11 `/dashboard/categories`.
@@ -486,3 +560,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | ProductsManager, ProductsTable, ProductRowActions, ProductStatusBadge, DeleteProductDialog, ProductForm, KpiCard | Feature 13 added | Dashboard products management with product KPIs, client-side TanStack table using `use no memo`, full-page product forms, variant/image management, publish/draft footer buttons, and dirty-form cancel confirmation. |
 | 2026-06-21 | InventoryManager, InventoryTable, InventoryStockCell, InventoryStockStatusBadge, KpiCard | Feature 14 added | Dashboard inventory management with inventory KPIs, client-side TanStack table using `use no memo`, stock status filters, semantic stock badges, and inline stock adjustment. |
 | 2026-06-22 | CollectionsManager, CollectionsTable, CollectionRowActions, CollectionFormDialog, DeleteCollectionDialog, CollectionStatusBadge, KpiCard | Feature 15 added | Dashboard collections management with collection KPIs, client-side TanStack table using `use no memo`, active status filtering, R2 cover upload, searchable product assignment, and admin-only delete. |
+| 2026-06-22 | DiscountTabs, PromotionsManager, PromotionsTable, PromotionFormDialog, PromotionRowActions, DeletePromotionDialog, CouponsManager, CouponsTable, CouponFormDialog, CouponRowActions, DeleteCouponDialog, DiscountStatusBadge, DiscountTypeBadge, KpiCard | Feature 16 added | Dashboard discounts management with Settings-style URL-backed lazy tabs, promotions before coupons, tab-specific KPI strips, client-side TanStack tables using `use no memo`, scope assignment dialogs, and semantic discount badges. |
