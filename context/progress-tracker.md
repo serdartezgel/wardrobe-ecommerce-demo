@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 4 — Dashboard Overview
-**Last completed:** 10 Dashboard Overview
+**Phase:** Phase 5 — Catalog Management
+**Last completed:** 11 Categories Management
 **In progress:** None
-**Next:** 11 Categories Management
+**Next:** 12 Brands Management
 
 ---
 
@@ -39,7 +39,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 5 — Catalog Management
 
-- [ ] 11 Categories Management
+- [x] 11 Categories Management
 - [ ] 12 Brands Management
 - [ ] 13 Products Management
 - [ ] 14 Inventory Management
@@ -106,6 +106,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 09 logo replacement deletes the previous R2 object after the new logo and settings transaction succeed when the previous URL belongs to the configured R2 public URL.
 - 2026-06-21 - Feature 10 Dashboard Overview counts current-month revenue only from confirmed sales states: `CONFIRMED`, `PROCESSING`, `SHIPPED`, and `DELIVERED`; pending, cancelled, return-flow, and refunded orders are excluded from the revenue KPI.
 - 2026-06-21 - Feature 10 overview widgets are compact read-only snapshot tables inside cards, not full management DataTable surfaces with search, filters, column visibility, or pagination.
+- 2026-06-21 - Feature 11 Categories Management uses a collapsible tree instead of a TanStack table because category hierarchy and ordering are the primary management surface. Level 1 and Level 2 branches default open, and drag reorder is sibling-only; parent changes happen through the edit dialog.
+- 2026-06-21 - Feature 11 category KPIs stay informational and lightweight: Total Categories, Leaf Categories, Assigned Products, and Empty Categories. They reuse the existing `KpiCard` component rather than introducing analytics charts.
 
 ---
 
@@ -126,3 +128,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 09 Settings Page UI polish: replaced the browser-default logo file input with a fixed-width button-style picker and stable truncated filename display. Verification passed: `npx tsc --noEmit`, `npm run lint`, and `git diff --check`.
 - 2026-06-21 - Feature 09 Audit Log table fix: explicitly wired global audit search, added a role filter dropdown, added a reset control for active table filters, and opted TanStack table components out of React Compiler memoization so table state changes render visually. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-21 - Feature 10 Dashboard Overview: replaced the placeholder `/dashboard` page with admin/staff KPI cards, recent orders, and low-stock alert widgets backed by real Prisma queries in `lib/db/queries/overview.queries.ts`. Added `KpiCard`, `RecentOrdersWidget`, and `LowStockWidget` under `components/dashboard/overview/`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+- 2026-06-21 - Feature 11 Categories Management: added `/dashboard/categories` with category KPI cards, a searchable collapsible category tree, Level 1 and Level 2 default-open branches, sibling-only drag reorder, create/edit category dialog with image upload and parent selection, and admin-only delete confirmation. Added dashboard category queries, category validations, and category server actions with three-level enforcement, compound slug generation, delete guards, and sibling reorder validation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.

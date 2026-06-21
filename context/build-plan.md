@@ -293,20 +293,24 @@ Category tree CRUD with 3-level enforcement and compound slug generation.
 
 **UI:**
 
+- KPI row before actions: Total Categories, Leaf Categories, Assigned Products, Empty Categories
 - Action row: "Add Category" button
-- Controls row: search (TanStack global filter), column visibility toggle
-- TanStack table: name, slug, level badge, parent name, product count, display order, actions (edit, delete — admin only)
+- Controls row: tree search, "Open Levels 1-2", "Collapse All"
+- Collapsible category tree, not a table: Level 1 and Level 2 branches default open, Level 3 visible by default beneath them
+- Drag reorder by handle is sibling-only: categories can reorder within the same parent, never change parent through drag and drop
+- Tree node content: name, slug, level badge, parent name, product count, children count, optional image, actions (edit, delete — admin only)
 - Create/edit dialog `sm:max-w-lg`: name, slug (auto-generated, editable), parent category select (Level 1 and Level 2 only), image upload
 - Delete shows error toast if category has children or assigned products
 
 **Logic:**
 
 - Create `app/(dashboard)/dashboard/categories/page.tsx`
-- Add `getCategories()` to `lib/db/queries/category.queries.ts` — flat list with parent name and product counts
+- Add dashboard category queries to `lib/db/queries/category.queries.ts` — nested tree, parent options, and KPI counts
 - Create `lib/db/actions/category.action.ts` — `createCategory()`, `updateCategory()`, `deleteCategory()` (admin only, blocked if has children/products), `reorderCategories()`
 - Create `lib/validations/category.validation.ts`
 - Slug auto-built: prepend parent slug for Level 2+ (`men` + `tops` → `men-tops`)
 - Level 3 nodes excluded from parent select — would create Level 4
+- `reorderCategories()` validates that all submitted IDs belong to the same parent and updates only sibling `displayOrder`
 
 ---
 

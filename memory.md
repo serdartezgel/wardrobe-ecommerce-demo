@@ -1,41 +1,47 @@
-# Memory — Feature 10 Dashboard Overview
+# Memory — Feature 11 Categories Management
 
-Last updated: 2026-06-21 14:14 +03:00
+Last updated: 2026-06-21 14:42 +03:00
 
 ## What was built
 
-Feature 10 Dashboard Overview is complete. Replaced the placeholder `app/(dashboard)/dashboard/page.tsx` with the real admin/staff overview page.
+Feature 11 Categories Management is complete. Added `/dashboard/categories` with category KPI cards, a searchable collapsible category tree, category create/edit dialog, admin-only delete dialog, and sibling-only drag reorder.
 
-Added read-only dashboard overview queries in `lib/db/queries/overview.queries.ts`: `getDashboardKpis()`, `getRecentOrders()`, and `getLowStockVariants()`.
+Created `app/(dashboard)/dashboard/categories/page.tsx`, `lib/db/actions/category.action.ts`, `lib/validations/category.validation.ts`, and category dashboard components under `components/dashboard/categories/`.
 
-Added overview UI in `components/dashboard/overview/`: `kpi-card.tsx`, `recent-orders-widget.tsx`, and `low-stock-widget.tsx`.
-
-Updated `context/progress-tracker.md` to mark Feature 10 complete and point the next session to Feature 11 Categories Management. Updated `context/ui-registry.md` with the new overview component patterns.
+Extended `lib/db/queries/category.queries.ts` with dashboard tree data, parent options, and category KPI counts. Updated `context/build-plan.md`, `context/progress-tracker.md`, and `context/ui-registry.md`.
 
 ## Decisions made
 
-Current-month revenue counts only confirmed sales states: `CONFIRMED`, `PROCESSING`, `SHIPPED`, and `DELIVERED`. `PENDING`, cancelled, return-flow, and refunded orders are excluded from the revenue KPI.
+The dashboard categories page is tree-first, not a TanStack table. Level 1 and Level 2 branches default open so Level 3 categories are visible immediately.
 
-Overview widgets are compact read-only snapshot tables inside cards, not full management `DataTable` surfaces with search, filters, column visibility, or pagination.
+Drag reorder is sibling-only. It never changes parent; hierarchy changes happen through the edit dialog. The server validates that all reordered IDs belong to the same parent before updating `displayOrder`.
 
-The `/dashboard` page stays server-rendered: it performs `requireAuth()`, `requireRole(session, "admin", "staff")`, then loads KPIs, recent orders, and low-stock variants in parallel with `Promise.all`.
+Category KPIs are informational only: Total Categories, Leaf Categories, Assigned Products, and Empty Categories. They reuse the existing `KpiCard` component rather than adding analytics charts.
+
+The parent category selector uses native `select` because shadcn Select is not installed. Options are grouped by Level 1, and Level 2 options are labeled `Parent / Child` so ownership is clear.
+
+Category tree rows use token-based powerline-style connectors for readability.
 
 ## Problems solved
 
-Feature 08 left `/dashboard` as a `null` placeholder so the shell could render early. Feature 10 now fills that route with real Prisma-backed operational data.
+The original Feature 11 build-plan table wording was corrected to match the higher-level project intent: category management should be a collapsible reorderable tree.
 
-The revenue KPI definition was clarified before implementation so future analytics and overview work do not accidentally include unpaid, cancelled, returned, or refunded orders as revenue.
+The parent selector initially made Level 2 categories ambiguous. It now groups them under their Level 1 parent.
+
+The tree originally relied only on indentation. It now has vertical and horizontal connector lines to make hierarchy easier to scan.
 
 ## Current state
 
-Feature 10 is verified and committed-ready. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+Feature 11 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 
-`git diff --check` reports only the usual Windows CRLF warnings. The production build passed with escalated access because Next.js builds in this repo may need network/cache access for fonts and build artifacts.
+`git diff --check` reports only the usual Windows CRLF warnings on edited files.
+
+The working tree contains Feature 11 changes ready to commit.
 
 ## Next session starts with
 
-Start Feature 11 Categories Management from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, load Tailwind/shadcn/Prisma skills before implementation, and build the dashboard categories management page against the existing schema and UI patterns.
+Start Feature 12 Brands Management from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, load Tailwind/shadcn/Prisma skills before implementation, and build the dashboard brands management page against the existing schema and UI patterns.
 
 ## Open questions
 
-No Feature 10 product decisions are open.
+No Feature 11 product decisions are open.

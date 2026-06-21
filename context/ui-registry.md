@@ -213,13 +213,59 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
 - **Props:** `helper: string` — short muted explanation below the value.
 - **Key classes:** `flex flex-row items-center justify-between gap-4 pb-2`, `text-sm font-medium text-muted-foreground`, `rounded-full bg-primary/10 p-2 text-primary`, `font-heading text-3xl font-semibold`, `text-xs text-muted-foreground`
 - **Notes:** Full shadcn Card composition for compact dashboard metrics. Values use heading font; labels and helper text stay muted. Icon color must remain token-based and passed as a Lucide component, not a string key.
+
+### CategoriesManager
+- **File:** `components/dashboard/categories/categories-manager.tsx`
+- **Used on:** Feature 11 `/dashboard/categories`.
+- **Props:** `categories: CategoryTreeItem[]` — nested dashboard category tree.
+- **Props:** `parentOptions: CategoryParentOption[]` — Level 1 and Level 2 category options for create/edit parent selection.
+- **Props:** `role: "admin" | "staff"` — controls admin-only delete affordances.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `relative sm:w-96`
+- **Notes:** Orchestrates search, open/collapse controls, optimistic sibling-only drag reorder, and category dialogs. Search filters the tree while preserving matching ancestors. Drag reorder never changes parent; hierarchy changes stay in the edit dialog.
+
+### CategoryTreeNode
+- **File:** `components/dashboard/categories/category-tree-node.tsx`
+- **Used on:** Feature 11 `/dashboard/categories`.
+- **Props:** `item: CategoryTreeItem` — category node with children and counts.
+- **Props:** `depth: number` — visual indentation depth.
+- **Props:** `role: "admin" | "staff"` — admin renders delete action, staff does not.
+- **Props:** `searchQuery: string` — forces branches open while searching.
+- **Props:** `openIds: Set<string>` — branch disclosure state, defaulting to Level 1 and Level 2 open.
+- **Props:** `dragState: DragState` — current drag category id and parent id.
+- **Props:** `onToggle`, `onEdit`, `onDelete`, `onDragStart`, `onDragEnd`, `onDrop` — tree event handlers owned by `CategoriesManager`.
+- **Key classes:** `relative flex flex-col gap-2`, `absolute top-8 -left-6 w-6 border-t border-border`, `flex min-h-16 items-center gap-3 rounded-3xl border border-border bg-card p-3`, `ml-6 flex flex-col gap-2 border-l border-border pl-6`, `hover:bg-muted/50`, `cursor-grab`, `text-xs text-muted-foreground`
+- **Notes:** Recursive tree row component with powerline-style parent/child connectors. Native drag/drop is scoped by matching `parentId`; drops across parents are ignored by the manager with a toast.
+
+### CategoryFormDialog
+- **File:** `components/dashboard/categories/category-form-dialog.tsx`
+- **Used on:** Feature 11 `/dashboard/categories`.
+- **Props:** `mode: CategoryDialogMode` — create/edit/null dialog state.
+- **Props:** `parentOptions: CategoryParentOption[]` — valid parent choices.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets dialog state.
+- **Key classes:** `overflow-y-auto sm:max-w-lg`, `flex flex-col gap-6`, `size-20`, `w-80 max-w-full`
+- **Notes:** React Hook Form + Zod dialog for create/edit. Slug input stores only the leaf segment; server actions prepend parent slugs. Native select is used because shadcn Select is not installed in this repo; parent options render in Level 1 optgroups, and Level 2 labels use `Parent / Child` so hierarchy stays visible.
+
+### DeleteCategoryDialog
+- **File:** `components/dashboard/categories/delete-category-dialog.tsx`
+- **Used on:** Feature 11 `/dashboard/categories`.
+- **Props:** `target: CategoryTreeItem | null` — category selected for deletion.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes dialog.
+- **Key classes:** `cursor-pointer`, `text-sm text-muted-foreground`
+- **Notes:** Uses shadcn Dialog as the project has not installed AlertDialog. Server action enforces admin-only access and blocks deletion when children or products exist.
+
+### CategoryLevelBadge
+- **File:** `components/dashboard/categories/category-level-badge.tsx`
+- **Used on:** Feature 11 `/dashboard/categories`.
+- **Props:** `level: number` — category depth.
+- **Key classes:** `text-muted-foreground`
+- **Notes:** Thin wrapper around shadcn `Badge` with `variant="outline"` for tree node level display.
 
 ### RecentOrdersWidget
 - **File:** `components/dashboard/overview/recent-orders-widget.tsx`
@@ -256,3 +302,6 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | GeneralSettingsForm | Feature 09 polished | Logo upload now uses a fixed-width button-style file picker with a stable truncated filename line. |
 | 2026-06-21 | DataTable, AuditLogTable | Feature 09 fixed | Audit log search and column visibility are explicitly wired, the audit table now includes a role filter plus reset control, and TanStack table components opt out of React Compiler memoization. |
 | 2026-06-21 | KpiCard, RecentOrdersWidget, LowStockWidget | Feature 10 added | Dashboard overview with token-based KPI cards plus compact read-only recent-orders and low-stock snapshot widgets. |
+| 2026-06-21 | CategoriesManager, CategoryTreeNode, CategoryFormDialog, DeleteCategoryDialog, CategoryLevelBadge, KpiCard | Feature 11 added | Dashboard categories management is a collapsible tree with Level 1 and Level 2 open by default, sibling-only drag reorder, category CRUD dialogs, admin-only delete, and category KPI cards. |
+| 2026-06-21 | CategoryFormDialog | Feature 11 UI fix | Parent category selector now groups Level 2 options under their Level 1 parent and labels children as `Parent / Child`. |
+| 2026-06-21 | CategoryTreeNode | Feature 11 UI fix | Category tree rows now render powerline-style parent/child connectors using token borders. |
