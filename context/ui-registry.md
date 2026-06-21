@@ -213,7 +213,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid; Feature 15 `/dashboard/collections` collection KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
@@ -300,6 +300,59 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Props:** `status: "in" | "low" | "out"` — derived stock status.
 - **Key classes:** `bg-stock-in-subtle text-stock-in`, `bg-stock-low-subtle text-stock-low`, `bg-stock-out-subtle text-stock-out`
 - **Notes:** Thin token-based wrapper around shadcn `Badge`. Status is derived from `stock === 0`, `stock <= lowStockThreshold`, otherwise in stock; no separate database status field exists.
+
+### CollectionsManager
+- **File:** `components/dashboard/collections/collections-manager.tsx`
+- **Used on:** Feature 15 `/dashboard/collections`.
+- **Props:** `collections: CollectionRow[]` — dashboard collection rows with product assignments.
+- **Props:** `products: CollectionProductOption[]` — published active products available for assignment.
+- **Props:** `role: "admin" | "staff"` — controls admin-only delete affordances.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`, `w-full cursor-pointer sm:w-auto`
+- **Notes:** Owns the collections action row plus create/edit and delete dialog state. KPIs live on the page before this manager so the action row remains below metrics.
+
+### CollectionsTable
+- **File:** `components/dashboard/collections/collections-table.tsx`
+- **Used on:** Feature 15 `/dashboard/collections`.
+- **Props:** `data: CollectionRow[]` — full collection row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Props:** `role: "admin" | "staff"` — passed to row actions for admin-only delete.
+- **Props:** `onEdit: (collection: CollectionRow) => void` — opens the edit dialog.
+- **Props:** `onDelete: (collection: CollectionRow) => void` — opens the delete dialog.
+- **Key classes:** `flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted`, `line-clamp-2 min-w-64 text-muted-foreground`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the same compiler opt-out pattern as other dashboard tables. Toolbar status filter is dashboard-local; no URL params or manual TanStack flags.
+
+### CollectionRowActions
+- **File:** `components/dashboard/collections/collection-row-actions.tsx`
+- **Used on:** Feature 15 collections table.
+- **Props:** `collection: CollectionRow` — row being acted on.
+- **Props:** `role: "admin" | "staff"` — hides delete for staff.
+- **Props:** `onEdit: (collection: CollectionRow) => void` — edit callback.
+- **Props:** `onDelete: (collection: CollectionRow) => void` — delete callback.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn `DropdownMenu` with grouped items. Edit is available to admin/staff; delete is rendered only for admin.
+
+### CollectionFormDialog
+- **File:** `components/dashboard/collections/collection-form-dialog.tsx`
+- **Used on:** Feature 15 `/dashboard/collections`.
+- **Props:** `mode: CollectionDialogMode` — create/edit/null dialog state.
+- **Props:** `products: CollectionProductOption[]` — selectable published products.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets dialog state.
+- **Key classes:** `max-h-[90vh] overflow-y-auto sm:max-w-2xl`, `flex flex-col gap-6`, `size-24`, `max-h-80 overflow-y-auto rounded-3xl border border-border`, `cursor-pointer`
+- **Notes:** React Hook Form + Zod dialog for collection create/edit. Name auto-generates slug until the slug field is edited. Cover upload mirrors existing R2 file picker patterns. Product assignment is a searchable scrollable checkbox list of active published products and syncs through `CollectionProduct`.
+
+### DeleteCollectionDialog
+- **File:** `components/dashboard/collections/delete-collection-dialog.tsx`
+- **Used on:** Feature 15 `/dashboard/collections`.
+- **Props:** `target: CollectionRow | null` — collection selected for deletion.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes dialog.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn Dialog as the project has not installed AlertDialog. Server action enforces admin-only access; deleting a collection cascades its product assignments.
+
+### CollectionStatusBadge
+- **File:** `components/dashboard/collections/collection-status-badge.tsx`
+- **Used on:** Feature 15 collections table.
+- **Props:** `isActive: boolean` — collection active state.
+- **Key classes:** `bg-product-active-subtle text-product-active`, `bg-product-inactive-subtle text-product-inactive`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`, reusing existing product active/inactive semantic tokens for collection availability.
 
 ### CategoriesManager
 - **File:** `components/dashboard/categories/categories-manager.tsx`
@@ -432,3 +485,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | BrandsManager, BrandsTable, BrandRowActions, BrandFormDialog, DeleteBrandDialog, KpiCard | Feature 12 added | Dashboard brands management with lightweight brand KPIs, client-side TanStack table using `use no memo`, brand logo CRUD dialog, and admin-only delete guard. |
 | 2026-06-21 | ProductsManager, ProductsTable, ProductRowActions, ProductStatusBadge, DeleteProductDialog, ProductForm, KpiCard | Feature 13 added | Dashboard products management with product KPIs, client-side TanStack table using `use no memo`, full-page product forms, variant/image management, publish/draft footer buttons, and dirty-form cancel confirmation. |
 | 2026-06-21 | InventoryManager, InventoryTable, InventoryStockCell, InventoryStockStatusBadge, KpiCard | Feature 14 added | Dashboard inventory management with inventory KPIs, client-side TanStack table using `use no memo`, stock status filters, semantic stock badges, and inline stock adjustment. |
+| 2026-06-22 | CollectionsManager, CollectionsTable, CollectionRowActions, CollectionFormDialog, DeleteCollectionDialog, CollectionStatusBadge, KpiCard | Feature 15 added | Dashboard collections management with collection KPIs, client-side TanStack table using `use no memo`, active status filtering, R2 cover upload, searchable product assignment, and admin-only delete. |
