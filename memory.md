@@ -1,57 +1,51 @@
-# Memory — Feature 13 Products Management
+# Memory — Feature 14 Inventory Management
 
-Last updated: 2026-06-21 15:30 +03:00
+Last updated: 2026-06-22 00:00 +03:00
 
 ## What was built
 
-Feature 13 Products Management is complete. Added `/dashboard/products`, `/dashboard/products/new`, and `/dashboard/products/[id]` for product administration.
+Feature 14 Inventory Management is complete. Added `/dashboard/inventory` for admin/staff SKU-level stock management.
 
-Created product dashboard queries, validations, and server actions in `lib/db/queries/product.queries.ts`, `lib/db/actions/product.action.ts`, and `lib/validations/product.validation.ts`.
+Created inventory dashboard queries, validation, and server action in `lib/db/queries/inventory.queries.ts`, `lib/validations/inventory.validation.ts`, and `lib/db/actions/inventory.action.ts`.
 
-Added product dashboard components under `components/dashboard/products/`: `ProductsManager`, `ProductsTable`, `ProductRowActions`, `ProductStatusBadge`, `DeleteProductDialog`, and `ProductForm`.
+Added inventory dashboard components under `components/dashboard/inventory/`: `InventoryManager`, `InventoryTable`, `InventoryStockCell`, and `InventoryStockStatusBadge`.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 13, including the product management UI patterns and KPI usage.
+Added shared pure stock-status utility `lib/utils/inventory.ts` so client components can derive stock status without importing server query modules.
+
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 14, including the inventory KPI and inline stock-editing patterns.
 
 ## Decisions made
 
-Product KPIs are lightweight catalog indicators, not analytics charts: Total Products, Published Products, Draft Products, and Stock Alerts. They appear before the action row and reuse `KpiCard`.
+Inventory remains variant-backed: the page edits `ProductVariant.stock` directly and does not add a separate inventory table or stock-adjustment history model.
 
-Product publish state is controlled only by the bottom form actions: `Publish` and `Save as Draft`. The create/edit form does not expose an `isPublished` toggle.
+Inventory KPIs are lightweight operational indicators, not analytics charts: Total SKUs, Units In Stock, Low Stock SKUs, and Out Of Stock SKUs. They appear before the inventory action row and reuse `KpiCard`.
 
-`isActive` remains separate from publishing and controls storefront visibility.
+Stock status is derived from `stock` and `lowStockThreshold`: `stock === 0` is out of stock, `stock <= lowStockThreshold` is low stock, otherwise in stock.
 
-Product create/edit uses full-page forms with dynamic variants, image retention and ordering, multi-image upload, and a dirty-form cancel confirmation before leaving unsaved changes.
+The inventory table follows the established dashboard table pattern: server-fetched rows with client-side TanStack search, filter, sort, column visibility, and pagination. `InventoryTable` uses `"use no memo"` for the React Compiler and TanStack Table interaction.
 
-The products table follows the established dashboard table pattern: server-fetched rows with client-side TanStack search, filter, sort, visibility, and pagination. `ProductsTable` uses `"use no memo"` for the React Compiler and TanStack Table interaction.
-
-Delete is admin-only and guarded server-side. Staff/admin can create, edit, publish/draft, and toggle active state.
+Inline stock editing saves on blur, Enter, or check button; Escape or cancel restores the current value. Admin and staff can both adjust stock.
 
 ## Problems solved
 
-The product form avoids the requested `isPublished` toggle by sending the intended publish state through the clicked submit action.
+The first build attempt caught a server/client boundary bug: `InventoryTable` imported `getInventoryStockStatus` from the server query module, pulling Prisma and `pg` into the browser bundle. The helper was moved to `lib/utils/inventory.ts`, and the build passed.
 
-The edit action validates that submitted variant IDs and retained image IDs belong to the product before mutating records.
-
-Product delete blocks removal when variants are referenced by carts or orders and attempts R2 image cleanup only after a successful product delete.
-
-TypeScript resolver issues from Zod defaulted arrays were fixed by requiring `existingImageIds` and `imageFiles` arrays in the form schema defaults.
-
-The dynamic route page uses an explicit `params: Promise<{ id: string }>` props type because `PageProps<"/dashboard/products/[id]">` did not match the generated AppRoutes type in this project.
+The production build still needs network access for `next/font` Google Fonts resources in this environment; rerunning with network approval succeeded.
 
 ## Current state
 
-Feature 13 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+Feature 14 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 
 `git diff --check` reports only the usual Windows CRLF warnings on edited context markdown files.
 
-The working tree contains Feature 13 changes ready to commit.
+The working tree contains Feature 14 changes ready to commit.
 
 ## Next session starts with
 
-Start Feature 14 Product Images and Media from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, and load Tailwind/shadcn/Prisma skills before implementation.
+Start Feature 15 Collections Management from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, and load Tailwind/shadcn/Prisma skills before implementation.
 
-Review the existing Feature 13 product image upload/order/delete behavior first, because Feature 14 may build on or refine that surface rather than creating a separate media system.
+Review the existing product and collection schema relations first, especially `Collection`, `CollectionProduct`, product assignment ordering, and the established dashboard table/dialog patterns from Brands and Products.
 
 ## Open questions
 
-No Feature 13 decisions are open.
+No Feature 14 decisions are open.

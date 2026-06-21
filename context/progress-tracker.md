@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 5 — Catalog Management
-**Last completed:** 13 Products Management
+**Last completed:** 14 Inventory Management
 **In progress:** None
-**Next:** 14 Inventory Management
+**Next:** 15 Collections Management
 
 ---
 
@@ -42,7 +42,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 11 Categories Management
 - [x] 12 Brands Management
 - [x] 13 Products Management
-- [ ] 14 Inventory Management
+- [x] 14 Inventory Management
 - [ ] 15 Collections Management
 
 ### Phase 6 — Transactions & Moderation
@@ -113,6 +113,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 13 product KPIs stay catalog-focused and lightweight: Total Products, Published Products, Draft Products, and Stock Alerts. They appear before the products action row and reuse `KpiCard` rather than introducing analytics charts.
 - 2026-06-21 - Feature 13 product publish state is controlled by bottom form actions (`Publish` and `Save as Draft`) instead of an `isPublished` toggle. The form still keeps `isActive` as the storefront visibility control.
 - 2026-06-21 - Feature 13 product forms use a dirty-form cancel confirmation before leaving create/edit pages so unsaved product details, variants, and image changes are not lost accidentally.
+- 2026-06-21 - Feature 14 inventory KPIs stay operational and lightweight: Total SKUs, Units In Stock, Low Stock SKUs, and Out Of Stock SKUs. They appear before the inventory action row and reuse `KpiCard` rather than introducing analytics charts.
+- 2026-06-21 - Feature 14 keeps inventory as inline `ProductVariant.stock` edits only; stock status is derived from `stock` and `lowStockThreshold`, with no separate inventory table or stock-adjustment history model.
 
 ---
 
@@ -136,3 +138,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 11 Categories Management: added `/dashboard/categories` with category KPI cards, a searchable collapsible category tree, Level 1 and Level 2 default-open branches, sibling-only drag reorder, create/edit category dialog with image upload and parent selection, and admin-only delete confirmation. Added dashboard category queries, category validations, and category server actions with three-level enforcement, compound slug generation, delete guards, and sibling reorder validation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-21 - Feature 12 Brands Management: added `/dashboard/brands` with brand KPI cards, action row, client-side TanStack brand table, create/edit brand dialog with logo upload preview, and admin-only delete confirmation. Added brand dashboard queries, validations, and server actions with slug uniqueness, R2 logo upload, product-assignment delete guard, and old-logo cleanup on replacement. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`.
 - 2026-06-21 - Feature 13 Products Management: added `/dashboard/products`, `/dashboard/products/new`, and `/dashboard/products/[id]` with product KPI cards, action row, client-side TanStack products table, product filters, row actions, admin-only delete confirmation, full-page create/edit form, variant manager, multi-image R2 upload, image ordering/removal, publish/draft footer buttons, and cancel confirmation for unsaved changes. Added product dashboard queries, validations, and server actions with slug/SKU uniqueness, variant ownership checks, R2 image cleanup, protected delete guards, and active-state toggling. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+- 2026-06-21 - Feature 14 Inventory Management: added `/dashboard/inventory` with inventory KPI cards, a client-side TanStack SKU table, stock status/brand/category filters, semantic stock badges, and inline stock adjustment that saves on blur or Enter and cancels on Escape. Added inventory dashboard queries, validation, and server action with admin/staff role checks and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.

@@ -213,7 +213,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
@@ -270,6 +270,36 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Props:** `product?: ProductDetail` — existing product values for edit mode.
 - **Key classes:** `flex flex-col gap-6`, `grid gap-4 lg:grid-cols-2`, `rounded-3xl border border-border p-3`, `sticky bottom-0 flex flex-col gap-3 border-t border-border bg-background py-4 sm:flex-row sm:justify-end`
 - **Notes:** Full-page React Hook Form + Zod form. Publication is controlled by footer buttons (`Save as Draft`, `Publish`) rather than an `isPublished` toggle. `Cancel` opens a shadcn Dialog when the form is dirty and warns that unsaved changes will be lost. Variant editing is inline via `useFieldArray`; image management keeps existing image ordering/removal local until submit and appends new R2 uploads.
+
+### InventoryManager
+- **File:** `components/dashboard/inventory/inventory-manager.tsx`
+- **Used on:** Feature 14 `/dashboard/inventory`.
+- **Props:** `inventory: InventoryRow[]` — full variant inventory rows passed to the client-side table.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`
+- **Notes:** Owns the inventory action/description row and table placement. There is no create button or dialog because inventory is edited inline at the SKU row level.
+
+### InventoryTable
+- **File:** `components/dashboard/inventory/inventory-table.tsx`
+- **Used on:** Feature 14 `/dashboard/inventory`.
+- **Props:** `data: InventoryRow[]` — full variant inventory array for client-side TanStack sorting, search, filtering, and pagination.
+- **Key classes:** `min-w-64`, `font-medium`, `text-xs text-muted-foreground`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out. Toolbar filters are dashboard-local native selects for stock status, brand, and category; no URL params or manual TanStack flags.
+
+### InventoryStockCell
+- **File:** `components/dashboard/inventory/inventory-stock-cell.tsx`
+- **Used on:** Feature 14 inventory table stock column.
+- **Props:** `variantId: string` — variant being updated.
+- **Props:** `sku: string` — display label used in accessible labels and toasts.
+- **Props:** `stock: number` — initial stock count.
+- **Key classes:** `h-auto cursor-pointer gap-2 px-2 py-1 font-medium`, `flex min-w-36 items-center gap-2`, `w-24`, `cursor-pointer`
+- **Notes:** Inline editor saves on blur, Enter, or check button; Escape or cancel button restores the current value. Successful updates call the inventory server action, refresh the route, and show Sonner feedback.
+
+### InventoryStockStatusBadge
+- **File:** `components/dashboard/inventory/inventory-stock-status-badge.tsx`
+- **Used on:** Feature 14 inventory table stock status column.
+- **Props:** `status: "in" | "low" | "out"` — derived stock status.
+- **Key classes:** `bg-stock-in-subtle text-stock-in`, `bg-stock-low-subtle text-stock-low`, `bg-stock-out-subtle text-stock-out`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`. Status is derived from `stock === 0`, `stock <= lowStockThreshold`, otherwise in stock; no separate database status field exists.
 
 ### CategoriesManager
 - **File:** `components/dashboard/categories/categories-manager.tsx`
@@ -401,3 +431,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | CategoryTreeNode | Feature 11 UI fix | Category tree rows now render powerline-style parent/child connectors using token borders. |
 | 2026-06-21 | BrandsManager, BrandsTable, BrandRowActions, BrandFormDialog, DeleteBrandDialog, KpiCard | Feature 12 added | Dashboard brands management with lightweight brand KPIs, client-side TanStack table using `use no memo`, brand logo CRUD dialog, and admin-only delete guard. |
 | 2026-06-21 | ProductsManager, ProductsTable, ProductRowActions, ProductStatusBadge, DeleteProductDialog, ProductForm, KpiCard | Feature 13 added | Dashboard products management with product KPIs, client-side TanStack table using `use no memo`, full-page product forms, variant/image management, publish/draft footer buttons, and dirty-form cancel confirmation. |
+| 2026-06-21 | InventoryManager, InventoryTable, InventoryStockCell, InventoryStockStatusBadge, KpiCard | Feature 14 added | Dashboard inventory management with inventory KPIs, client-side TanStack table using `use no memo`, stock status filters, semantic stock badges, and inline stock adjustment. |
