@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 3 — Settings & Config
-**Last completed:** 09 Settings Page
+**Phase:** Phase 4 — Dashboard Overview
+**Last completed:** 10 Dashboard Overview
 **In progress:** None
-**Next:** 10 Dashboard Overview
+**Next:** 11 Categories Management
 
 ---
 
@@ -35,7 +35,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 4 — Dashboard Overview
 
-- [ ] 10 Dashboard Overview
+- [x] 10 Dashboard Overview
 
 ### Phase 5 — Catalog Management
 
@@ -104,6 +104,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 09 adds settings-specific audit entries for General and Tax/Shipping updates while leaving the broader cross-feature audit logging rollout to Feature 33.
 - 2026-06-21 - Feature 09 store name changes now drive visible storefront, dashboard sidebar, auth page, homepage placeholder, search drawer, footer, and password reset email branding; auth branding pages are forced dynamic so Store Settings changes render at request time, while static root metadata remains the default project title until the SEO feature owns dynamic metadata.
 - 2026-06-21 - Feature 09 logo replacement deletes the previous R2 object after the new logo and settings transaction succeed when the previous URL belongs to the configured R2 public URL.
+- 2026-06-21 - Feature 10 Dashboard Overview counts current-month revenue only from confirmed sales states: `CONFIRMED`, `PROCESSING`, `SHIPPED`, and `DELIVERED`; pending, cancelled, return-flow, and refunded orders are excluded from the revenue KPI.
+- 2026-06-21 - Feature 10 overview widgets are compact read-only snapshot tables inside cards, not full management DataTable surfaces with search, filters, column visibility, or pagination.
 
 ---
 
@@ -123,3 +125,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 09 Settings Page polish: connected Store Settings name to visible app branding across the shop shell, dashboard sidebar, auth pages, homepage placeholder, search drawer, footer, and password reset email content; added bottom padding inside settings card content before footers; and added old-logo R2 cleanup when a replacement logo is uploaded. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-21 - Feature 09 Settings Page UI polish: replaced the browser-default logo file input with a fixed-width button-style picker and stable truncated filename display. Verification passed: `npx tsc --noEmit`, `npm run lint`, and `git diff --check`.
 - 2026-06-21 - Feature 09 Audit Log table fix: explicitly wired global audit search, added a role filter dropdown, added a reset control for active table filters, and opted TanStack table components out of React Compiler memoization so table state changes render visually. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+- 2026-06-21 - Feature 10 Dashboard Overview: replaced the placeholder `/dashboard` page with admin/staff KPI cards, recent orders, and low-stock alert widgets backed by real Prisma queries in `lib/db/queries/overview.queries.ts`. Added `KpiCard`, `RecentOrdersWidget`, and `LowStockWidget` under `components/dashboard/overview/`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.

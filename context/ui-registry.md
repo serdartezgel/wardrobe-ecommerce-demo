@@ -211,6 +211,30 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `font-medium`, `text-xs text-muted-foreground`, `max-h-80 overflow-auto rounded-3xl bg-muted p-4`, `w-36`
 - **Notes:** First consumer of shared `DataTable`. Uses TanStack client-side sort/search/pagination, explicit global search across audit fields, a role dropdown filter, reset control, role badge display, and a shadcn Dialog for before/after JSON details.
 
+### KpiCard
+- **File:** `components/dashboard/overview/kpi-card.tsx`
+- **Used on:** Feature 10 `/dashboard` overview KPI grid.
+- **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
+- **Props:** `label: string` — muted KPI label.
+- **Props:** `value: string` — formatted KPI value.
+- **Props:** `helper: string` — short muted explanation below the value.
+- **Key classes:** `flex flex-row items-center justify-between gap-4 pb-2`, `text-sm font-medium text-muted-foreground`, `rounded-full bg-primary/10 p-2 text-primary`, `font-heading text-3xl font-semibold`, `text-xs text-muted-foreground`
+- **Notes:** Full shadcn Card composition for compact dashboard metrics. Values use heading font; labels and helper text stay muted. Icon color must remain token-based and passed as a Lucide component, not a string key.
+
+### RecentOrdersWidget
+- **File:** `components/dashboard/overview/recent-orders-widget.tsx`
+- **Used on:** Feature 10 `/dashboard` overview.
+- **Props:** `orders: RecentOrderRow[]` — newest order rows with customer display name, status, date, and total.
+- **Key classes:** `overflow-x-auto`, `font-medium`, `text-muted-foreground`, `text-right`, `h-24 text-center text-muted-foreground`
+- **Notes:** Read-only overview snapshot, not a management DataTable surface. Uses shadcn Card and Table composition without search, pagination, or column visibility. Status badges use the existing `bg-order-*-subtle` and `text-order-*` semantic token pairs.
+
+### LowStockWidget
+- **File:** `components/dashboard/overview/low-stock-widget.tsx`
+- **Used on:** Feature 10 `/dashboard` overview.
+- **Props:** `variants: LowStockVariantRow[]` — variants at or below their low-stock threshold.
+- **Key classes:** `overflow-x-auto`, `font-medium`, `text-muted-foreground`, `text-right`, `bg-stock-low-subtle text-stock-low`, `h-24 text-center text-muted-foreground`
+- **Notes:** Read-only overview snapshot table inside a shadcn Card. The stock count is the only colored element and uses the stock semantic badge tokens; card surfaces remain neutral.
+
 ---
 
 ## Update Log
@@ -231,3 +255,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | AuthCard, SignInForm, ShopShell, Navbar, MobileSidebar, SearchDrawer, Footer, DashboardSidebar, GeneralSettingsForm, TaxShippingForm | Feature 09 polished | Store settings name now drives visible shop/dashboard/auth branding, and settings form content has extra bottom padding before card footers. |
 | 2026-06-21 | GeneralSettingsForm | Feature 09 polished | Logo upload now uses a fixed-width button-style file picker with a stable truncated filename line. |
 | 2026-06-21 | DataTable, AuditLogTable | Feature 09 fixed | Audit log search and column visibility are explicitly wired, the audit table now includes a role filter plus reset control, and TanStack table components opt out of React Compiler memoization. |
+| 2026-06-21 | KpiCard, RecentOrdersWidget, LowStockWidget | Feature 10 added | Dashboard overview with token-based KPI cards plus compact read-only recent-orders and low-stock snapshot widgets. |
