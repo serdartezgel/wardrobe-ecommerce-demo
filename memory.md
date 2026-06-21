@@ -1,51 +1,57 @@
-# Memory — Feature 12 Brands Management
+# Memory — Feature 13 Products Management
 
-Last updated: 2026-06-21 14:59 +03:00
+Last updated: 2026-06-21 15:30 +03:00
 
 ## What was built
 
-Feature 12 Brands Management is complete. Added `/dashboard/brands` with brand KPI cards before the action row, an add-brand action row, a client-side TanStack brand table, create/edit brand dialog with logo upload preview, and admin-only delete confirmation.
+Feature 13 Products Management is complete. Added `/dashboard/products`, `/dashboard/products/new`, and `/dashboard/products/[id]` for product administration.
 
-Created `app/(dashboard)/dashboard/brands/page.tsx`, `lib/db/queries/brand.queries.ts`, `lib/db/actions/brand.action.ts`, `lib/validations/brand.validation.ts`, and brand dashboard components under `components/dashboard/brands/`.
+Created product dashboard queries, validations, and server actions in `lib/db/queries/product.queries.ts`, `lib/db/actions/product.action.ts`, and `lib/validations/product.validation.ts`.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 12, including the new brand components and the TanStack/React Compiler `use no memo` note.
+Added product dashboard components under `components/dashboard/products/`: `ProductsManager`, `ProductsTable`, `ProductRowActions`, `ProductStatusBadge`, `DeleteProductDialog`, and `ProductForm`.
+
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 13, including the product management UI patterns and KPI usage.
 
 ## Decisions made
 
-Brand KPIs are lightweight catalog indicators, not analytics charts: Total Brands, Brands With Products, Assigned Products, and Unused Brands. They reuse the existing `KpiCard` component.
+Product KPIs are lightweight catalog indicators, not analytics charts: Total Products, Published Products, Draft Products, and Stock Alerts. They appear before the action row and reuse `KpiCard`.
 
-The brands page follows the standard dashboard table pattern: all rows are fetched server-side and passed to a TanStack table for client-side search, sorting, column visibility, and pagination.
+Product publish state is controlled only by the bottom form actions: `Publish` and `Save as Draft`. The create/edit form does not expose an `isPublished` toggle.
 
-`BrandsTable` uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the same opt-out pattern already used by the shared `DataTable` and audit log table.
+`isActive` remains separate from publishing and controls storefront visibility.
 
-Staff can create and edit brands. Delete is rendered and enforced for admin only. Brand deletion is blocked while products are assigned.
+Product create/edit uses full-page forms with dynamic variants, image retention and ordering, multi-image upload, and a dirty-form cancel confirmation before leaving unsaved changes.
 
-Logo upload uses the existing R2 wrapper and the same dialog file-picker pattern as categories/settings. Replacing a logo attempts old-logo cleanup when the previous URL belongs to the configured R2 public URL.
+The products table follows the established dashboard table pattern: server-fetched rows with client-side TanStack search, filter, sort, visibility, and pagination. `ProductsTable` uses `"use no memo"` for the React Compiler and TanStack Table interaction.
+
+Delete is admin-only and guarded server-side. Staff/admin can create, edit, publish/draft, and toggle active state.
 
 ## Problems solved
 
-The build-plan brands page did not include KPIs, so the page now mirrors the Feature 11 category KPI placement while keeping the data brand-specific and informational.
+The product form avoids the requested `isPublished` toggle by sending the intended publish state through the clicked submit action.
 
-The React Compiler/TanStack Table gotcha was carried forward intentionally by adding `"use no memo"` to the brand table rather than relying only on the shared table wrapper.
+The edit action validates that submitted variant IDs and retained image IDs belong to the product before mutating records.
 
-The first sandboxed `npm run build` failed because `next/font` could not fetch Google Fonts. Rerunning the build with network access passed.
+Product delete blocks removal when variants are referenced by carts or orders and attempts R2 image cleanup only after a successful product delete.
 
-Starting the dev server inside the sandbox failed with `spawn EPERM`; starting it with escalation worked.
+TypeScript resolver issues from Zod defaulted arrays were fixed by requiring `existingImageIds` and `imageFiles` arrays in the form schema defaults.
+
+The dynamic route page uses an explicit `params: Promise<{ id: string }>` props type because `PageProps<"/dashboard/products/[id]">` did not match the generated AppRoutes type in this project.
 
 ## Current state
 
-Feature 12 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`.
+Feature 13 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 
-`git diff --check` reports only the usual Windows CRLF warnings on edited context files.
+`git diff --check` reports only the usual Windows CRLF warnings on edited context markdown files.
 
-The dev server is running at `http://127.0.0.1:3000`, and `/dashboard/brands` is available for manual review.
-
-The working tree contains Feature 12 changes ready to commit.
+The working tree contains Feature 13 changes ready to commit.
 
 ## Next session starts with
 
-Start Feature 13 Products Management from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, load Tailwind/shadcn/Prisma skills before implementation, and preserve the established dashboard table pattern including `"use no memo"` for TanStack table components under React Compiler.
+Start Feature 14 Product Images and Media from `context/build-plan.md` and `context/progress-tracker.md`. Restore memory, read the AGENTS context order, and load Tailwind/shadcn/Prisma skills before implementation.
+
+Review the existing Feature 13 product image upload/order/delete behavior first, because Feature 14 may build on or refine that surface rather than creating a separate media system.
 
 ## Open questions
 
-No Feature 12 product decisions are open.
+No Feature 13 decisions are open.

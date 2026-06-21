@@ -213,13 +213,63 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
 - **Props:** `helper: string` — short muted explanation below the value.
 - **Key classes:** `flex flex-row items-center justify-between gap-4 pb-2`, `text-sm font-medium text-muted-foreground`, `rounded-full bg-primary/10 p-2 text-primary`, `font-heading text-3xl font-semibold`, `text-xs text-muted-foreground`
 - **Notes:** Full shadcn Card composition for compact dashboard metrics. Values use heading font; labels and helper text stay muted. Icon color must remain token-based and passed as a Lucide component, not a string key.
+
+### ProductsManager
+- **File:** `components/dashboard/products/products-manager.tsx`
+- **Used on:** Feature 13 `/dashboard/products`.
+- **Props:** `products: ProductRow[]` — dashboard product rows with catalog, price, stock, and status summaries.
+- **Props:** `role: "admin" | "staff"` — controls admin-only delete affordances.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`, `w-full cursor-pointer sm:w-auto`
+- **Notes:** Owns the products action row and admin delete dialog state. The product table remains a client-side TanStack table; create/edit navigation goes to full pages rather than dialogs.
+
+### ProductsTable
+- **File:** `components/dashboard/products/products-table.tsx`
+- **Used on:** Feature 13 `/dashboard/products`.
+- **Props:** `data: ProductRow[]` — full product row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Props:** `role: "admin" | "staff"` — passed to row actions for admin-only delete.
+- **Props:** `onDelete: (product: ProductRow) => void` — opens the delete dialog.
+- **Key classes:** `flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted`, `min-w-56`, `text-xs text-muted-foreground`, `text-stock-low`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out. Toolbar filters are dashboard-local native selects for brand, category, active status, and publish status; no URL params or manual TanStack flags.
+
+### ProductRowActions
+- **File:** `components/dashboard/products/product-row-actions.tsx`
+- **Used on:** Feature 13 `/dashboard/products`.
+- **Props:** `product: ProductRow` — row being acted on.
+- **Props:** `role: "admin" | "staff"` — hides delete for staff.
+- **Props:** `onDelete: (product: ProductRow) => void` — delete callback.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn `DropdownMenu` with grouped items. Edit navigates to `/dashboard/products/[id]`, active-state changes call a server action with Sonner feedback, and delete is rendered only for admin.
+
+### ProductStatusBadge
+- **File:** `components/dashboard/products/product-status-badge.tsx`
+- **Used on:** Feature 13 products table.
+- **Props:** `status: "active" | "inactive" | "published" | "draft" | "featured"` — product status label to render.
+- **Key classes:** `rounded-full`, `bg-product-active-subtle text-product-active`, `bg-product-inactive-subtle text-product-inactive`, `bg-product-draft-subtle text-product-draft`, `bg-primary/10 text-primary`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`. Publication state and active state are intentionally separate badges because `isActive` and `isPublished` control different storefront gates.
+
+### DeleteProductDialog
+- **File:** `components/dashboard/products/delete-product-dialog.tsx`
+- **Used on:** Feature 13 `/dashboard/products`.
+- **Props:** `target: ProductRow | null` — product selected for deletion.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes dialog.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn Dialog as the project has not installed AlertDialog. Server action enforces admin-only access and blocks deletion when product variants are already used in carts or orders.
+
+### ProductForm
+- **File:** `components/dashboard/products/product-form.tsx`
+- **Used on:** Feature 13 `/dashboard/products/new` and `/dashboard/products/[id]`.
+- **Props:** `mode: "create" | "edit"` — controls create/update action and initial slug behavior.
+- **Props:** `options: ProductFormOptions` — brand and leaf-category options.
+- **Props:** `product?: ProductDetail` — existing product values for edit mode.
+- **Key classes:** `flex flex-col gap-6`, `grid gap-4 lg:grid-cols-2`, `rounded-3xl border border-border p-3`, `sticky bottom-0 flex flex-col gap-3 border-t border-border bg-background py-4 sm:flex-row sm:justify-end`
+- **Notes:** Full-page React Hook Form + Zod form. Publication is controlled by footer buttons (`Save as Draft`, `Publish`) rather than an `isPublished` toggle. `Cancel` opens a shadcn Dialog when the form is dirty and warns that unsaved changes will be lost. Variant editing is inline via `useFieldArray`; image management keeps existing image ordering/removal local until submit and appends new R2 uploads.
 
 ### CategoriesManager
 - **File:** `components/dashboard/categories/categories-manager.tsx`
@@ -350,3 +400,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | CategoryFormDialog | Feature 11 UI fix | Parent category selector now groups Level 2 options under their Level 1 parent and labels children as `Parent / Child`. |
 | 2026-06-21 | CategoryTreeNode | Feature 11 UI fix | Category tree rows now render powerline-style parent/child connectors using token borders. |
 | 2026-06-21 | BrandsManager, BrandsTable, BrandRowActions, BrandFormDialog, DeleteBrandDialog, KpiCard | Feature 12 added | Dashboard brands management with lightweight brand KPIs, client-side TanStack table using `use no memo`, brand logo CRUD dialog, and admin-only delete guard. |
+| 2026-06-21 | ProductsManager, ProductsTable, ProductRowActions, ProductStatusBadge, DeleteProductDialog, ProductForm, KpiCard | Feature 13 added | Dashboard products management with product KPIs, client-side TanStack table using `use no memo`, full-page product forms, variant/image management, publish/draft footer buttons, and dirty-form cancel confirmation. |

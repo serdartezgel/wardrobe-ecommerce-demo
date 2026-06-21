@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 5 — Catalog Management
-**Last completed:** 12 Brands Management
+**Last completed:** 13 Products Management
 **In progress:** None
-**Next:** 13 Products Management
+**Next:** 14 Inventory Management
 
 ---
 
@@ -41,7 +41,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 11 Categories Management
 - [x] 12 Brands Management
-- [ ] 13 Products Management
+- [x] 13 Products Management
 - [ ] 14 Inventory Management
 - [ ] 15 Collections Management
 
@@ -110,6 +110,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 11 category KPIs stay informational and lightweight: Total Categories, Leaf Categories, Assigned Products, and Empty Categories. They reuse the existing `KpiCard` component rather than introducing analytics charts.
 - 2026-06-21 - Feature 12 brand KPIs stay catalog-focused and lightweight: Total Brands, Brands With Products, Assigned Products, and Unused Brands. They appear before the action row and reuse `KpiCard` rather than introducing analytics charts.
 - 2026-06-21 - Feature 12 `BrandsTable` uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the same compiler opt-out pattern as the shared table and audit log table.
+- 2026-06-21 - Feature 13 product KPIs stay catalog-focused and lightweight: Total Products, Published Products, Draft Products, and Stock Alerts. They appear before the products action row and reuse `KpiCard` rather than introducing analytics charts.
+- 2026-06-21 - Feature 13 product publish state is controlled by bottom form actions (`Publish` and `Save as Draft`) instead of an `isPublished` toggle. The form still keeps `isActive` as the storefront visibility control.
+- 2026-06-21 - Feature 13 product forms use a dirty-form cancel confirmation before leaving create/edit pages so unsaved product details, variants, and image changes are not lost accidentally.
 
 ---
 
@@ -132,3 +135,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 10 Dashboard Overview: replaced the placeholder `/dashboard` page with admin/staff KPI cards, recent orders, and low-stock alert widgets backed by real Prisma queries in `lib/db/queries/overview.queries.ts`. Added `KpiCard`, `RecentOrdersWidget`, and `LowStockWidget` under `components/dashboard/overview/`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-21 - Feature 11 Categories Management: added `/dashboard/categories` with category KPI cards, a searchable collapsible category tree, Level 1 and Level 2 default-open branches, sibling-only drag reorder, create/edit category dialog with image upload and parent selection, and admin-only delete confirmation. Added dashboard category queries, category validations, and category server actions with three-level enforcement, compound slug generation, delete guards, and sibling reorder validation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-21 - Feature 12 Brands Management: added `/dashboard/brands` with brand KPI cards, action row, client-side TanStack brand table, create/edit brand dialog with logo upload preview, and admin-only delete confirmation. Added brand dashboard queries, validations, and server actions with slug uniqueness, R2 logo upload, product-assignment delete guard, and old-logo cleanup on replacement. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network access for Google Fonts, and `git diff --check`.
+- 2026-06-21 - Feature 13 Products Management: added `/dashboard/products`, `/dashboard/products/new`, and `/dashboard/products/[id]` with product KPI cards, action row, client-side TanStack products table, product filters, row actions, admin-only delete confirmation, full-page create/edit form, variant manager, multi-image R2 upload, image ordering/removal, publish/draft footer buttons, and cancel confirmation for unsaved changes. Added product dashboard queries, validations, and server actions with slug/SKU uniqueness, variant ownership checks, R2 image cleanup, protected delete guards, and active-state toggling. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
