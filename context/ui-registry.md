@@ -213,7 +213,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
@@ -267,6 +267,50 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `text-muted-foreground`
 - **Notes:** Thin wrapper around shadcn `Badge` with `variant="outline"` for tree node level display.
 
+### BrandsManager
+- **File:** `components/dashboard/brands/brands-manager.tsx`
+- **Used on:** Feature 12 `/dashboard/brands`.
+- **Props:** `brands: BrandRow[]` — dashboard brand rows with product counts.
+- **Props:** `role: "admin" | "staff"` — controls admin-only delete affordances.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`, `w-full cursor-pointer sm:w-auto`
+- **Notes:** Owns the brand action row plus create/edit and delete dialog state. Table controls remain inside the shared `DataTable`; dashboard table state is client-side only.
+
+### BrandsTable
+- **File:** `components/dashboard/brands/brands-table.tsx`
+- **Used on:** Feature 12 `/dashboard/brands`.
+- **Props:** `data: BrandRow[]` — full brand row array for client-side TanStack sorting, search, and pagination.
+- **Props:** `role: "admin" | "staff"` — passed to row actions for admin-only delete.
+- **Props:** `onEdit: (brand: BrandRow) => void` — opens the edit dialog.
+- **Props:** `onDelete: (brand: BrandRow) => void` — opens the delete dialog.
+- **Key classes:** `flex size-12 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted`, `font-medium`, `text-muted-foreground`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out. The table passes a fully configured TanStack instance to shared `DataTable`; no manual pagination, sorting, or filtering flags.
+
+### BrandRowActions
+- **File:** `components/dashboard/brands/brand-row-actions.tsx`
+- **Used on:** Feature 12 `/dashboard/brands`.
+- **Props:** `brand: BrandRow` — row being acted on.
+- **Props:** `role: "admin" | "staff"` — hides delete for staff.
+- **Props:** `onEdit: (brand: BrandRow) => void` — edit callback.
+- **Props:** `onDelete: (brand: BrandRow) => void` — delete callback.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn `DropdownMenu` with grouped items. The trigger is a ghost icon button with an accessible row-specific label; delete is rendered only for admin.
+
+### BrandFormDialog
+- **File:** `components/dashboard/brands/brand-form-dialog.tsx`
+- **Used on:** Feature 12 `/dashboard/brands`.
+- **Props:** `mode: BrandDialogMode` — create/edit/null dialog state.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets dialog state.
+- **Key classes:** `overflow-y-auto sm:max-w-lg`, `flex flex-col gap-6`, `size-20`, `rounded-3xl border border-border bg-muted`, `w-80 max-w-full`, `w-full cursor-pointer justify-start`
+- **Notes:** React Hook Form + Zod dialog for create/edit. Name auto-generates slug until the slug field is edited. Logo upload mirrors the category/settings file picker pattern and requires configured R2 storage.
+
+### DeleteBrandDialog
+- **File:** `components/dashboard/brands/delete-brand-dialog.tsx`
+- **Used on:** Feature 12 `/dashboard/brands`.
+- **Props:** `target: BrandRow | null` — brand selected for deletion.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes dialog.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn Dialog as the project has not installed AlertDialog. Server action enforces admin-only access and blocks deletion when products are still assigned.
+
 ### RecentOrdersWidget
 - **File:** `components/dashboard/overview/recent-orders-widget.tsx`
 - **Used on:** Feature 10 `/dashboard` overview.
@@ -305,3 +349,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | CategoriesManager, CategoryTreeNode, CategoryFormDialog, DeleteCategoryDialog, CategoryLevelBadge, KpiCard | Feature 11 added | Dashboard categories management is a collapsible tree with Level 1 and Level 2 open by default, sibling-only drag reorder, category CRUD dialogs, admin-only delete, and category KPI cards. |
 | 2026-06-21 | CategoryFormDialog | Feature 11 UI fix | Parent category selector now groups Level 2 options under their Level 1 parent and labels children as `Parent / Child`. |
 | 2026-06-21 | CategoryTreeNode | Feature 11 UI fix | Category tree rows now render powerline-style parent/child connectors using token borders. |
+| 2026-06-21 | BrandsManager, BrandsTable, BrandRowActions, BrandFormDialog, DeleteBrandDialog, KpiCard | Feature 12 added | Dashboard brands management with lightweight brand KPIs, client-side TanStack table using `use no memo`, brand logo CRUD dialog, and admin-only delete guard. |
