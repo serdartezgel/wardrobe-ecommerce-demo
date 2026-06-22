@@ -1,22 +1,65 @@
+import type { Metadata } from "next";
+
+import { BecomeMemberCta } from "@/components/shop/home/become-member-cta";
+import { DealBanner } from "@/components/shop/home/deal-banner";
+import { FeaturedCollectionsCarousel } from "@/components/shop/home/featured-collections-carousel";
+import { MobileHomeSearch } from "@/components/shop/home/mobile-home-search";
+import { NewArrivals } from "@/components/shop/home/new-arrivals";
+import { PopularCategories } from "@/components/shop/home/popular-categories";
+import { ProductRowSection } from "@/components/shop/home/product-row-section";
+import { VideoSection } from "@/components/shop/home/video-section";
+import { getSession } from "@/lib/auth/auth";
+import { getHomepageData } from "@/lib/db/queries/home.queries";
 import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 
+export const metadata: Metadata = {
+  title: "Wardrobe | Multi-brand essentials",
+  description:
+    "Shop Wardrobe for curated multi-brand essentials, current deals, featured collections, and new arrivals.",
+  openGraph: {
+    title: "Wardrobe | Multi-brand essentials",
+    description:
+      "Curated multi-brand essentials, current deals, featured collections, and new arrivals.",
+    type: "website",
+  },
+};
+
 export default async function HomePage() {
-  const branding = await getStoreBranding();
+  const [data, session, branding] = await Promise.all([
+    getHomepageData(),
+    getSession(),
+    getStoreBranding(),
+  ]);
 
   return (
-    <main className="flex flex-col gap-6">
-      <section className="rounded-3xl border border-border bg-card p-6">
-        <p className="text-sm text-muted-foreground">
-          Welcome to {branding.name}
-        </p>
-        <h1 className="mt-2 font-heading text-3xl font-bold text-foreground">
-          Shop the latest multi-brand essentials.
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-          The full homepage arrives in Feature 23. For now, the storefront shell
-          is ready for navigation, search, cart, and category browsing.
-        </p>
-      </section>
+    <main className="flex flex-col gap-10">
+      <MobileHomeSearch />
+      <DealBanner deal={data.deal} storeName={branding.name} />
+      <ProductRowSection
+        eyebrow="Trending now"
+        title="Trending Products"
+        description="Top-selling products from recent confirmed orders."
+        products={data.trendingProducts}
+        emptyMessage="No trending products are ready yet."
+        href="/search"
+        actionLabel="Browse all"
+        badgeKind="sold"
+      />
+      <PopularCategories categories={data.popularCategories} />
+      <FeaturedCollectionsCarousel collections={data.featuredCollections} />
+      <ProductRowSection
+        eyebrow="Featured"
+        title="Featured Products"
+        description="Catalog highlights selected for the storefront."
+        products={data.featuredProducts}
+        emptyMessage="No featured products are ready yet."
+        href="/search"
+        actionLabel="View products"
+        badgeKind="featured"
+      />
+      <VideoSection />
+      <NewArrivals products={data.newArrivals} />
+      <BecomeMemberCta isAuthenticated={Boolean(session)} />
     </main>
   );
 }

@@ -814,6 +814,97 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `pb-6`, `justify-end border-t`, `cursor-pointer`
 - **Notes:** React Hook Form + Zod card form for current/new/confirm password. Calls the server action backed by Better Auth `changePassword`; it does not read or write credential rows directly.
 
+### MediaFrame
+- **File:** `components/shop/home/media-frame.tsx`
+- **Used on:** Feature 23 homepage product, category, and collection media.
+- **Props:** `src: string | null` — optional image URL.
+- **Props:** `alt: string` — image alt text when an image is present.
+- **Props:** `label: string` — fallback label when no image is present.
+- **Props:** `priority?: boolean` — forwards priority to the image.
+- **Key classes:** `aspect-[4/5]`, `overflow-hidden rounded-3xl border border-border bg-muted`, `object-cover transition-transform duration-300 group-hover:scale-105`, `text-xs font-medium uppercase`
+- **Notes:** Shared storefront media shell for homepage cards. Uses `next/image` with `unoptimized` to match existing R2/seed-image usage, and a token-based muted fallback when images are missing.
+
+### HomeProductCard
+- **File:** `components/shop/home/home-product-card.tsx`
+- **Used on:** Feature 23 homepage Trending Products, Featured Products, and New Arrivals.
+- **Props:** `product: HomeProduct` — public storefront product card data.
+- **Props:** `badge?: string` — optional small status badge, such as sold count or featured.
+- **Props:** `priority?: boolean` — prioritizes first visible product images.
+- **Key classes:** `group flex min-w-44 flex-col gap-3 sm:min-w-56`, `text-xs font-medium uppercase text-muted-foreground`, `line-clamp-2 font-heading text-base font-semibold text-foreground`, `text-sm font-medium text-foreground`
+- **Notes:** Link card to the product detail URL shape `/{categorySlug}/{productSlug}`. Product cards stay compact for horizontal rows and reuse `MediaFrame` for consistent imagery and fallback states.
+
+### HomeSectionHeader
+- **File:** `components/shop/home/home-section-header.tsx`
+- **Used on:** Feature 23 homepage section headers.
+- **Props:** `eyebrow?: string` — optional primary-colored section label.
+- **Props:** `title: string` — heading text.
+- **Props:** `description?: string` — supporting muted copy.
+- **Props:** `href?: string` — optional action link target.
+- **Props:** `actionLabel?: string` — optional action link text.
+- **Key classes:** `flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between`, `text-xs font-medium uppercase text-primary`, `font-heading text-2xl font-bold text-foreground`, `text-sm leading-6 text-muted-foreground`
+- **Notes:** Shared homepage section title block. Keeps section headings below hero scale while preserving the `font-heading` storefront hierarchy.
+
+### MobileHomeSearch
+- **File:** `components/shop/home/mobile-home-search.tsx`
+- **Used on:** Feature 23 homepage mobile-only search row.
+- **Props:** None.
+- **Key classes:** `flex gap-2 md:hidden`, `h-11`, `cursor-pointer`
+- **Notes:** Plain GET form to `/search` with `name="q"`. This keeps the mobile homepage search server-compatible and avoids introducing client state before Feature 26 owns search results.
+
+### DealBanner
+- **File:** `components/shop/home/deal-banner.tsx`
+- **Used on:** Feature 23 homepage latest deal banner.
+- **Props:** `deal: HomeDeal | null` — active promotion/coupon highlight or null fallback.
+- **Props:** `storeName: string` — fallback badge text when no active deal exists.
+- **Key classes:** `overflow-hidden rounded-3xl border border-border bg-card`, `p-6 md:p-8`, `font-heading text-4xl font-bold text-foreground md:text-5xl`, `rounded-3xl border border-primary/20 bg-primary/10 p-6 text-primary`
+- **Notes:** Homepage hero-style deal section. Uses a neutral card surface with token-based primary accents and links to `/deals`.
+
+### ProductRowSection
+- **File:** `components/shop/home/product-row-section.tsx`
+- **Used on:** Feature 23 homepage Trending Products and Featured Products rows.
+- **Props:** `eyebrow?: string`, `title: string`, `description?: string` — section copy.
+- **Props:** `products: HomeProduct[]` — horizontally scrolling product cards.
+- **Props:** `emptyMessage: string` — minimal empty state copy.
+- **Props:** `href?: string`, `actionLabel?: string` — optional section action.
+- **Props:** `badgeKind?: "sold" | "featured"` — optional badge rendering mode.
+- **Key classes:** `flex flex-col gap-4`, `flex gap-4 overflow-x-auto pb-2`, `py-8 text-center text-sm text-muted-foreground`
+- **Notes:** Horizontal homepage product-row wrapper. Empty states remain text-only, and cards are not fetched client-side.
+
+### PopularCategories
+- **File:** `components/shop/home/popular-categories.tsx`
+- **Used on:** Feature 23 homepage popular category grid.
+- **Props:** `categories: HomeCategory[]` — top-level category cards.
+- **Key classes:** `grid grid-cols-2 gap-4 lg:grid-cols-4`, `font-heading text-lg font-semibold text-foreground`, `text-sm text-muted-foreground`
+- **Notes:** Uses top-level categories only and links to the compound category slug route. Category cards reuse `MediaFrame`.
+
+### FeaturedCollectionsCarousel
+- **File:** `components/shop/home/featured-collections-carousel.tsx`
+- **Used on:** Feature 23 homepage featured collections row.
+- **Props:** `collections: HomeCollection[]` — active collection cards with public product counts.
+- **Key classes:** `flex gap-4 overflow-x-auto pb-2`, `group flex min-w-64 flex-col gap-3 sm:min-w-80`, `font-heading text-lg font-semibold text-foreground`, `text-sm leading-6 text-muted-foreground`
+- **Notes:** Horizontal collection cards link to `/collections/[slug]`, keep descriptions short via `truncateText`, and use token-based image fallback through `MediaFrame`.
+
+### NewArrivals
+- **File:** `components/shop/home/new-arrivals.tsx`
+- **Used on:** Feature 23 homepage new arrivals grid.
+- **Props:** `products: HomeProduct[]` — newest active/published products.
+- **Key classes:** `grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4`, `py-8 text-center text-sm text-muted-foreground`
+- **Notes:** Fixed responsive product grid using shared homepage product cards. This is the homepage grid pattern before Feature 24 introduces filterable shop product grids.
+
+### VideoSection
+- **File:** `components/shop/home/video-section.tsx`
+- **Used on:** Feature 23 homepage editorial video placeholder.
+- **Props:** None.
+- **Key classes:** `grid gap-6 md:grid-cols-[0.9fr_1.1fr] md:items-center`, `text-xs font-medium uppercase text-primary`, `font-heading text-2xl font-bold text-foreground`, `aspect-video rounded-3xl border border-border bg-muted`, `size-14 rounded-full border border-border bg-background`
+- **Notes:** Placeholder embed block inside full shadcn Card composition. Keeps the section ready for a future real video provider without adding a dependency or iframe integration now.
+
+### BecomeMemberCta
+- **File:** `components/shop/home/become-member-cta.tsx`
+- **Used on:** Feature 23 homepage guest-only member CTA.
+- **Props:** `isAuthenticated: boolean` — hides the CTA for signed-in users.
+- **Key classes:** `rounded-3xl border border-border bg-card p-6 md:p-8`, `text-xs font-medium uppercase text-primary`, `font-heading text-2xl font-bold text-foreground`, `text-sm leading-6 text-muted-foreground`
+- **Notes:** Guest-only storefront CTA linking to `/sign-up`. Copy acknowledges future commerce/account features without rendering unavailable account actions to authenticated staff/admin/customer users.
+
 ---
 
 ## Update Log
@@ -849,3 +940,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | AnalyticsTabs, TimeframeSelector, ExportDropdown, AnalyticsMetricCard, AnalyticsCharts, AnalyticsTables, CustomAnalyticsBuilder | Feature 20 added | Dashboard analytics workspace with URL-backed tab/timeframe controls, active-tab-only analytics, shadcn/Recharts charts, read-only detail tables, unsaved custom report builder, and CSV/XLSX export. |
 | 2026-06-22 | ManagementManager, StaffTable, InviteStaffDialog, StaffRoleDialog, StaffActionDialog, StaffRoleBadge, StaffStatusBadge | Feature 21 added | Admin-only staff management with lightweight KPIs, invite email flow, client-side TanStack table using `use no memo`, role/status filters, and protected role/deactivation actions. |
 | 2026-06-22 | ProfileForm, PasswordForm, StaffRoleBadge | Feature 22 added | Dashboard profile page for admin/staff with R2 avatar upload, read-only email, account summary, and Better Auth-backed password changes. |
+| 2026-06-22 | MediaFrame, HomeProductCard, HomeSectionHeader, MobileHomeSearch, DealBanner, ProductRowSection, PopularCategories, FeaturedCollectionsCarousel, NewArrivals, VideoSection, BecomeMemberCta | Feature 23 added | Storefront homepage with real-data deal, trending, category, collection, featured product, video placeholder, new-arrivals, and guest member sections. |

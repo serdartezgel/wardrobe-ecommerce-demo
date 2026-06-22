@@ -1,43 +1,47 @@
-# Memory — Feature 22 Dashboard Profile
+# Memory — Feature 23 Homepage
 
-Last updated: 2026-06-22 18:46 +03:00
+Last updated: 2026-06-22 19:30 +03:00
 
 ## What was built
 
-Feature 22 Dashboard Profile is complete. Added admin/staff `/dashboard/profile` with profile details, read-only email, account summary, R2 avatar upload with local preview, and password change form.
+Feature 23 Homepage is complete. Replaced the placeholder `/` storefront page with a real-data homepage including mobile search, latest deal banner, trending products, popular categories, featured collections, featured products, editorial video placeholder, new arrivals, and guest-only member CTA.
 
-Added `app/(dashboard)/dashboard/profile/page.tsx`, `components/dashboard/profile/profile-form.tsx`, `components/dashboard/profile/password-form.tsx`, `lib/db/queries/profile.queries.ts`, `lib/db/actions/profile.action.ts`, and `lib/validations/profile.validation.ts`.
+Added `lib/db/queries/home.queries.ts` with `getHomepageData()` and public homepage DTOs.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 22.
+Added `components/shop/home/media-frame.tsx`, `home-product-card.tsx`, `home-section-header.tsx`, `mobile-home-search.tsx`, `deal-banner.tsx`, `product-row-section.tsx`, `popular-categories.tsx`, `featured-collections-carousel.tsx`, `new-arrivals.tsx`, `video-section.tsx`, and `become-member-cta.tsx`.
+
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 23.
 
 ## Decisions made
 
-Profile updates call Better Auth `auth.api.updateUser` instead of directly updating `User` so the session cookie receives the refreshed name/avatar values.
+Homepage reads use a dedicated public `home.queries.ts` layer instead of reusing dashboard query DTOs. All homepage product data is filtered to `isActive: true` and `isPublished: true`.
 
-Password changes call Better Auth `auth.api.changePassword` with the current request headers and revoke other sessions. The feature does not directly read or mutate credential rows.
+Trending products are derived through `OrderItem.variant -> ProductVariant.product` because order item snapshots do not store product IDs directly.
 
-Email changes are intentionally out of scope for Feature 22 because Better Auth email changes require a separate verified email-change flow.
+Homepage deal selection is automatic: current active promotion first, then current active coupon fallback. The CTA links to `/deals`.
 
-Avatar replacement uploads the new image to R2, stores the public URL on `User.image`, and deletes the previous R2 object only after the profile update succeeds.
+Missing product/category/collection imagery renders token-based muted media fallbacks through `MediaFrame` rather than requiring new public assets or image-domain config.
+
+The member CTA is hidden for any authenticated user, including staff/admin, so unavailable account actions are not shown.
 
 ## Problems solved
 
-The dashboard header profile link now resolves to a real admin/staff profile page.
+The root storefront page now renders real seed-backed sections instead of the Feature 07 placeholder.
 
-The avatar/name update path refreshes Better Auth session user data, so dashboard chrome can reflect changed profile details after refresh.
+The homepage has a reusable storefront product card/media pattern ready for upcoming shop pages without leaking inactive or draft products.
 
 ## Current state
 
-Feature 22 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+Feature 23 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
-`git diff --check` reports only the usual Windows CRLF warnings on touched context files.
+`git diff --check` reports only the usual Windows CRLF warnings.
 
-The working tree is ready to commit with Feature 22 changes, documentation updates, and this memory update.
+The working tree is ready to commit with Feature 23 changes, documentation updates, and this memory update.
 
 ## Next session starts with
 
-Continue with Feature 23 Homepage from `context/build-plan.md` and `context/progress-tracker.md`.
+Continue with Feature 24 Category Browse Pages from `context/build-plan.md` and `context/progress-tracker.md`.
 
 ## Open questions
 
-No Feature 22 build decisions are open.
+No Feature 23 build decisions are open.

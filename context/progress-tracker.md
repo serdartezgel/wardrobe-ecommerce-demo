@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 7 — Analytics & Admin
-**Last completed:** 22 Dashboard Profile
+**Phase:** Phase 8 — Storefront Pages
+**Last completed:** 23 Homepage
 **In progress:** None
-**Next:** 23 Homepage
+**Next:** 24 Category Browse Pages
 
 ---
 
@@ -60,7 +60,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 8 — Storefront Pages
 
-- [ ] 23 Homepage
+- [x] 23 Homepage
 - [ ] 24 Category Browse Pages
 - [ ] 25 Product Detail Page
 - [ ] 26 Search Page
@@ -138,6 +138,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Future Management polish: add a proper staff invite ledger so pending invites can be viewed, resent, and rescinded. Rescind should invalidate the invite token if Better Auth exposes a supported mechanism; otherwise it should delete the invited user account so the setup token can no longer resolve to a valid user.
 - 2026-06-22 - Feature 22 dashboard profile updates call Better Auth `updateUser` instead of mutating `User` directly so refreshed name/avatar values are written back into the session cookie. Password changes call Better Auth `changePassword` with current request headers and revoke other sessions.
 - 2026-06-22 - Feature 22 keeps dashboard email changes out of scope because Better Auth email changes require a separate verified email-change flow.
+- 2026-06-22 - Feature 23 homepage uses a dedicated public `home.queries.ts` layer rather than stretching dashboard query DTOs. Homepage product data is always filtered to `isActive: true` and `isPublished: true`, and trending products are derived through `OrderItem.variant -> ProductVariant.product` because order item snapshots do not store product IDs directly.
+- 2026-06-22 - Feature 23 chooses the homepage deal automatically: current active promotion first, then current active coupon fallback. Missing product/category/collection images render token-based muted media fallbacks rather than requiring new public assets or image-domain config.
 
 ---
 
@@ -170,3 +172,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 20 Analytics Page: added `/dashboard/analytics` with URL-backed tabs and timeframe filtering, detailed tab-specific analytics for Overview, Products, Categories, Customers, Inventory, Financial, and Custom, shadcn/Recharts chart cards, metric cards, detail tables, an unsaved custom analytics builder, and CSV/XLSX export for the selected tab. Added `lib/utils/analytics.ts`, `lib/db/queries/analytics.queries.ts`, analytics UI components, shadcn `components/ui/chart.tsx`, and dependencies `recharts` and `xlsx`.
 - 2026-06-22 - Feature 21 Management Page: added admin-only `/dashboard/management` with management KPI cards, invite staff dialog, role edit dialog, client-side TanStack staff table, role/status filters, semantic role/status badges, and deactivate/reactivate actions. Added `lib/db/queries/management.queries.ts`, `lib/db/actions/management.action.ts`, `lib/db/actions/password.action.ts`, `lib/validations/management.validation.ts`, and a working `/reset-password` form for invite/password-reset completion. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 22 Dashboard Profile: added `/dashboard/profile` for admin/staff users with editable dashboard name/avatar, read-only email, account summary, and password change form. Added `components/dashboard/profile/profile-form.tsx`, `components/dashboard/profile/password-form.tsx`, `lib/db/queries/profile.queries.ts`, `lib/db/actions/profile.action.ts`, and `lib/validations/profile.validation.ts`. Profile updates upload avatars to R2, store the URL on `User.image`, clean up replaced R2 avatars after successful save, and refresh Better Auth session user data through `auth.api.updateUser`; password changes use `auth.api.changePassword`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-22 - Feature 23 Homepage: replaced the placeholder `/` page with a real-data storefront homepage including mobile search, latest deal banner, trending products, popular categories, featured collections, featured products, editorial video placeholder, new arrivals, and guest-only member CTA. Added `lib/db/queries/home.queries.ts` plus `components/shop/home/` components for the section stack. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
