@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 import { AuthCard } from "@/components/shop/auth/auth-card";
+import { ResetPasswordForm } from "@/components/shop/auth/reset-password-form";
 import { Button } from "@/components/ui/button";
 import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 
@@ -35,22 +36,22 @@ export default async function ResetPasswordPage({
       title="Reset password"
       description={
         hasValidToken
-          ? "This reset link is valid. The password reset form is coming in a later feature."
+          ? "Choose a new password for your account."
           : "This reset link is missing or expired."
       }
     >
-      <div className="flex flex-col gap-6 text-center">
-        <p className="text-sm text-muted-foreground">
-          {hasValidToken
-            ? "Feature 06 only wires the reset email and token handoff. The final password update form will be added when password management is in scope."
-            : "Request a fresh password reset link and use it within 1 hour."}
-        </p>
-        <Button asChild className="cursor-pointer">
-          <Link href={hasValidToken ? "/sign-in" : "/forgot-password"}>
-            {hasValidToken ? "Back to sign in" : "Request another link"}
-          </Link>
-        </Button>
-      </div>
+      {hasValidToken ? (
+        <ResetPasswordForm token={token!} />
+      ) : (
+        <div className="flex flex-col gap-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            Request a fresh password reset link and use it within 1 hour.
+          </p>
+          <Button asChild className="cursor-pointer">
+            <Link href="/forgot-password">Request another link</Link>
+          </Button>
+        </div>
+      )}
     </AuthCard>
   );
 }

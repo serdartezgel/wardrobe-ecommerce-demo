@@ -17,6 +17,10 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/dashboard/management");
 
   if (session && isAuthPage) {
+    if (session.user.isSuspended) {
+      return NextResponse.redirect(new URL("/sign-in", request.url));
+    }
+
     const destination =
       session.user.role === "customer" ? "/" : "/dashboard";
     return NextResponse.redirect(new URL(destination, request.url));
@@ -39,7 +43,7 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(new URL("/sign-in", request.url));
     }
 
-    if (session.user.role === "customer") {
+    if (session.user.role === "customer" || session.user.isSuspended) {
       return NextResponse.redirect(new URL("/", request.url));
     }
 

@@ -19,6 +19,7 @@ export default async function DashboardLayout({
 }>) {
   const session = await requireAuth();
   requireRole(session, "admin", "staff");
+  if (session.user.isSuspended) throw new ForbiddenError();
 
   const role = getDashboardRole(session.user.role);
   const [notifications, branding] = await Promise.all([

@@ -1,61 +1,51 @@
-# Memory — Feature 20 Analytics Page
+# Memory — Feature 21 Management Page
 
-Last updated: 2026-06-22 14:20 +03:00
+Last updated: 2026-06-22 14:55 +03:00
 
 ## What was built
 
-Feature 20 Analytics Page is complete. Added `/dashboard/analytics` for admin/staff analytics.
+Feature 21 Management Page is complete. Added admin-only `/dashboard/management` with management KPI cards, invite staff dialog, role edit dialog, staff deactivate/reactivate confirmation, and a client-side TanStack staff table with local search, role filter, status filter, sorting, column visibility, and pagination.
 
-Created analytics helpers in `lib/utils/analytics.ts` for timeframe values, tab values, URL parsing, and timeframe ranges.
+Added management components under `components/dashboard/management/`: `ManagementManager`, `StaffTable`, `InviteStaffDialog`, `StaffRoleDialog`, `StaffActionDialog`, `StaffRowActions`, `StaffRoleBadge`, and `StaffStatusBadge`.
 
-Created the real Prisma analytics query layer in `lib/db/queries/analytics.queries.ts`.
+Added `lib/db/queries/management.queries.ts`, `lib/db/actions/management.action.ts`, `lib/db/actions/password.action.ts`, and `lib/validations/management.validation.ts`.
 
-Added analytics UI components under `components/dashboard/analytics/`: `AnalyticsTabs`, `TimeframeSelector`, `ExportDropdown`, `AnalyticsMetricCard`, chart components, read-only analytics tables, `AnalyticsTabContent`, and `CustomAnalyticsBuilder`.
+Completed the previously placeholder `/reset-password` page by adding `components/shop/auth/reset-password-form.tsx` and wiring it to Better Auth `resetPassword`, so password reset and staff invite links can set a real password.
 
-Added shadcn `components/ui/chart.tsx` plus dependencies `recharts` and `xlsx`.
+Updated `lib/auth/auth.ts`, `proxy.ts`, and `app/(dashboard)/layout.tsx` so `User.isSuspended` is present in session data and suspended admin/staff users are blocked from dashboard access.
 
-Updated `context/build-plan.md`, `context/progress-tracker.md`, and `context/ui-registry.md` to document the changed Feature 20 scope and new UI patterns.
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 21.
 
 ## Decisions made
 
-Feature 20 intentionally replaced the original single-page six-chart plan with a detailed analytics workspace.
+Staff invites use an email-link password setup flow. Admins never set, see, or store temporary/default passwords for staff.
 
-Analytics uses URL-backed `tab` and `timeframe` params, and only the active tab's data is fetched/rendered.
+The invite action creates an admin/staff `User` only if email delivery is configured with `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `NEXT_PUBLIC_APP_URL`. If Better Auth password-reset email sending fails after user creation, the action deletes the provisional user to avoid an unreachable account.
 
-Supported timeframe values are Last 24 Hours, Last 7 Days, Last 30 Days, This Week, This Month, This Year, and All Time.
+Staff deactivation uses existing `User.isSuspended`; no schema change was added for Feature 21.
 
-Analytics tabs are Overview, Products, Categories, Customers, Inventory, Financial, and Custom. Each tab has its own cards, charts, stats, and detail tables.
-
-Custom analytics is an unsaved client-side report builder over the current timeframe's prepared data. No persisted custom report schema was added.
-
-Export is per active tab and timeframe. The export button opens a dropdown with CSV and XLSX options. XLSX uses the `xlsx` dependency via dynamic client import.
-
-Charts use shadcn `ChartContainer`/`ChartConfig` with token colors. No raw chart colors were introduced.
+Management actions prevent self-demotion, self-deactivation, and any change that would leave the app without at least one active admin.
 
 ## Problems solved
 
-The build plan's original analytics scope was too shallow for the desired page. The docs now reflect the richer workspace with tabs, timeframe filtering, export, and custom analytics.
+Feature 06 only handed off reset tokens to `/reset-password`; Feature 21 made that page functional so invite links and forgot-password links are usable end to end.
 
-The project did not yet have the shadcn chart primitive or Recharts installed, so Feature 20 added them before chart implementation.
-
-XLSX export required a new dependency; `xlsx` was added and loaded dynamically by the client export dropdown.
+Suspended admin/staff accounts are now blocked at both proxy and dashboard layout levels, not just hidden in UI.
 
 ## Current state
 
-Feature 20 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+Feature 21 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
-`git diff --check` reports only the usual Windows CRLF warnings on touched markdown/package files.
+`git diff --check` reports only the usual Windows CRLF warnings on touched files.
 
-`npm install xlsx` reported npm audit findings in the dependency tree. No audit fix was run because that can introduce broader package changes.
-
-The working tree is ready to commit with Feature 20 changes, dependency updates, documentation updates, and this memory update.
+The working tree is ready to commit with Feature 21 changes, documentation updates, and this memory update.
 
 ## Next session starts with
 
-Restore memory and continue with Feature 21 Management Page from `context/build-plan.md` and `context/progress-tracker.md`.
+Continue with Feature 22 Dashboard Profile from `context/build-plan.md` and `context/progress-tracker.md`.
 
-Before future builds, use network approval for `npm run build`. Do not run local HTTP smoke tests unless the user explicitly asks.
+Keep the staff-invite polish item in mind for a later pass: add a dedicated invite ledger/status model so admins can view pending invites, resend them, and rescind them. Rescind should invalidate the invite token if Better Auth supports it; otherwise deleting the provisional invited user account should prevent the token from completing password setup.
 
 ## Open questions
 
-No Feature 20 decisions are open.
+No Feature 21 build decisions are open.

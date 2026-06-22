@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 7 — Analytics & Admin
-**Last completed:** 20 Analytics Page
+**Last completed:** 21 Management Page
 **In progress:** None
-**Next:** 21 Management Page
+**Next:** 22 Dashboard Profile
 
 ---
 
@@ -55,7 +55,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 7 — Analytics & Admin
 
 - [x] 20 Analytics Page
-- [ ] 21 Management Page
+- [x] 21 Management Page
 - [ ] 22 Dashboard Profile
 
 ### Phase 8 — Storefront Pages
@@ -133,6 +133,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 20 Custom analytics is an unsaved client-side builder over the current timeframe's prepared analytics data. It lets admin/staff choose a metric focus and report filter without adding persisted custom report schema.
 - 2026-06-22 - Feature 20 exports are per active tab and timeframe. The export button opens a dropdown for CSV or XLSX; CSV is generated locally and XLSX uses the added `xlsx` dependency via dynamic client import.
 - 2026-06-22 - Feature 20 added the shadcn `chart` primitive plus `recharts`, and all analytics charts use `ChartContainer`/`ChartConfig` token colors rather than raw chart colors.
+- 2026-06-22 - Feature 21 staff invites use an email-link password setup flow rather than admin-created passwords. The invite action creates an admin/staff user only when Resend is configured, then sends a Better Auth reset-password link; `/reset-password` now has the real password form used by invites and forgot-password.
+- 2026-06-22 - Feature 21 uses existing `User.isSuspended` for staff deactivation, and both `proxy.ts` and the dashboard layout block suspended admin/staff from dashboard access. Server actions also prevent self-demotion, self-deactivation, and leaving the system without an active admin.
+- 2026-06-22 - Future Management polish: add a proper staff invite ledger so pending invites can be viewed, resent, and rescinded. Rescind should invalidate the invite token if Better Auth exposes a supported mechanism; otherwise it should delete the invited user account so the setup token can no longer resolve to a valid user.
 
 ---
 
@@ -163,3 +166,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 18 Customers Management: added `/dashboard/customers` with customer KPI cards, action row, client-side TanStack customer table, active/suspended filter, customer status badges, and row View/admin actions. Added `/dashboard/customers/[id]` with profile, activity, account actions, recent orders, and saved addresses sections. Added customer dashboard queries, validation, and server actions with admin-only suspend/reactivate/delete, delete blocked for customers with order history, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 19 Reviews Moderation: added `/dashboard/reviews` with review KPI cards, action row, client-side TanStack reviews table, status/rating filters, semantic review status badges, row actions, and a full-body review dialog with approve/reject/delete controls. Added review dashboard queries, validation, and server actions with admin/staff role checks, `Review.status` plus `isApproved` sync, delete support, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 20 Analytics Page: added `/dashboard/analytics` with URL-backed tabs and timeframe filtering, detailed tab-specific analytics for Overview, Products, Categories, Customers, Inventory, Financial, and Custom, shadcn/Recharts chart cards, metric cards, detail tables, an unsaved custom analytics builder, and CSV/XLSX export for the selected tab. Added `lib/utils/analytics.ts`, `lib/db/queries/analytics.queries.ts`, analytics UI components, shadcn `components/ui/chart.tsx`, and dependencies `recharts` and `xlsx`.
+- 2026-06-22 - Feature 21 Management Page: added admin-only `/dashboard/management` with management KPI cards, invite staff dialog, role edit dialog, client-side TanStack staff table, role/status filters, semantic role/status badges, and deactivate/reactivate actions. Added `lib/db/queries/management.queries.ts`, `lib/db/actions/management.action.ts`, `lib/db/actions/password.action.ts`, `lib/validations/management.validation.ts`, and a working `/reset-password` form for invite/password-reset completion. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.

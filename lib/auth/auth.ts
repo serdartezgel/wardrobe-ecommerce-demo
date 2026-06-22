@@ -58,6 +58,12 @@ export const auth = betterAuth({
         defaultValue: "customer",
         input: false,
       },
+      isSuspended: {
+        type: "boolean",
+        required: true,
+        defaultValue: false,
+        input: false,
+      },
     },
   },
   plugins: [nextCookies()],

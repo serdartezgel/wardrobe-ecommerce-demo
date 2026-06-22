@@ -24,19 +24,19 @@ export function PasswordResetEmail({
   return (
     <Html lang="en">
       <Head />
-      <Preview>This password reset link expires in 1 hour.</Preview>
+      <Preview>This secure password link expires in 1 hour.</Preview>
       <Body>
         <Container>
-          <Heading>Reset your password</Heading>
+          <Heading>Set your password</Heading>
           <Text>
-            A password reset was requested for your {storeName} account:{" "}
-            {email}
+            A secure password link was requested for your {storeName} account:{" "}
+            {email}.
           </Text>
           <Text>
-            Use the button below to continue. This link expires in 1 hour and
-            can only be used once.
+            Use the button below to continue. This link expires in 1 hour and can
+            only be used once.
           </Text>
-          <Button href={resetUrl}>Reset password</Button>
+          <Button href={resetUrl}>Set password</Button>
           <Hr />
           <Text>
             If you did not request this, you can ignore this email. Your

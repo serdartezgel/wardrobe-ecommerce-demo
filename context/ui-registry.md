@@ -743,6 +743,63 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `flex flex-col gap-6`, `rounded-3xl border border-border bg-card p-4`, `h-9 rounded-md border border-input bg-transparent`
 - **Notes:** Unsaved client-side custom report builder. Users choose a metric focus and report filter, then preview cards, charts, and tables from the current timeframe's prepared analytics data. It does not persist report definitions or require schema changes.
 
+### ManagementManager
+- **File:** `components/dashboard/management/management-manager.tsx`
+- **Used on:** Feature 21 `/dashboard/management`.
+- **Props:** `staff: StaffRow[]` — full internal user rows for the client-side table.
+- **Props:** `currentUserId: string` — disables self-demotion and self-deactivation affordances.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`, `w-full cursor-pointer sm:w-auto`
+- **Notes:** Owns the management action row, invite dialog state, role dialog state, and deactivate/reactivate dialog state. The page remains admin-only, and table controls stay local TanStack state.
+
+### StaffTable
+- **File:** `components/dashboard/management/staff-table.tsx`
+- **Used on:** Feature 21 `/dashboard/management`.
+- **Props:** `data: StaffRow[]` — full admin/staff row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Props:** `currentUserId: string` — passed to row actions for self-action guards.
+- **Props:** `onEditRole: (staff: StaffRow) => void` — opens the role dialog.
+- **Props:** `onAction: (staff: StaffRow, mode: StaffActionMode) => void` — opens deactivate/reactivate confirmation.
+- **Key classes:** `flex min-w-52 flex-col gap-1`, `text-xs text-muted-foreground`, `h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the same opt-out pattern as other dashboard management tables. Role and status filters are native selects beside the shared DataTable search.
+
+### InviteStaffDialog
+- **File:** `components/dashboard/management/invite-staff-dialog.tsx`
+- **Used on:** Feature 21 `/dashboard/management`.
+- **Props:** `open: boolean` — dialog visibility.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets the form.
+- **Key classes:** `overflow-y-auto sm:max-w-lg`, `flex flex-col gap-6`, `grid gap-3 sm:grid-cols-2`, `cursor-pointer`
+- **Notes:** React Hook Form + Zod dialog for staff invitations. The form accepts only Admin or Staff roles, never Customer. Server action creates the user and emails a secure password setup link.
+
+### StaffRoleDialog
+- **File:** `components/dashboard/management/staff-role-dialog.tsx`
+- **Used on:** Feature 21 `/dashboard/management`.
+- **Props:** `target: StaffRow | null` — staff account being edited.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and clears the target.
+- **Key classes:** `sm:max-w-lg`, `flex flex-col gap-6`, `grid gap-3 sm:grid-cols-2`, `cursor-pointer`
+- **Notes:** Radio-based Admin/Staff editor. Server action prevents self-demotion and preserves at least one active admin.
+
+### StaffActionDialog
+- **File:** `components/dashboard/management/staff-action-dialog.tsx`
+- **Used on:** Feature 21 `/dashboard/management`.
+- **Props:** `target: StaffRow | null` — staff account selected for status change.
+- **Props:** `mode: "deactivate" | "reactivate" | null` — action being confirmed.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and clears the target.
+- **Key classes:** `cursor-pointer`, `font-medium text-foreground`
+- **Notes:** Confirmation dialog for deactivation/reactivation. Server action blocks self-deactivation and preserves at least one active admin.
+
+### StaffRoleBadge
+- **File:** `components/dashboard/management/staff-role-badge.tsx`
+- **Used on:** Feature 21 `/dashboard/management`.
+- **Props:** `role: "admin" | "staff"` — displayed internal role.
+- **Key classes:** `bg-role-admin-subtle text-role-admin`, `bg-role-staff-subtle text-role-staff`
+- **Notes:** Thin semantic Badge wrapper for internal user roles. Match this for future staff/admin role displays.
+
+### StaffStatusBadge
+- **File:** `components/dashboard/management/staff-status-badge.tsx`
+- **Used on:** Feature 21 `/dashboard/management`.
+- **Props:** `isSuspended: boolean` — maps to Active vs Deactivated.
+- **Key classes:** `bg-role-staff-subtle text-role-staff`, `bg-product-inactive-subtle text-product-inactive`
+- **Notes:** Uses existing semantic status tokens. `User.isSuspended` is the single account deactivation flag for dashboard users.
+
 ---
 
 ## Update Log
@@ -776,3 +833,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | CustomersManager, CustomersTable, CustomerRowActions, CustomerActionDialog, CustomerStatusBadge, CustomerOrdersTable, CustomerAddressList, CustomerDetailActions, KpiCard | Feature 18 added | Dashboard customers management with lightweight customer KPIs before the action row, client-side TanStack table using `use no memo`, customer detail cards, recent orders, saved addresses, and admin-only suspend/delete guards. |
 | 2026-06-22 | ReviewsManager, ReviewsTable, ReviewRowActions, ReviewDetailDialog, ReviewStatusBadge, KpiCard | Feature 19 added | Dashboard reviews moderation with lightweight review KPIs before the action row, client-side TanStack table using `use no memo`, excerpt-only table text, full-body review dialog, and approve/reject/delete actions in both table actions and dialog. |
 | 2026-06-22 | AnalyticsTabs, TimeframeSelector, ExportDropdown, AnalyticsMetricCard, AnalyticsCharts, AnalyticsTables, CustomAnalyticsBuilder | Feature 20 added | Dashboard analytics workspace with URL-backed tab/timeframe controls, active-tab-only analytics, shadcn/Recharts charts, read-only detail tables, unsaved custom report builder, and CSV/XLSX export. |
+| 2026-06-22 | ManagementManager, StaffTable, InviteStaffDialog, StaffRoleDialog, StaffActionDialog, StaffRoleBadge, StaffStatusBadge | Feature 21 added | Admin-only staff management with lightweight KPIs, invite email flow, client-side TanStack table using `use no memo`, role/status filters, and protected role/deactivation actions. |
