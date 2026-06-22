@@ -15,6 +15,12 @@ The agent on this project operates as a senior engineer:
 - **One thing at a time** — complete one feature fully before touching the next
 - **Every feature must be verifiable** — if it cannot be tested immediately after implementation, it is incomplete
 
+## Verification Workflow
+
+- Do not run local HTTP smoke tests in this project. The user verifies routes manually in the browser.
+- Always run `npm run build` with network approval because `next/font` fetches Google Fonts during production builds.
+- Standard feature verification is `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+
 ---
 
 ## TypeScript

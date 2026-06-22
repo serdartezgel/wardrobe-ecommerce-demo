@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 6 — Transactions & Moderation
-**Last completed:** 16 Discounts and Coupons
+**Last completed:** 17 Orders Management
 **In progress:** None
-**Next:** 17 Orders Management
+**Next:** 18 Customers Management
 
 ---
 
@@ -48,7 +48,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 6 — Transactions & Moderation
 
 - [x] 16 Discounts and Coupons
-- [ ] 17 Orders Management
+- [x] 17 Orders Management
 - [ ] 18 Customers Management
 - [ ] 19 Reviews Moderation
 
@@ -120,6 +120,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 16 discounts tabs follow the Feature 09 Settings pattern: `?tab=promotions|coupons` is parsed in the page, tab triggers are Link-backed, promotions appear before coupons, and only the active tab's rows/options/KPIs are fetched before rendering.
 - 2026-06-22 - Feature 16 discount KPIs stay lightweight and tab-specific: Promotions show Total Promotions, Active Promotions, Upcoming Promotions, and Scoped Promotions; Coupons show Total Coupons, Active Coupons, Redeemed Uses, and Scoped Coupons.
 - 2026-06-22 - Feature 16 dashboard table filters remain local TanStack state even though the top-level tab is URL-backed; dashboard discount tables continue to use `"use no memo"` for React Compiler compatibility.
+- 2026-06-22 - Feature 17 order KPIs stay operational and lightweight: Total Orders, Open Orders, Return Requests, and Confirmed Revenue. They appear before the orders action row and reuse `KpiCard` rather than introducing analytics charts.
+- 2026-06-22 - Feature 17 keeps order status history schema-free. The detail page renders a derived status timeline from `createdAt`, `updatedAt`, and current `status`, while true mutation audit history remains Feature 33's `AuditLog` responsibility.
+- 2026-06-22 - Project verification workflow update: do not run local HTTP smoke tests in this repo because the user verifies routes manually; always run `npm run build` with network approval because `next/font` fetches Google Fonts during production builds.
 
 ---
 
@@ -146,3 +149,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 14 Inventory Management: added `/dashboard/inventory` with inventory KPI cards, a client-side TanStack SKU table, stock status/brand/category filters, semantic stock badges, and inline stock adjustment that saves on blur or Enter and cancels on Escape. Added inventory dashboard queries, validation, and server action with admin/staff role checks and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-22 - Feature 15 Collections Management: added `/dashboard/collections` with collection KPI cards, action row, client-side TanStack collections table, active/inactive filter, create/edit dialog with R2 cover upload and searchable product assignment, status badges, and admin-only delete confirmation. Added collection dashboard queries, validations, and server actions with slug uniqueness, active/published product assignment validation, `CollectionProduct` sync, cover image cleanup, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-22 - Feature 16 Discounts and Coupons: added `/dashboard/discounts` with URL-backed lazy tabs ordered Promotions then Coupons, tab-specific KPI cards before each action row, client-side TanStack tables for promotions and coupons, create/edit/delete dialogs, semantic discount/status badges, collection-scoped coupon assignment, and promotion scope assignment across categories, brands, products, and collections. Added discount dashboard queries, validations, and server actions with code uniqueness checks, value conversion for percentage vs fixed amount discounts, junction-table sync, and route/deals revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+- 2026-06-22 - Feature 17 Orders Management: added `/dashboard/orders` with order KPI cards, action row, client-side TanStack order table, status/date filters, semantic order status badges, and row View actions. Added `/dashboard/orders/[id]` with customer, address, fulfillment, line-item, totals, payment, derived timeline, and role-scoped status action sections. Added order dashboard queries, validations, and server actions with server-side transition guards, admin-only force cancel, return approval/rejection, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.

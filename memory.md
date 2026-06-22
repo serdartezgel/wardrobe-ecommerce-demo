@@ -1,49 +1,51 @@
-# Memory - Feature 16 Discounts and Coupons
+# Memory — Feature 17 Orders Management
 
-Last updated: 2026-06-22 00:56 +03:00
+Last updated: 2026-06-22 01:36 +03:00
 
 ## What was built
 
-Feature 16 Discounts and Coupons is complete. Added `/dashboard/discounts` for admin/staff management of automatic promotions and code-based coupons.
+Feature 17 Orders Management is complete. Added `/dashboard/orders` and `/dashboard/orders/[id]` for admin/staff order operations.
 
-Created discount queries, validation, and server actions in `lib/db/queries/discount.queries.ts`, `lib/validations/discount.validation.ts`, and `lib/db/actions/discount.action.ts`.
+Created order queries, validations, and server actions in `lib/db/queries/order.queries.ts`, `lib/validations/order.validation.ts`, and `lib/db/actions/order.action.ts`.
 
-Added discount dashboard components under `components/dashboard/discounts/`: URL-backed tabs, promotion and coupon managers, TanStack tables, row actions, create/edit dialogs, delete dialogs, status/type badges, and shared formatting helpers.
+Added order dashboard components under `components/dashboard/orders/`: `OrdersManager`, `OrdersTable`, `OrderRowActions`, `OrderStatusBadge`, `OrderLineItemsTable`, `OrderTimeline`, and `OrderStatusActions`.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 16. The commit also intentionally includes the unrelated `components/dashboard/settings/general-settings-form.tsx` logo/file-input edit at the user's request.
+Added `lib/utils/order-status.ts` so order UI and client action components can use typed status strings and semantic token mappings without importing the generated Prisma client into client bundles.
+
+Updated `context/progress-tracker.md`, `context/ui-registry.md`, and `context/code-standards.md` for Feature 17 and the project verification workflow.
 
 ## Decisions made
 
-The discounts page uses URL-backed tabs with `?tab=promotions` and `?tab=coupons`, following the `/dashboard/settings` pattern. Promotions are the default and appear before coupons.
+Order KPIs stay lightweight and operational before the action row: Total Orders, Open Orders, Return Requests, and Confirmed Revenue.
 
-The page fetches only the active tab's data. Promotions load promotion rows, promotion KPIs, and full promotion scope options. Coupons load coupon rows, coupon KPIs, and collections only.
+No order status-history schema was added. The order detail timeline is derived from `createdAt`, `updatedAt`, and current `status`; true mutation audit history remains Feature 33's `AuditLog` responsibility.
 
-KPIs are lightweight page indicators placed before each tab's action row, not full analytics. Promotions show Total Promotions, Active Promotions, Upcoming Promotions, and Scoped Promotions. Coupons show Total Coupons, Active Coupons, Redeemed Uses, and Scoped Coupons.
+Dashboard order filtering remains local TanStack state with `"use no memo"` for React Compiler compatibility. No nuqs or manual TanStack flags are used.
 
-Dashboard discount tables use server-fetched rows with client-side TanStack search/filter/sort/pagination and `"use no memo"` where needed for React Compiler compatibility.
+Project workflow update: do not run local HTTP smoke tests in this repo. The user verifies routes manually in the browser.
 
-Coupon fixed amounts and promotion fixed amounts are entered in dollars in forms and converted to cents in server actions. Percentage values remain whole-number percentages.
+Project workflow update: always run `npm run build` with network approval because `next/font` fetches Google Fonts during production builds.
 
 ## Problems solved
 
-The page hit a Zod runtime error: `.omit() cannot be used on object schemas containing refinements`. The validation schema now applies `.omit()` and `.extend()` before `.refine()`, preserving both runtime behavior and React Hook Form/Zod resolver types.
+The first production build exposed a client bundle leak from importing `OrderStatus` from `@/generated/prisma/client` in order client components. This was fixed by moving order status labels/classes/types to `lib/utils/order-status.ts`, leaving generated Prisma client imports out of the client order surface.
 
-The first schema fix erased Zod input inference through a generic helper and caused TypeScript form control errors. The final validation code uses direct refinements on each shaped schema, and `npx tsc --noEmit` passes.
+`npm run build` without network approval failed only on Google Fonts fetches. Running the build with network approval passed.
 
 ## Current state
 
-Feature 16 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+Feature 17 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
-`npm run build` required network access because Next/font fetched remote font assets during production build. `git diff --check` reports only the usual Windows CRLF warnings.
+`git diff --check` reports only the usual Windows CRLF warnings on touched markdown files.
 
-The working tree is ready to commit with Feature 16 changes, this memory update, and the requested general settings form edit.
+The working tree is ready to commit with Feature 17 changes, documentation updates, and this memory update.
 
 ## Next session starts with
 
-Restore memory and continue with the next incomplete item in `context/build-plan.md` and `context/progress-tracker.md`.
+Restore memory and continue with Feature 18 Customers Management from `context/build-plan.md` and `context/progress-tracker.md`.
 
-Before starting the next dashboard feature, follow the AGENTS context reading order and load Tailwind/shadcn/Prisma skills as needed.
+Before future builds, use network approval for `npm run build`. Do not run local HTTP smoke tests unless the user explicitly asks.
 
 ## Open questions
 
-No Feature 16 decisions are open.
+No Feature 17 decisions are open.

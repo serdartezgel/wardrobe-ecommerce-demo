@@ -213,7 +213,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid; Feature 15 `/dashboard/collections` collection KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid; Feature 15 `/dashboard/collections` collection KPI grid; Feature 16 `/dashboard/discounts` discount KPI grids; Feature 17 `/dashboard/orders` order KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
@@ -428,6 +428,59 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `bg-discount-promotion-subtle text-discount-promotion`, `bg-discount-coupon-subtle text-discount-coupon`
 - **Notes:** Thin token-based wrapper around shadcn `Badge`. Promotion rule types use the promotion semantic pair; coupon value types use the coupon semantic pair.
 
+### OrdersManager
+- **File:** `components/dashboard/orders/orders-manager.tsx`
+- **Used on:** Feature 17 `/dashboard/orders`.
+- **Props:** `orders: OrderRow[]` — full dashboard order row array.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`
+- **Notes:** Owns the orders action/description row and delegates all table state to `OrdersTable`. KPIs live on the page before this manager so the action row remains below metrics.
+
+### OrdersTable
+- **File:** `components/dashboard/orders/orders-table.tsx`
+- **Used on:** Feature 17 `/dashboard/orders`.
+- **Props:** `data: OrderRow[]` — full order row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Key classes:** `min-w-52`, `text-xs text-muted-foreground`, `font-medium`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out pattern. Toolbar filters are dashboard-local native selects for order status and coarse date range; no URL params or manual TanStack flags.
+
+### OrderRowActions
+- **File:** `components/dashboard/orders/order-row-actions.tsx`
+- **Used on:** Feature 17 `/dashboard/orders`.
+- **Props:** `order: OrderRow` — row being acted on.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn `DropdownMenu` with a View link to `/dashboard/orders/[id]`; status mutations stay on the detail page action panel.
+
+### OrderStatusBadge
+- **File:** `components/dashboard/orders/order-status-badge.tsx`
+- **Used on:** Feature 17 order list and order detail.
+- **Props:** `status: OrderStatus` — current Prisma order status.
+- **Key classes:** `bg-order-pending-subtle text-order-pending`, `bg-order-confirmed-subtle text-order-confirmed`, `bg-order-processing-subtle text-order-processing`, `bg-order-shipped-subtle text-order-shipped`, `bg-order-delivered-subtle text-order-delivered`, `bg-order-cancelled-subtle text-order-cancelled`, `bg-order-return-requested-subtle text-order-return-requested`, `bg-order-return-approved-subtle text-order-return-approved`, `bg-order-return-rejected-subtle text-order-return-rejected`, `bg-order-refunded-subtle text-order-refunded`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`, matching the order semantic token map already used by overview widgets.
+
+### OrderLineItemsTable
+- **File:** `components/dashboard/orders/order-line-items-table.tsx`
+- **Used on:** Feature 17 `/dashboard/orders/[id]`.
+- **Props:** `items: OrderDetailItem[]` — order item snapshots captured at checkout.
+- **Key classes:** `overflow-hidden rounded-3xl border border-border bg-card`, `flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted`, `min-w-64`
+- **Notes:** Read-only detail table using shadcn `Table`. Product thumbnails use `next/image` with `unoptimized` to match existing dashboard image snapshot patterns.
+
+### OrderTimeline
+- **File:** `components/dashboard/orders/order-timeline.tsx`
+- **Used on:** Feature 17 `/dashboard/orders/[id]`.
+- **Props:** `status: OrderStatus` — current order status.
+- **Props:** `createdAt: Date` — order placement timestamp.
+- **Props:** `updatedAt: Date` — latest order update timestamp.
+- **Key classes:** `grid gap-4 md:grid-cols-5`, `flex flex-col gap-2 border-l border-border pl-3`, `size-2 rounded-full`, `bg-primary`, `bg-muted-foreground/30`
+- **Notes:** Renders a derived timeline without adding a status-history schema. Exception states show explanatory text that detailed history is not stored yet.
+
+### OrderStatusActions
+- **File:** `components/dashboard/orders/order-status-actions.tsx`
+- **Used on:** Feature 17 `/dashboard/orders/[id]`.
+- **Props:** `orderId: string` — order id passed to server actions.
+- **Props:** `status: OrderStatus` — current order status used to render valid buttons.
+- **Props:** `role: "admin" | "staff"` — controls admin-only Force Cancel action.
+- **Key classes:** `flex flex-wrap gap-3`, `cursor-pointer`, `text-sm text-muted-foreground`
+- **Notes:** Client action panel using `useTransition`, Sonner, and `useRouter` from `nextjs-toploader/app`. Server actions remain the source of truth for valid status transitions.
+
 ### CategoriesManager
 - **File:** `components/dashboard/categories/categories-manager.tsx`
 - **Used on:** Feature 11 `/dashboard/categories`.
@@ -561,3 +614,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-21 | InventoryManager, InventoryTable, InventoryStockCell, InventoryStockStatusBadge, KpiCard | Feature 14 added | Dashboard inventory management with inventory KPIs, client-side TanStack table using `use no memo`, stock status filters, semantic stock badges, and inline stock adjustment. |
 | 2026-06-22 | CollectionsManager, CollectionsTable, CollectionRowActions, CollectionFormDialog, DeleteCollectionDialog, CollectionStatusBadge, KpiCard | Feature 15 added | Dashboard collections management with collection KPIs, client-side TanStack table using `use no memo`, active status filtering, R2 cover upload, searchable product assignment, and admin-only delete. |
 | 2026-06-22 | DiscountTabs, PromotionsManager, PromotionsTable, PromotionFormDialog, PromotionRowActions, DeletePromotionDialog, CouponsManager, CouponsTable, CouponFormDialog, CouponRowActions, DeleteCouponDialog, DiscountStatusBadge, DiscountTypeBadge, KpiCard | Feature 16 added | Dashboard discounts management with Settings-style URL-backed lazy tabs, promotions before coupons, tab-specific KPI strips, client-side TanStack tables using `use no memo`, scope assignment dialogs, and semantic discount badges. |
+| 2026-06-22 | OrdersManager, OrdersTable, OrderRowActions, OrderStatusBadge, OrderLineItemsTable, OrderTimeline, OrderStatusActions, KpiCard | Feature 17 added | Dashboard orders management with lightweight order KPIs before the action row, client-side TanStack table using `use no memo`, order detail cards, derived timeline, and role-scoped status actions. |
