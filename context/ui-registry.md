@@ -213,7 +213,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid; Feature 15 `/dashboard/collections` collection KPI grid; Feature 16 `/dashboard/discounts` discount KPI grids; Feature 17 `/dashboard/orders` order KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid; Feature 15 `/dashboard/collections` collection KPI grid; Feature 16 `/dashboard/discounts` discount KPI grids; Feature 17 `/dashboard/orders` order KPI grid; Feature 18 `/dashboard/customers` customer KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
@@ -481,6 +481,71 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `flex flex-wrap gap-3`, `cursor-pointer`, `text-sm text-muted-foreground`
 - **Notes:** Client action panel using `useTransition`, Sonner, and `useRouter` from `nextjs-toploader/app`. Server actions remain the source of truth for valid status transitions.
 
+### CustomersManager
+- **File:** `components/dashboard/customers/customers-manager.tsx`
+- **Used on:** Feature 18 `/dashboard/customers`.
+- **Props:** `customers: CustomerRow[]` — full dashboard customer row array.
+- **Props:** `role: "admin" | "staff"` — controls admin-only account actions.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`
+- **Notes:** Owns the customer action/description row, selected action dialog state, and delegates all table state to `CustomersTable`. KPIs live on the page before this manager so the action row remains below metrics.
+
+### CustomersTable
+- **File:** `components/dashboard/customers/customers-table.tsx`
+- **Used on:** Feature 18 `/dashboard/customers`.
+- **Props:** `data: CustomerRow[]` — full customer row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Props:** `role: "admin" | "staff"` — passed to row actions for admin-only account controls.
+- **Props:** `onAction: (customer: CustomerRow, mode: CustomerActionMode) => void` — opens the suspend/reactivate/delete dialog.
+- **Key classes:** `min-w-52`, `text-xs text-muted-foreground`, `font-medium`, `bg-role-customer-subtle text-role-customer`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out pattern. Toolbar filters are dashboard-local native selects for active/suspended status; no URL params or manual TanStack flags.
+
+### CustomerRowActions
+- **File:** `components/dashboard/customers/customer-row-actions.tsx`
+- **Used on:** Feature 18 `/dashboard/customers`.
+- **Props:** `customer: CustomerRow` — row being acted on.
+- **Props:** `role: "admin" | "staff"` — hides suspend/reactivate/delete for staff.
+- **Props:** `onAction: (customer: CustomerRow, mode: CustomerActionMode) => void` — action callback.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn `DropdownMenu` with a View link to `/dashboard/customers/[id]`; admin-only account actions open the shared customer action dialog.
+
+### CustomerActionDialog
+- **File:** `components/dashboard/customers/customer-action-dialog.tsx`
+- **Used on:** Feature 18 customer list row actions and detail page account actions.
+- **Props:** `target: CustomerRow | null` — customer selected for an action.
+- **Props:** `mode: "suspend" | "reactivate" | "delete" | null` — action type.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets dialog state.
+- **Props:** `redirectOnDelete?: boolean` — returns the detail page to `/dashboard/customers` after successful delete.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Client action dialog using `useTransition`, Sonner, and `useRouter` from `nextjs-toploader/app`. Delete is admin-only and the server action blocks customers with order history so order records remain intact.
+
+### CustomerStatusBadge
+- **File:** `components/dashboard/customers/customer-status-badge.tsx`
+- **Used on:** Feature 18 customer list and detail page.
+- **Props:** `isSuspended: boolean` — current customer account status.
+- **Key classes:** `bg-role-customer-subtle text-role-customer`, `bg-product-inactive-subtle text-product-inactive`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`, reusing existing customer role and inactive product semantic token pairs for active/suspended states.
+
+### CustomerOrdersTable
+- **File:** `components/dashboard/customers/customer-orders-table.tsx`
+- **Used on:** Feature 18 `/dashboard/customers/[id]`.
+- **Props:** `orders: CustomerDetailOrder[]` — last 10 orders for the selected customer.
+- **Key classes:** `overflow-hidden rounded-3xl border border-border bg-card`, `font-medium`, `text-right`
+- **Notes:** Read-only detail table using shadcn `Table`. Status badges reuse `OrderStatusBadge`, and each row links to the existing order detail page.
+
+### CustomerAddressList
+- **File:** `components/dashboard/customers/customer-address-list.tsx`
+- **Used on:** Feature 18 `/dashboard/customers/[id]`.
+- **Props:** `addresses: CustomerDetailAddress[]` — saved address rows for the selected customer.
+- **Key classes:** `grid gap-4 md:grid-cols-2`, `rounded-3xl border border-border bg-card p-4`, `text-sm text-muted-foreground`
+- **Notes:** Read-only address cards. The current schema has no recipient name field on `Address`, so cards render the optional label or `Saved Address` plus address lines.
+
+### CustomerDetailActions
+- **File:** `components/dashboard/customers/customer-detail-actions.tsx`
+- **Used on:** Feature 18 `/dashboard/customers/[id]`.
+- **Props:** `customer: CustomerRow` — detail page customer.
+- **Props:** `role: "admin" | "staff"` — shows admin controls or staff-only helper text.
+- **Key classes:** `flex flex-wrap gap-3`, `cursor-pointer`, `text-sm text-muted-foreground`
+- **Notes:** Client action panel for suspend/reactivate/delete on the customer detail page. It reuses `CustomerActionDialog` and redirects back to the list after a successful delete.
+
 ### CategoriesManager
 - **File:** `components/dashboard/categories/categories-manager.tsx`
 - **Used on:** Feature 11 `/dashboard/categories`.
@@ -615,3 +680,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | CollectionsManager, CollectionsTable, CollectionRowActions, CollectionFormDialog, DeleteCollectionDialog, CollectionStatusBadge, KpiCard | Feature 15 added | Dashboard collections management with collection KPIs, client-side TanStack table using `use no memo`, active status filtering, R2 cover upload, searchable product assignment, and admin-only delete. |
 | 2026-06-22 | DiscountTabs, PromotionsManager, PromotionsTable, PromotionFormDialog, PromotionRowActions, DeletePromotionDialog, CouponsManager, CouponsTable, CouponFormDialog, CouponRowActions, DeleteCouponDialog, DiscountStatusBadge, DiscountTypeBadge, KpiCard | Feature 16 added | Dashboard discounts management with Settings-style URL-backed lazy tabs, promotions before coupons, tab-specific KPI strips, client-side TanStack tables using `use no memo`, scope assignment dialogs, and semantic discount badges. |
 | 2026-06-22 | OrdersManager, OrdersTable, OrderRowActions, OrderStatusBadge, OrderLineItemsTable, OrderTimeline, OrderStatusActions, KpiCard | Feature 17 added | Dashboard orders management with lightweight order KPIs before the action row, client-side TanStack table using `use no memo`, order detail cards, derived timeline, and role-scoped status actions. |
+| 2026-06-22 | CustomersManager, CustomersTable, CustomerRowActions, CustomerActionDialog, CustomerStatusBadge, CustomerOrdersTable, CustomerAddressList, CustomerDetailActions, KpiCard | Feature 18 added | Dashboard customers management with lightweight customer KPIs before the action row, client-side TanStack table using `use no memo`, customer detail cards, recent orders, saved addresses, and admin-only suspend/delete guards. |
