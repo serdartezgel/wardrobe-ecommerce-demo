@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import type { ProductSearchParams } from "@/lib/search-params/product.search-params";
+import type { Prisma } from "@/generated/prisma/client";
 
 export type ProductRow = {
   id: string;
@@ -70,6 +72,42 @@ export type ProductDetail = {
   }[];
 };
 
+export type PublicProduct = {
+  id: string;
+  name: string;
+  slug: string;
+  brandName: string;
+  brandSlug: string;
+  categoryName: string;
+  categorySlug: string;
+  imageUrl: string | null;
+  minPriceCents: number | null;
+  maxPriceCents: number | null;
+  totalStock: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+};
+
+export type PublicProductFilters = {
+  brands: {
+    name: string;
+    slug: string;
+  }[];
+  sizes: string[];
+  colors: string[];
+};
+
+export type PublicProductsResult = {
+  data: PublicProduct[];
+  totalItems: number;
+  isNext: boolean;
+};
+
+const PUBLIC_PRODUCT_WHERE = {
+  isActive: true,
+  isPublished: true,
+} as const;
+
 function toProductRow(
   product: Awaited<ReturnType<typeof getProductRowsRaw>>[number]
 ): ProductRow {
@@ -100,6 +138,145 @@ function toProductRow(
     maxPriceCents: prices.length > 0 ? Math.max(...prices) : null,
     createdAt: product.createdAt,
   };
+}
+
+function toPublicProduct(
+  product: Awaited<ReturnType<typeof getPublicProductRowsRaw>>[number]
+): PublicProduct {
+  const prices = product.variants.map((variant) => variant.priceCents);
+
+  return {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    brandName: product.brand.name,
+    brandSlug: product.brand.slug,
+    categoryName: product.category.name,
+    categorySlug: product.category.slug,
+    imageUrl: product.images[0]?.url ?? null,
+    minPriceCents: prices.length > 0 ? Math.min(...prices) : null,
+    maxPriceCents: prices.length > 0 ? Math.max(...prices) : null,
+    totalStock: product.variants.reduce(
+      (sum, variant) => sum + variant.stock,
+      0
+    ),
+    lowStockCount: product.variants.filter(
+      (variant) =>
+        variant.stock > 0 && variant.stock <= variant.lowStockThreshold
+    ).length,
+    outOfStockCount: product.variants.filter((variant) => variant.stock === 0)
+      .length,
+  };
+}
+
+function buildPublicProductWhere(
+  categoryIds: string[],
+  params: ProductSearchParams
+): Prisma.ProductWhereInput {
+  const variantFilters: Prisma.ProductVariantWhereInput = {
+    ...(params.size && { size: params.size }),
+    ...(params.color && { color: params.color }),
+    ...((params.minPrice !== null || params.maxPrice !== null) && {
+      priceCents: {
+        ...(params.minPrice !== null && { gte: params.minPrice }),
+        ...(params.maxPrice !== null && { lte: params.maxPrice }),
+      },
+    }),
+  };
+
+  return {
+    ...PUBLIC_PRODUCT_WHERE,
+    categoryId: { in: categoryIds },
+    ...(params.q.trim() && {
+      OR: [
+        { name: { contains: params.q.trim(), mode: "insensitive" } },
+        { description: { contains: params.q.trim(), mode: "insensitive" } },
+        {
+          brand: {
+            name: { contains: params.q.trim(), mode: "insensitive" },
+          },
+        },
+      ],
+    }),
+    ...(params.brand && { brand: { slug: params.brand } }),
+    ...(Object.keys(variantFilters).length > 0 && {
+      variants: { some: variantFilters },
+    }),
+  };
+}
+
+function buildPublicProductOrderBy(
+  params: ProductSearchParams
+): Prisma.ProductOrderByWithRelationInput {
+  const order = normalizeSortOrder(params.order);
+
+  if (params.sort === "name") return { name: order };
+
+  return { createdAt: order };
+}
+
+function normalizeSortOrder(order: string): Prisma.SortOrder {
+  return order === "asc" ? "asc" : "desc";
+}
+
+function normalizeLimit(limit: number): number {
+  if (limit === 48) return 48;
+  return 24;
+}
+
+function normalizePage(page: number): number {
+  return Number.isFinite(page) && page > 0 ? page : 1;
+}
+
+function getPublicProductRowsRaw(
+  categoryIds: string[],
+  params: ProductSearchParams,
+  options: { paginate?: boolean } = { paginate: true }
+) {
+  const limit = normalizeLimit(params.limit);
+  const page = normalizePage(params.page);
+  const skip = (page - 1) * limit;
+  const where = buildPublicProductWhere(categoryIds, params);
+
+  return prisma.product.findMany({
+    where,
+    orderBy: buildPublicProductOrderBy(params),
+    ...(options.paginate !== false && {
+      skip,
+      take: limit,
+    }),
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      brand: {
+        select: {
+          name: true,
+          slug: true,
+        },
+      },
+      category: {
+        select: {
+          name: true,
+          slug: true,
+        },
+      },
+      images: {
+        orderBy: { displayOrder: "asc" },
+        take: 1,
+        select: {
+          url: true,
+        },
+      },
+      variants: {
+        select: {
+          stock: true,
+          lowStockThreshold: true,
+          priceCents: true,
+        },
+      },
+    },
+  });
 }
 
 function getProductRowsRaw() {
@@ -145,6 +322,86 @@ function getProductRowsRaw() {
 export async function getProducts(): Promise<ProductRow[]> {
   const products = await getProductRowsRaw();
   return products.map(toProductRow);
+}
+
+export async function getPublicProducts(
+  categoryIds: string[],
+  params: ProductSearchParams
+): Promise<PublicProductsResult> {
+  const limit = normalizeLimit(params.limit);
+  const page = normalizePage(params.page);
+  const skip = (page - 1) * limit;
+  const where = buildPublicProductWhere(categoryIds, params);
+
+  const [products, totalItems] = await Promise.all([
+    getPublicProductRowsRaw(categoryIds, params, {
+      paginate: params.sort !== "price",
+    }),
+    prisma.product.count({ where }),
+  ]);
+  const sortedProducts =
+    params.sort === "price"
+      ? [...products]
+          .sort((a, b) => {
+            const aPrices = a.variants.map((variant) => variant.priceCents);
+            const bPrices = b.variants.map((variant) => variant.priceCents);
+            const aPrice = aPrices.length > 0 ? Math.min(...aPrices) : 0;
+            const bPrice = bPrices.length > 0 ? Math.min(...bPrices) : 0;
+
+            return normalizeSortOrder(params.order) === "asc"
+              ? aPrice - bPrice
+              : bPrice - aPrice;
+          })
+          .slice(skip, skip + limit)
+      : products;
+
+  return {
+    data: sortedProducts.map(toPublicProduct),
+    totalItems,
+    isNext: skip + sortedProducts.length < totalItems,
+  };
+}
+
+export async function getPublicProductFilters(
+  categoryIds: string[]
+): Promise<PublicProductFilters> {
+  const where: Prisma.ProductWhereInput = {
+    ...PUBLIC_PRODUCT_WHERE,
+    categoryId: { in: categoryIds },
+  };
+
+  const [brands, variants] = await Promise.all([
+    prisma.brand.findMany({
+      where: {
+        products: {
+          some: where,
+        },
+      },
+      orderBy: { name: "asc" },
+      select: {
+        name: true,
+        slug: true,
+      },
+    }),
+    prisma.productVariant.findMany({
+      where: {
+        product: where,
+      },
+      orderBy: [{ size: "asc" }, { color: "asc" }],
+      select: {
+        size: true,
+        color: true,
+      },
+    }),
+  ]);
+
+  return {
+    brands,
+    sizes: Array.from(new Set(variants.map((variant) => variant.size))).sort(),
+    colors: Array.from(
+      new Set(variants.map((variant) => variant.color))
+    ).sort(),
+  };
 }
 
 export async function getProductKpis(): Promise<ProductKpis> {

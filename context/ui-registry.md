@@ -905,6 +905,46 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `rounded-3xl border border-border bg-card p-6 md:p-8`, `text-xs font-medium uppercase text-primary`, `font-heading text-2xl font-bold text-foreground`, `text-sm leading-6 text-muted-foreground`
 - **Notes:** Guest-only storefront CTA linking to `/sign-up`. Copy acknowledges future commerce/account features without rendering unavailable account actions to authenticated staff/admin/customer users.
 
+### FilterBar
+- **File:** `components/shop/category/filter-bar.tsx`
+- **Used on:** Feature 24 category browse pages.
+- **Props:** `filters: PublicProductFilters` — category-scoped brand, size, and color options for URL-backed filters.
+- **Key classes:** `flex flex-col gap-3`, `flex flex-1 flex-wrap items-center gap-2`, `h-9 rounded-3xl border border-transparent bg-transparent px-3 py-1 text-sm text-foreground`, `bg-input/50`, `focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30`
+- **Notes:** Client component using nuqs `useQueryStates` with `shallow: false`. The horizontal filter bar is intentionally minimal: no bordered wrapper and no visible borders on search/select/price controls except focus states; search, brand, size, color, and price controls use transparent backgrounds while only the sorting select keeps the subtle `bg-input/50` treatment. Active filter pills are the only visible bordered filter elements. Search is debounced by 300ms, price inputs display dollars while URL params remain cents.
+
+### FilterPill
+- **File:** `components/shop/category/filter-pill.tsx`
+- **Used on:** Feature 24 category browse pages active filter row.
+- **Props:** `label: string` — visible filter summary.
+- **Props:** `onRemove: () => void` — clears this URL filter and resets pagination.
+- **Key classes:** `inline-flex h-8 cursor-pointer items-center gap-2 rounded-3xl border border-border bg-transparent px-3 text-xs font-medium text-foreground`, `hover:bg-muted`, `text-muted-foreground`
+- **Notes:** Active filter pills are the one deliberate bordered element in the category filter UI. Future shop filter pills should match this compact pill treatment and keep the remove affordance text-based.
+
+### ProductCard
+- **File:** `components/shop/category/product-card.tsx`
+- **Used on:** Feature 24 category browse product grid.
+- **Props:** `product: PublicProduct` — public active/published product card data with price and stock summary.
+- **Props:** `priority?: boolean` — forwards priority to the shared media frame for first visible grid items.
+- **Key classes:** `group flex min-w-0 flex-col gap-3`, `truncate text-xs font-medium uppercase text-muted-foreground`, `line-clamp-2 font-heading text-base font-semibold text-foreground`, `text-sm font-medium text-foreground`, `bg-stock-out-subtle text-stock-out`, `bg-stock-low-subtle text-stock-low`
+- **Notes:** Reuses the homepage `MediaFrame` image/fallback pattern, but is grid-oriented rather than row-oriented. Low/out stock badges use semantic stock tokens and transparent badge borders.
+
+### ProductGrid
+- **File:** `components/shop/category/product-grid.tsx`
+- **Used on:** Feature 24 category browse pages.
+- **Props:** `products: PublicProduct[]` — current server-filtered page of products.
+- **Key classes:** `grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4`, `py-12 text-center text-sm text-muted-foreground`
+- **Notes:** Fixed responsive shop grid. Empty states stay text-only and minimal.
+
+### CategoryPagination
+- **File:** `components/shop/category/category-pagination.tsx`
+- **Used on:** Feature 24 category browse pages.
+- **Props:** `basePath: string` — category base URL.
+- **Props:** `params: ProductSearchParams` — parsed current query state.
+- **Props:** `totalItems: number` — total filtered product count.
+- **Props:** `isNext: boolean` — disables the next button when no next page exists.
+- **Key classes:** `flex flex-wrap items-center justify-center gap-2`, `cursor-pointer`, `pointer-events-none`
+- **Notes:** Server-rendered pagination links use the nuqs serializer so URL params remain consistent with the filter parser. Page `1` clears the `page` param from the URL.
+
 ---
 
 ## Update Log
@@ -941,3 +981,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | ManagementManager, StaffTable, InviteStaffDialog, StaffRoleDialog, StaffActionDialog, StaffRoleBadge, StaffStatusBadge | Feature 21 added | Admin-only staff management with lightweight KPIs, invite email flow, client-side TanStack table using `use no memo`, role/status filters, and protected role/deactivation actions. |
 | 2026-06-22 | ProfileForm, PasswordForm, StaffRoleBadge | Feature 22 added | Dashboard profile page for admin/staff with R2 avatar upload, read-only email, account summary, and Better Auth-backed password changes. |
 | 2026-06-22 | MediaFrame, HomeProductCard, HomeSectionHeader, MobileHomeSearch, DealBanner, ProductRowSection, PopularCategories, FeaturedCollectionsCarousel, NewArrivals, VideoSection, BecomeMemberCta | Feature 23 added | Storefront homepage with real-data deal, trending, category, collection, featured product, video placeholder, new-arrivals, and guest member sections. |
+| 2026-06-22 | FilterBar, FilterPill, ProductCard, ProductGrid, CategoryPagination | Feature 24 added | Category browse pages with minimal borderless horizontal filter controls, bordered active pills, token-based product grid cards, and nuqs-backed pagination links. |

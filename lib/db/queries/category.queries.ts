@@ -37,6 +37,21 @@ export type CategoryKpis = {
   emptyCategories: number;
 };
 
+export type PublicCategoryBreadcrumb = {
+  name: string;
+  slug: string;
+};
+
+export type PublicCategoryDetail = {
+  id: string;
+  name: string;
+  slug: string;
+  level: number;
+  imageUrl: string | null;
+  breadcrumb: PublicCategoryBreadcrumb[];
+  descendantIds: string[];
+};
+
 export async function getCategoryTree(): Promise<CategoryRecord[]> {
   return prisma.category.findMany({
     where: {
@@ -76,6 +91,78 @@ export async function getCategoryTree(): Promise<CategoryRecord[]> {
       },
     },
   });
+}
+
+export async function getPublicCategoryBySlug(
+  slug: string
+): Promise<PublicCategoryDetail | null> {
+  const category = await prisma.category.findUnique({
+    where: { slug },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      level: true,
+      imageUrl: true,
+      parent: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          parent: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+        },
+      },
+      children: {
+        select: {
+          id: true,
+          children: {
+            select: {
+              id: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!category) return null;
+
+  const breadcrumb: PublicCategoryBreadcrumb[] = [];
+  if (category.parent?.parent) {
+    breadcrumb.push({
+      name: category.parent.parent.name,
+      slug: category.parent.parent.slug,
+    });
+  }
+  if (category.parent) {
+    breadcrumb.push({
+      name: category.parent.name,
+      slug: category.parent.slug,
+    });
+  }
+  breadcrumb.push({ name: category.name, slug: category.slug });
+
+  return {
+    id: category.id,
+    name: category.name,
+    slug: category.slug,
+    level: category.level,
+    imageUrl: category.imageUrl,
+    breadcrumb,
+    descendantIds: [
+      category.id,
+      ...category.children.flatMap((child) => [
+        child.id,
+        ...child.children.map((grandchild) => grandchild.id),
+      ]),
+    ],
+  };
 }
 
 export async function getDashboardCategoryTree(): Promise<CategoryTreeItem[]> {

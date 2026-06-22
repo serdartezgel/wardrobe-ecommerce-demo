@@ -1,47 +1,50 @@
-# Memory — Feature 23 Homepage
+# Memory - Feature 24 Category Browse Pages
 
-Last updated: 2026-06-22 19:30 +03:00
+Last updated: 2026-06-22
 
 ## What was built
 
-Feature 23 Homepage is complete. Replaced the placeholder `/` storefront page with a real-data homepage including mobile search, latest deal banner, trending products, popular categories, featured collections, featured products, editorial video placeholder, new arrivals, and guest-only member CTA.
+Feature 24 Category Browse Pages is complete. Added `/[categorySlug]` storefront category browsing for all category levels with breadcrumb metadata, URL-backed filters, active filter pills, responsive product grid, stock badges, and pagination.
 
-Added `lib/db/queries/home.queries.ts` with `getHomepageData()` and public homepage DTOs.
-
-Added `components/shop/home/media-frame.tsx`, `home-product-card.tsx`, `home-section-header.tsx`, `mobile-home-search.tsx`, `deal-banner.tsx`, `product-row-section.tsx`, `popular-categories.tsx`, `featured-collections-carousel.tsx`, `new-arrivals.tsx`, `video-section.tsx`, and `become-member-cta.tsx`.
-
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 23.
+Added `app/(shop)/[categorySlug]/page.tsx`.
+Added `lib/search-params/product.search-params.ts`.
+Extended `lib/db/queries/category.queries.ts` with public category lookup, breadcrumbs, and descendant ids.
+Extended `lib/db/queries/product.queries.ts` with public active/published product grid queries, category-scoped filter options, server-side filtering, pagination, and price sorting.
+Added `components/shop/category/filter-bar.tsx`, `filter-pill.tsx`, `product-card.tsx`, `product-grid.tsx`, and `category-pagination.tsx`.
+Updated `lib/seo/metadata.ts`, `context/progress-tracker.md`, and `context/ui-registry.md`.
 
 ## Decisions made
 
-Homepage reads use a dedicated public `home.queries.ts` layer instead of reusing dashboard query DTOs. All homepage product data is filtered to `isActive: true` and `isPublished: true`.
+Shop product grids use the shared `product.search-params` parser/serializer with nuqs `shallow: false`. Price params remain cents in the URL, while filter inputs display dollars and convert back to cents.
 
-Trending products are derived through `OrderItem.variant -> ProductVariant.product` because order item snapshots do not store product IDs directly.
+Category filtering includes the current category and descendants in the query layer.
 
-Homepage deal selection is automatic: current active promotion first, then current active coupon fallback. The CTA links to `/deals`.
+Public product results are always scoped to `isActive: true` and `isPublished: true`.
 
-Missing product/category/collection imagery renders token-based muted media fallbacks through `MediaFrame` rather than requiring new public assets or image-domain config.
+The filter bar is intentionally minimal: no bordered wrapper, transparent search/filter/price controls, only the sort select keeps `bg-input/50`, and active filter pills are bordered with `bg-transparent`.
 
-The member CTA is hidden for any authenticated user, including staff/admin, so unavailable account actions are not shown.
+Category metadata uses Store Settings branding via `getStoreBranding` and `buildCategoryMetadata(category, branding)`. Do not hardcode `Wardrobe` in storefront metadata helpers.
 
 ## Problems solved
 
-The root storefront page now renders real seed-backed sections instead of the Feature 07 placeholder.
+Fixed invalid breadcrumb HTML by rendering `BreadcrumbSeparator` as a sibling `li` instead of inside `BreadcrumbItem`.
 
-The homepage has a reusable storefront product card/media pattern ready for upcoming shop pages without leaking inactive or draft products.
+Avoided React Compiler `set-state-in-effect` lint errors in filter inputs by using explicit local reset handlers instead of synchronous effect syncing.
+
+Price sorting is handled in the query helper because product prices live on variants rather than `Product`.
 
 ## Current state
 
-Feature 23 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+Feature 24 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
 `git diff --check` reports only the usual Windows CRLF warnings.
 
-The working tree is ready to commit with Feature 23 changes, documentation updates, and this memory update.
+Working tree is ready to commit Feature 24 changes and this memory update.
 
 ## Next session starts with
 
-Continue with Feature 24 Category Browse Pages from `context/build-plan.md` and `context/progress-tracker.md`.
+Continue with Feature 25 Product Detail Page from `context/build-plan.md` and `context/progress-tracker.md`.
 
 ## Open questions
 
-No Feature 23 build decisions are open.
+No Feature 24 build decisions are open.

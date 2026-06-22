@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 8 — Storefront Pages
-**Last completed:** 23 Homepage
+**Last completed:** 24 Category Browse Pages
 **In progress:** None
-**Next:** 24 Category Browse Pages
+**Next:** 25 Product Detail Page
 
 ---
 
@@ -61,7 +61,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 8 — Storefront Pages
 
 - [x] 23 Homepage
-- [ ] 24 Category Browse Pages
+- [x] 24 Category Browse Pages
 - [ ] 25 Product Detail Page
 - [ ] 26 Search Page
 - [ ] 27 Collections Landing Page
@@ -140,6 +140,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 22 keeps dashboard email changes out of scope because Better Auth email changes require a separate verified email-change flow.
 - 2026-06-22 - Feature 23 homepage uses a dedicated public `home.queries.ts` layer rather than stretching dashboard query DTOs. Homepage product data is always filtered to `isActive: true` and `isPublished: true`, and trending products are derived through `OrderItem.variant -> ProductVariant.product` because order item snapshots do not store product IDs directly.
 - 2026-06-22 - Feature 23 chooses the homepage deal automatically: current active promotion first, then current active coupon fallback. Missing product/category/collection images render token-based muted media fallbacks rather than requiring new public assets or image-domain config.
+- 2026-06-22 - Feature 24 category browse uses one shared `product.search-params.ts` parser/serializer for shop product grids. Filter updates use nuqs with `shallow: false`, price URL params remain cents, and the UI displays dollar inputs before converting values back to cents.
+- 2026-06-22 - Feature 24 keeps the horizontal filter bar minimal per user direction: no bordered wrapper, search/brand/size/color/price controls use transparent backgrounds with transparent borders, the sort select keeps a subtle token background, and active filter pills are the only visible bordered filter elements.
+- 2026-06-22 - Feature 24 category metadata must use the Store Settings name via `getStoreBranding()` instead of hardcoding `Wardrobe`; future storefront metadata helpers should accept branding or fetch settings-backed branding before composing titles/descriptions.
 
 ---
 
@@ -173,3 +176,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 21 Management Page: added admin-only `/dashboard/management` with management KPI cards, invite staff dialog, role edit dialog, client-side TanStack staff table, role/status filters, semantic role/status badges, and deactivate/reactivate actions. Added `lib/db/queries/management.queries.ts`, `lib/db/actions/management.action.ts`, `lib/db/actions/password.action.ts`, `lib/validations/management.validation.ts`, and a working `/reset-password` form for invite/password-reset completion. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 22 Dashboard Profile: added `/dashboard/profile` for admin/staff users with editable dashboard name/avatar, read-only email, account summary, and password change form. Added `components/dashboard/profile/profile-form.tsx`, `components/dashboard/profile/password-form.tsx`, `lib/db/queries/profile.queries.ts`, `lib/db/actions/profile.action.ts`, and `lib/validations/profile.validation.ts`. Profile updates upload avatars to R2, store the URL on `User.image`, clean up replaced R2 avatars after successful save, and refresh Better Auth session user data through `auth.api.updateUser`; password changes use `auth.api.changePassword`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 23 Homepage: replaced the placeholder `/` page with a real-data storefront homepage including mobile search, latest deal banner, trending products, popular categories, featured collections, featured products, editorial video placeholder, new arrivals, and guest-only member CTA. Added `lib/db/queries/home.queries.ts` plus `components/shop/home/` components for the section stack. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-22 - Feature 24 Category Browse Pages: added `/[categorySlug]` storefront category browsing for all category levels with breadcrumb metadata, URL-backed nuqs filters, category-scoped filter options, active filter pills, server-side active/published product querying, responsive product grid cards, stock badges, and pagination links. Added `lib/search-params/product.search-params.ts`, public category/product query helpers, and `components/shop/category/` components. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
