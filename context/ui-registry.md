@@ -800,6 +800,20 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `bg-role-staff-subtle text-role-staff`, `bg-product-inactive-subtle text-product-inactive`
 - **Notes:** Uses existing semantic status tokens. `User.isSuspended` is the single account deactivation flag for dashboard users.
 
+### ProfileForm
+- **File:** `components/dashboard/profile/profile-form.tsx`
+- **Used on:** Feature 22 `/dashboard/profile`.
+- **Props:** `profile: DashboardProfile` — current admin/staff profile data.
+- **Key classes:** `pb-6`, `flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center`, `size-20`, `w-80 max-w-full`, `truncate rounded-3xl border border-border bg-muted/50 px-3 py-2 text-sm text-muted-foreground`
+- **Notes:** React Hook Form + Zod card form for dashboard name and avatar updates. Avatar upload matches the fixed-width button-style file picker established by settings, previews locally, stores the resulting R2 URL on `User.image`, and keeps email read-only.
+
+### PasswordForm
+- **File:** `components/dashboard/profile/password-form.tsx`
+- **Used on:** Feature 22 `/dashboard/profile`.
+- **Props:** None.
+- **Key classes:** `pb-6`, `justify-end border-t`, `cursor-pointer`
+- **Notes:** React Hook Form + Zod card form for current/new/confirm password. Calls the server action backed by Better Auth `changePassword`; it does not read or write credential rows directly.
+
 ---
 
 ## Update Log
@@ -834,3 +848,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | ReviewsManager, ReviewsTable, ReviewRowActions, ReviewDetailDialog, ReviewStatusBadge, KpiCard | Feature 19 added | Dashboard reviews moderation with lightweight review KPIs before the action row, client-side TanStack table using `use no memo`, excerpt-only table text, full-body review dialog, and approve/reject/delete actions in both table actions and dialog. |
 | 2026-06-22 | AnalyticsTabs, TimeframeSelector, ExportDropdown, AnalyticsMetricCard, AnalyticsCharts, AnalyticsTables, CustomAnalyticsBuilder | Feature 20 added | Dashboard analytics workspace with URL-backed tab/timeframe controls, active-tab-only analytics, shadcn/Recharts charts, read-only detail tables, unsaved custom report builder, and CSV/XLSX export. |
 | 2026-06-22 | ManagementManager, StaffTable, InviteStaffDialog, StaffRoleDialog, StaffActionDialog, StaffRoleBadge, StaffStatusBadge | Feature 21 added | Admin-only staff management with lightweight KPIs, invite email flow, client-side TanStack table using `use no memo`, role/status filters, and protected role/deactivation actions. |
+| 2026-06-22 | ProfileForm, PasswordForm, StaffRoleBadge | Feature 22 added | Dashboard profile page for admin/staff with R2 avatar upload, read-only email, account summary, and Better Auth-backed password changes. |

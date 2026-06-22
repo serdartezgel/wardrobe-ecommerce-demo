@@ -1,51 +1,43 @@
-# Memory — Feature 21 Management Page
+# Memory — Feature 22 Dashboard Profile
 
-Last updated: 2026-06-22 14:55 +03:00
+Last updated: 2026-06-22 18:46 +03:00
 
 ## What was built
 
-Feature 21 Management Page is complete. Added admin-only `/dashboard/management` with management KPI cards, invite staff dialog, role edit dialog, staff deactivate/reactivate confirmation, and a client-side TanStack staff table with local search, role filter, status filter, sorting, column visibility, and pagination.
+Feature 22 Dashboard Profile is complete. Added admin/staff `/dashboard/profile` with profile details, read-only email, account summary, R2 avatar upload with local preview, and password change form.
 
-Added management components under `components/dashboard/management/`: `ManagementManager`, `StaffTable`, `InviteStaffDialog`, `StaffRoleDialog`, `StaffActionDialog`, `StaffRowActions`, `StaffRoleBadge`, and `StaffStatusBadge`.
+Added `app/(dashboard)/dashboard/profile/page.tsx`, `components/dashboard/profile/profile-form.tsx`, `components/dashboard/profile/password-form.tsx`, `lib/db/queries/profile.queries.ts`, `lib/db/actions/profile.action.ts`, and `lib/validations/profile.validation.ts`.
 
-Added `lib/db/queries/management.queries.ts`, `lib/db/actions/management.action.ts`, `lib/db/actions/password.action.ts`, and `lib/validations/management.validation.ts`.
-
-Completed the previously placeholder `/reset-password` page by adding `components/shop/auth/reset-password-form.tsx` and wiring it to Better Auth `resetPassword`, so password reset and staff invite links can set a real password.
-
-Updated `lib/auth/auth.ts`, `proxy.ts`, and `app/(dashboard)/layout.tsx` so `User.isSuspended` is present in session data and suspended admin/staff users are blocked from dashboard access.
-
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 21.
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 22.
 
 ## Decisions made
 
-Staff invites use an email-link password setup flow. Admins never set, see, or store temporary/default passwords for staff.
+Profile updates call Better Auth `auth.api.updateUser` instead of directly updating `User` so the session cookie receives the refreshed name/avatar values.
 
-The invite action creates an admin/staff `User` only if email delivery is configured with `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `NEXT_PUBLIC_APP_URL`. If Better Auth password-reset email sending fails after user creation, the action deletes the provisional user to avoid an unreachable account.
+Password changes call Better Auth `auth.api.changePassword` with the current request headers and revoke other sessions. The feature does not directly read or mutate credential rows.
 
-Staff deactivation uses existing `User.isSuspended`; no schema change was added for Feature 21.
+Email changes are intentionally out of scope for Feature 22 because Better Auth email changes require a separate verified email-change flow.
 
-Management actions prevent self-demotion, self-deactivation, and any change that would leave the app without at least one active admin.
+Avatar replacement uploads the new image to R2, stores the public URL on `User.image`, and deletes the previous R2 object only after the profile update succeeds.
 
 ## Problems solved
 
-Feature 06 only handed off reset tokens to `/reset-password`; Feature 21 made that page functional so invite links and forgot-password links are usable end to end.
+The dashboard header profile link now resolves to a real admin/staff profile page.
 
-Suspended admin/staff accounts are now blocked at both proxy and dashboard layout levels, not just hidden in UI.
+The avatar/name update path refreshes Better Auth session user data, so dashboard chrome can reflect changed profile details after refresh.
 
 ## Current state
 
-Feature 21 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+Feature 22 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
-`git diff --check` reports only the usual Windows CRLF warnings on touched files.
+`git diff --check` reports only the usual Windows CRLF warnings on touched context files.
 
-The working tree is ready to commit with Feature 21 changes, documentation updates, and this memory update.
+The working tree is ready to commit with Feature 22 changes, documentation updates, and this memory update.
 
 ## Next session starts with
 
-Continue with Feature 22 Dashboard Profile from `context/build-plan.md` and `context/progress-tracker.md`.
-
-Keep the staff-invite polish item in mind for a later pass: add a dedicated invite ledger/status model so admins can view pending invites, resend them, and rescind them. Rescind should invalidate the invite token if Better Auth supports it; otherwise deleting the provisional invited user account should prevent the token from completing password setup.
+Continue with Feature 23 Homepage from `context/build-plan.md` and `context/progress-tracker.md`.
 
 ## Open questions
 
-No Feature 21 build decisions are open.
+No Feature 22 build decisions are open.

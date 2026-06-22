@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 7 — Analytics & Admin
-**Last completed:** 21 Management Page
+**Last completed:** 22 Dashboard Profile
 **In progress:** None
-**Next:** 22 Dashboard Profile
+**Next:** 23 Homepage
 
 ---
 
@@ -56,7 +56,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 20 Analytics Page
 - [x] 21 Management Page
-- [ ] 22 Dashboard Profile
+- [x] 22 Dashboard Profile
 
 ### Phase 8 — Storefront Pages
 
@@ -136,6 +136,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 21 staff invites use an email-link password setup flow rather than admin-created passwords. The invite action creates an admin/staff user only when Resend is configured, then sends a Better Auth reset-password link; `/reset-password` now has the real password form used by invites and forgot-password.
 - 2026-06-22 - Feature 21 uses existing `User.isSuspended` for staff deactivation, and both `proxy.ts` and the dashboard layout block suspended admin/staff from dashboard access. Server actions also prevent self-demotion, self-deactivation, and leaving the system without an active admin.
 - 2026-06-22 - Future Management polish: add a proper staff invite ledger so pending invites can be viewed, resent, and rescinded. Rescind should invalidate the invite token if Better Auth exposes a supported mechanism; otherwise it should delete the invited user account so the setup token can no longer resolve to a valid user.
+- 2026-06-22 - Feature 22 dashboard profile updates call Better Auth `updateUser` instead of mutating `User` directly so refreshed name/avatar values are written back into the session cookie. Password changes call Better Auth `changePassword` with current request headers and revoke other sessions.
+- 2026-06-22 - Feature 22 keeps dashboard email changes out of scope because Better Auth email changes require a separate verified email-change flow.
 
 ---
 
@@ -167,3 +169,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 19 Reviews Moderation: added `/dashboard/reviews` with review KPI cards, action row, client-side TanStack reviews table, status/rating filters, semantic review status badges, row actions, and a full-body review dialog with approve/reject/delete controls. Added review dashboard queries, validation, and server actions with admin/staff role checks, `Review.status` plus `isApproved` sync, delete support, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 20 Analytics Page: added `/dashboard/analytics` with URL-backed tabs and timeframe filtering, detailed tab-specific analytics for Overview, Products, Categories, Customers, Inventory, Financial, and Custom, shadcn/Recharts chart cards, metric cards, detail tables, an unsaved custom analytics builder, and CSV/XLSX export for the selected tab. Added `lib/utils/analytics.ts`, `lib/db/queries/analytics.queries.ts`, analytics UI components, shadcn `components/ui/chart.tsx`, and dependencies `recharts` and `xlsx`.
 - 2026-06-22 - Feature 21 Management Page: added admin-only `/dashboard/management` with management KPI cards, invite staff dialog, role edit dialog, client-side TanStack staff table, role/status filters, semantic role/status badges, and deactivate/reactivate actions. Added `lib/db/queries/management.queries.ts`, `lib/db/actions/management.action.ts`, `lib/db/actions/password.action.ts`, `lib/validations/management.validation.ts`, and a working `/reset-password` form for invite/password-reset completion. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-22 - Feature 22 Dashboard Profile: added `/dashboard/profile` for admin/staff users with editable dashboard name/avatar, read-only email, account summary, and password change form. Added `components/dashboard/profile/profile-form.tsx`, `components/dashboard/profile/password-form.tsx`, `lib/db/queries/profile.queries.ts`, `lib/db/actions/profile.action.ts`, and `lib/validations/profile.validation.ts`. Profile updates upload avatars to R2, store the URL on `User.image`, clean up replaced R2 avatars after successful save, and refresh Better Auth session user data through `auth.api.updateUser`; password changes use `auth.api.changePassword`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
