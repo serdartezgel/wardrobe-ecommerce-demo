@@ -213,7 +213,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### KpiCard
 - **File:** `components/dashboard/overview/kpi-card.tsx`
-- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid; Feature 15 `/dashboard/collections` collection KPI grid; Feature 16 `/dashboard/discounts` discount KPI grids; Feature 17 `/dashboard/orders` order KPI grid; Feature 18 `/dashboard/customers` customer KPI grid.
+- **Used on:** Feature 10 `/dashboard` overview KPI grid; Feature 11 `/dashboard/categories` category KPI grid; Feature 12 `/dashboard/brands` brand KPI grid; Feature 13 `/dashboard/products` product KPI grid; Feature 14 `/dashboard/inventory` inventory KPI grid; Feature 15 `/dashboard/collections` collection KPI grid; Feature 16 `/dashboard/discounts` discount KPI grids; Feature 17 `/dashboard/orders` order KPI grid; Feature 18 `/dashboard/customers` customer KPI grid; Feature 19 `/dashboard/reviews` review KPI grid.
 - **Props:** `icon: LucideIcon` — visual identifier rendered in a primary-tinted circle.
 - **Props:** `label: string` — muted KPI label.
 - **Props:** `value: string` — formatted KPI value.
@@ -546,6 +546,45 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `flex flex-wrap gap-3`, `cursor-pointer`, `text-sm text-muted-foreground`
 - **Notes:** Client action panel for suspend/reactivate/delete on the customer detail page. It reuses `CustomerActionDialog` and redirects back to the list after a successful delete.
 
+### ReviewsManager
+- **File:** `components/dashboard/reviews/reviews-manager.tsx`
+- **Used on:** Feature 19 `/dashboard/reviews`.
+- **Props:** `reviews: ReviewRow[]` — full review row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Key classes:** `flex flex-col gap-4`, `flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between`, `text-sm text-muted-foreground`
+- **Notes:** Owns the reviews action/description row and selected review dialog state. KPIs live on the page before this manager so the moderation action row stays below metrics.
+
+### ReviewsTable
+- **File:** `components/dashboard/reviews/reviews-table.tsx`
+- **Used on:** Feature 19 `/dashboard/reviews`.
+- **Props:** `data: ReviewRow[]` — full review row array for client-side TanStack sorting, search, filtering, and pagination.
+- **Props:** `onOpen: (review: ReviewRow, mode?: ReviewActionMode) => void` — opens the full review dialog, optionally with a selected moderation mode.
+- **Key classes:** `max-w-96 cursor-pointer text-left text-sm text-foreground hover:text-primary`, `min-w-52`, `text-xs text-muted-foreground`, `font-medium`
+- **Notes:** Uses `"use no memo"` because React Compiler is enabled and TanStack Table state updates need the compiler opt-out pattern. The table shows an 80-character review excerpt; full body and action buttons live in `ReviewDetailDialog`. Toolbar filters are dashboard-local native selects for review status and star rating; no URL params or manual TanStack flags.
+
+### ReviewRowActions
+- **File:** `components/dashboard/reviews/review-row-actions.tsx`
+- **Used on:** Feature 19 `/dashboard/reviews`.
+- **Props:** `review: ReviewRow` — row being acted on.
+- **Props:** `onOpen: (review: ReviewRow, mode?: ReviewActionMode) => void` — opens the review dialog from View, Approve, Reject, or Delete menu items.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Uses shadcn `DropdownMenu` with action entries in the table actions column. Row actions open the full review dialog so long review text is visible before moderation.
+
+### ReviewDetailDialog
+- **File:** `components/dashboard/reviews/review-detail-dialog.tsx`
+- **Used on:** Feature 19 `/dashboard/reviews`.
+- **Props:** `review: ReviewRow | null` — selected review, or null when closed.
+- **Props:** `mode: "approve" | "reject" | "delete" | null` — optional action mode selected from the row menu.
+- **Props:** `onOpenChange: (open: boolean) => void` — closes and resets dialog state.
+- **Key classes:** `max-h-[90vh] overflow-y-auto sm:max-w-2xl`, `grid gap-4 rounded-3xl border border-border bg-card p-4 md:grid-cols-2`, `whitespace-pre-wrap text-sm leading-6 text-foreground`, `cursor-pointer`
+- **Notes:** Full-body review dialog with product/customer/rating/status metadata and duplicated approve/reject/delete controls. Server actions run through `useTransition`, Sonner, and `useRouter` from `nextjs-toploader/app`.
+
+### ReviewStatusBadge
+- **File:** `components/dashboard/reviews/review-status-badge.tsx`
+- **Used on:** Feature 19 `/dashboard/reviews`.
+- **Props:** `status: "PENDING" | "APPROVED" | "REJECTED"` — review moderation state.
+- **Key classes:** `bg-review-pending-subtle text-review-pending`, `bg-review-approved-subtle text-review-approved`, `bg-review-rejected-subtle text-review-rejected`
+- **Notes:** Thin token-based wrapper around shadcn `Badge`; always use review semantic token pairs for moderation state.
+
 ### CategoriesManager
 - **File:** `components/dashboard/categories/categories-manager.tsx`
 - **Used on:** Feature 11 `/dashboard/categories`.
@@ -681,3 +720,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | DiscountTabs, PromotionsManager, PromotionsTable, PromotionFormDialog, PromotionRowActions, DeletePromotionDialog, CouponsManager, CouponsTable, CouponFormDialog, CouponRowActions, DeleteCouponDialog, DiscountStatusBadge, DiscountTypeBadge, KpiCard | Feature 16 added | Dashboard discounts management with Settings-style URL-backed lazy tabs, promotions before coupons, tab-specific KPI strips, client-side TanStack tables using `use no memo`, scope assignment dialogs, and semantic discount badges. |
 | 2026-06-22 | OrdersManager, OrdersTable, OrderRowActions, OrderStatusBadge, OrderLineItemsTable, OrderTimeline, OrderStatusActions, KpiCard | Feature 17 added | Dashboard orders management with lightweight order KPIs before the action row, client-side TanStack table using `use no memo`, order detail cards, derived timeline, and role-scoped status actions. |
 | 2026-06-22 | CustomersManager, CustomersTable, CustomerRowActions, CustomerActionDialog, CustomerStatusBadge, CustomerOrdersTable, CustomerAddressList, CustomerDetailActions, KpiCard | Feature 18 added | Dashboard customers management with lightweight customer KPIs before the action row, client-side TanStack table using `use no memo`, customer detail cards, recent orders, saved addresses, and admin-only suspend/delete guards. |
+| 2026-06-22 | ReviewsManager, ReviewsTable, ReviewRowActions, ReviewDetailDialog, ReviewStatusBadge, KpiCard | Feature 19 added | Dashboard reviews moderation with lightweight review KPIs before the action row, client-side TanStack table using `use no memo`, excerpt-only table text, full-body review dialog, and approve/reject/delete actions in both table actions and dialog. |

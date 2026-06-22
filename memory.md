@@ -1,47 +1,51 @@
-# Memory — Feature 18 Customers Management
+# Memory — Feature 19 Reviews Moderation
 
-Last updated: 2026-06-22 02:20 +03:00
+Last updated: 2026-06-22 13:25 +03:00
 
 ## What was built
 
-Feature 18 Customers Management is complete. Added `/dashboard/customers` and `/dashboard/customers/[id]` for admin/staff customer operations.
+Feature 19 Reviews Moderation is complete. Added `/dashboard/reviews` for admin/staff review moderation.
 
-Created customer queries, validations, and server actions in `lib/db/queries/customer.queries.ts`, `lib/validations/customer.validation.ts`, and `lib/db/actions/customer.action.ts`.
+Created review queries, validation, and server actions in `lib/db/queries/review.queries.ts`, `lib/validations/review.validation.ts`, and `lib/db/actions/review.action.ts`.
 
-Added customer dashboard components under `components/dashboard/customers/`: `CustomersManager`, `CustomersTable`, `CustomerRowActions`, `CustomerActionDialog`, `CustomerStatusBadge`, `CustomerOrdersTable`, `CustomerAddressList`, and `CustomerDetailActions`.
+Added review dashboard components under `components/dashboard/reviews/`: `ReviewsManager`, `ReviewsTable`, `ReviewRowActions`, `ReviewDetailDialog`, and `ReviewStatusBadge`.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 18 and its new UI patterns.
+Added shared review status labels/classes in `lib/utils/review-status.ts`.
+
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 19 and its new UI patterns.
 
 ## Decisions made
 
-Customer KPIs stay lightweight and operational before the action row: Total Customers, Active Customers, Suspended Customers, and Customer Revenue.
+Review KPIs stay lightweight and moderation-focused before the action row: Total Reviews, Pending Reviews, Approved Reviews, and Rejected Reviews.
 
-Customer suspension uses the existing `User.isSuspended` field. No Prisma schema change or migration was needed.
+The reviews table shows only an 80-character excerpt for review text. Full review bodies open in `ReviewDetailDialog` so long customer reviews do not stretch the table.
 
-Customer deletion is admin-only and preserves order history by blocking delete when the customer has any orders. Admins should suspend those accounts instead.
+Approve, reject, and delete actions live in both the table actions column and the full review dialog.
 
-Dashboard customer filtering remains local TanStack state with `"use no memo"` for React Compiler compatibility. No nuqs or manual TanStack flags are used.
+Moderation updates both `Review.status` and `Review.isApproved` so pending/approved/rejected state is explicit while approved storefront reads remain compatible.
+
+Dashboard review filtering remains local TanStack state with `"use no memo"` for React Compiler compatibility. No nuqs or manual TanStack flags are used.
 
 ## Problems solved
 
-The build plan mentioned a shared `ConfirmDialog`, but the current repo pattern uses feature-specific shadcn `Dialog` confirmations. Feature 18 followed the existing pattern instead of introducing a new shared component.
+The build plan called for table actions, and the user clarified that actions should also remain available inside the full review dialog. The implementation supports both paths.
 
-The actual `Address` schema has no recipient `name` field. Customer address cards render the optional label or `Saved Address`, plus address lines.
+Long review text is handled through an excerpt-plus-dialog pattern rather than forcing long body text into the table.
 
 ## Current state
 
-Feature 18 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+Feature 19 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
 `git diff --check` reports only the usual Windows CRLF warnings on touched markdown files.
 
-The working tree is ready to commit with Feature 18 changes, documentation updates, and this memory update.
+The working tree is ready to commit with Feature 19 changes, documentation updates, and this memory update.
 
 ## Next session starts with
 
-Restore memory and continue with Feature 19 Reviews Moderation from `context/build-plan.md` and `context/progress-tracker.md`.
+Restore memory and continue with Feature 20 Analytics Page from `context/build-plan.md` and `context/progress-tracker.md`.
 
 Before future builds, use network approval for `npm run build`. Do not run local HTTP smoke tests unless the user explicitly asks.
 
 ## Open questions
 
-No Feature 18 decisions are open.
+No Feature 19 decisions are open.

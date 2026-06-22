@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 6 — Transactions & Moderation
-**Last completed:** 18 Customers Management
+**Last completed:** 19 Reviews Moderation
 **In progress:** None
-**Next:** 19 Reviews Moderation
+**Next:** 20 Analytics Page
 
 ---
 
@@ -50,7 +50,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 16 Discounts and Coupons
 - [x] 17 Orders Management
 - [x] 18 Customers Management
-- [ ] 19 Reviews Moderation
+- [x] 19 Reviews Moderation
 
 ### Phase 7 — Analytics & Admin
 
@@ -126,6 +126,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 18 customer KPIs stay operational and lightweight: Total Customers, Active Customers, Suspended Customers, and Customer Revenue. They appear before the customers action row and reuse `KpiCard` rather than introducing analytics charts.
 - 2026-06-22 - Feature 18 uses the existing `User.isSuspended` field for account suspension and does not require a schema change.
 - 2026-06-22 - Feature 18 customer delete is admin-only and blocks customers with order history so existing order records remain intact; admins should suspend those accounts instead.
+- 2026-06-22 - Feature 19 review KPIs stay moderation-focused and lightweight: Total Reviews, Pending Reviews, Approved Reviews, and Rejected Reviews. They appear before the reviews action row and reuse `KpiCard` rather than introducing analytics charts.
+- 2026-06-22 - Feature 19 keeps review text short in the TanStack table with an 80-character excerpt; the full review body opens in a dialog. Moderation actions are available from both the table actions column and the dialog.
+- 2026-06-22 - Feature 19 updates both `Review.status` and `Review.isApproved` during moderation so pending/approved/rejected state stays explicit while approved reviews remain compatible with storefront reads.
 
 ---
 
@@ -154,3 +157,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 16 Discounts and Coupons: added `/dashboard/discounts` with URL-backed lazy tabs ordered Promotions then Coupons, tab-specific KPI cards before each action row, client-side TanStack tables for promotions and coupons, create/edit/delete dialogs, semantic discount/status badges, collection-scoped coupon assignment, and promotion scope assignment across categories, brands, products, and collections. Added discount dashboard queries, validations, and server actions with code uniqueness checks, value conversion for percentage vs fixed amount discounts, junction-table sync, and route/deals revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 - 2026-06-22 - Feature 17 Orders Management: added `/dashboard/orders` with order KPI cards, action row, client-side TanStack order table, status/date filters, semantic order status badges, and row View actions. Added `/dashboard/orders/[id]` with customer, address, fulfillment, line-item, totals, payment, derived timeline, and role-scoped status action sections. Added order dashboard queries, validations, and server actions with server-side transition guards, admin-only force cancel, return approval/rejection, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 18 Customers Management: added `/dashboard/customers` with customer KPI cards, action row, client-side TanStack customer table, active/suspended filter, customer status badges, and row View/admin actions. Added `/dashboard/customers/[id]` with profile, activity, account actions, recent orders, and saved addresses sections. Added customer dashboard queries, validation, and server actions with admin-only suspend/reactivate/delete, delete blocked for customers with order history, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-22 - Feature 19 Reviews Moderation: added `/dashboard/reviews` with review KPI cards, action row, client-side TanStack reviews table, status/rating filters, semantic review status badges, row actions, and a full-body review dialog with approve/reject/delete controls. Added review dashboard queries, validation, and server actions with admin/staff role checks, `Review.status` plus `isApproved` sync, delete support, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
