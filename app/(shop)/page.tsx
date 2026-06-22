@@ -12,17 +12,22 @@ import { getSession } from "@/lib/auth/auth";
 import { getHomepageData } from "@/lib/db/queries/home.queries";
 import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 
-export const metadata: Metadata = {
-  title: "Wardrobe | Multi-brand essentials",
-  description:
-    "Shop Wardrobe for curated multi-brand essentials, current deals, featured collections, and new arrivals.",
-  openGraph: {
-    title: "Wardrobe | Multi-brand essentials",
-    description:
-      "Curated multi-brand essentials, current deals, featured collections, and new arrivals.",
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getStoreBranding();
+  const title = `${branding.name} | Multi-brand essentials`;
+  const description = `Shop ${branding.name} for curated multi-brand essentials, current deals, featured collections, and new arrivals.`;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description:
+        "Curated multi-brand essentials, current deals, featured collections, and new arrivals.",
+      type: "website",
+    },
+  };
+}
 
 export default async function HomePage() {
   const [data, session, branding] = await Promise.all([

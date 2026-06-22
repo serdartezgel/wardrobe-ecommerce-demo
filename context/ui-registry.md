@@ -945,6 +945,48 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `flex flex-wrap items-center justify-center gap-2`, `cursor-pointer`, `pointer-events-none`
 - **Notes:** Server-rendered pagination links use the nuqs serializer so URL params remain consistent with the filter parser. Page `1` clears the `page` param from the URL.
 
+### ImageGallery
+- **File:** `components/shop/product/image-gallery.tsx`
+- **Used on:** Feature 25 product detail pages.
+- **Props:** `product: PublicProductDetail` — product images and fallback label source.
+- **Key classes:** `aspect-4/5 overflow-hidden rounded-3xl border border-border bg-muted`, `flex gap-2 overflow-x-auto`, `w-20 shrink-0 rounded-2xl`
+- **Notes:** Client gallery with a large image and compact thumbnail row. It reuses the storefront media fallback language and keeps the gallery unwrapped so the PDP matches Feature 24's clean shop surface.
+
+### ProductPurchasePanel
+- **File:** `components/shop/product/product-purchase-panel.tsx`
+- **Used on:** Feature 25 product detail pages.
+- **Props:** `product: PublicProductDetail` — variants, price, imagery, and product identity for cart items.
+- **Props:** `customerState: CustomerProductState` — initial wishlist and review state for the signed-in customer.
+- **Props:** `userRole?: string` — gates customer-only cart and wishlist actions.
+- **Key classes:** `flex flex-col gap-5`, `font-heading text-3xl font-bold`, `size-9 rounded-full border`, `h-9 min-w-12 rounded-3xl`, `text-stock-ok`, `text-stock-low`, `text-stock-out`
+- **Notes:** Client variant picker drives selected price, stock label, SKU context, cart item payload, and wishlist button. Customer actions are hidden from guests and store team accounts; cart writes continue to use the guest Zustand cart until Feature 28.
+
+### ProductTabs
+- **File:** `components/shop/product/product-tabs.tsx`
+- **Used on:** Feature 25 product detail pages.
+- **Props:** `product: PublicProductDetail` — description and detail data.
+- **Props:** `reviews: PublicReview[]` — approved storefront reviews.
+- **Props:** `customerState: CustomerProductState` — current customer's editable review.
+- **Props:** `userRole?: string` — controls review form availability.
+- **Key classes:** `gap-5`, `w-full justify-start overflow-x-auto`, `grid max-w-3xl gap-3 text-sm sm:grid-cols-2`, `rounded-3xl border border-border p-4`
+- **Notes:** Uses shadcn Tabs with line triggers for Description, Details, and Reviews. Details are compact bordered facts rather than a large nested card.
+
+### ReviewList
+- **File:** `components/shop/product/review-list.tsx`
+- **Used on:** Feature 25 product detail Reviews tab.
+- **Props:** `reviews: PublicReview[]` — approved reviews only.
+- **Key classes:** `flex flex-col gap-4`, `border-b border-border pb-4`, `text-sm leading-6 text-muted-foreground`
+- **Notes:** Minimal review stack with text-only empty state. Review ratings use the Lucide star icon and approved review data only.
+
+### ReviewForm
+- **File:** `components/shop/product/review-form.tsx`
+- **Used on:** Feature 25 product detail Reviews tab.
+- **Props:** `productId: string` — submitted product target.
+- **Props:** `existingReview: CustomerProductState["review"]` — pre-fills the customer's current review for edit.
+- **Props:** `userRole?: string` — gates guest/team/customer messaging.
+- **Key classes:** `max-w-2xl rounded-3xl border border-border p-4`, `h-9 rounded-3xl border border-transparent bg-input/50`, `min-h-32 rounded-3xl border border-border bg-transparent`
+- **Notes:** Customer-only review form. If a customer already reviewed the product, the form edits that review; every edit returns the review to pending moderation.
+
 ---
 
 ## Update Log
@@ -982,3 +1024,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | ProfileForm, PasswordForm, StaffRoleBadge | Feature 22 added | Dashboard profile page for admin/staff with R2 avatar upload, read-only email, account summary, and Better Auth-backed password changes. |
 | 2026-06-22 | MediaFrame, HomeProductCard, HomeSectionHeader, MobileHomeSearch, DealBanner, ProductRowSection, PopularCategories, FeaturedCollectionsCarousel, NewArrivals, VideoSection, BecomeMemberCta | Feature 23 added | Storefront homepage with real-data deal, trending, category, collection, featured product, video placeholder, new-arrivals, and guest member sections. |
 | 2026-06-22 | FilterBar, FilterPill, ProductCard, ProductGrid, CategoryPagination | Feature 24 added | Category browse pages with minimal borderless horizontal filter controls, bordered active pills, token-based product grid cards, and nuqs-backed pagination links. |
+| 2026-06-22 | ImageGallery, ProductPurchasePanel, ProductTabs, ReviewList, ReviewForm | Feature 25 added | Product detail pages with clean storefront PDP layout, variant-driven purchase state, wishlist toggle, JSON-LD support, approved review list, and one-review-per-customer edit flow. |

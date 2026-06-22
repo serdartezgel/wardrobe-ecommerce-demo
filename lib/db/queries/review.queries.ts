@@ -23,6 +23,14 @@ export type ReviewKpis = {
   rejectedReviews: number;
 };
 
+export type PublicReview = {
+  id: string;
+  customerName: string;
+  rating: number;
+  body: string;
+  createdAt: Date;
+};
+
 export async function getReviews(): Promise<ReviewRow[]> {
   const reviews = await prisma.review.findMany({
     orderBy: { createdAt: "desc" },
@@ -81,4 +89,36 @@ export async function getReviewKpis(): Promise<ReviewKpis> {
     approvedReviews,
     rejectedReviews,
   };
+}
+
+export async function getApprovedReviews(
+  productId: string
+): Promise<PublicReview[]> {
+  const reviews = await prisma.review.findMany({
+    where: {
+      productId,
+      status: ReviewStatus.APPROVED,
+      isApproved: true,
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      rating: true,
+      body: true,
+      createdAt: true,
+      user: {
+        select: {
+          name: true,
+        },
+      },
+    },
+  });
+
+  return reviews.map((review) => ({
+    id: review.id,
+    customerName: review.user.name,
+    rating: review.rating,
+    body: review.body,
+    createdAt: review.createdAt,
+  }));
 }

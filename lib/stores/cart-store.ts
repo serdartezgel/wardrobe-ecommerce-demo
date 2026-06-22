@@ -80,7 +80,7 @@ export const useCartStore = create<CartStore>()(
         ),
     }),
     {
-      name: "wardrobe-guest-cart",
+      name: "store-guest-cart",
       version: 1,
     }
   )

@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import type { ProductSearchParams } from "@/lib/search-params/product.search-params";
-import type { Prisma } from "@/generated/prisma/client";
+import { ReviewStatus, type Prisma } from "@/generated/prisma/client";
 
 export type ProductRow = {
   id: string;
@@ -72,6 +72,48 @@ export type ProductDetail = {
   }[];
 };
 
+export type PublicProductDetail = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  details: string | null;
+  brandName: string;
+  brandSlug: string;
+  categoryName: string;
+  categorySlug: string;
+  breadcrumb: {
+    name: string;
+    slug: string;
+  }[];
+  images: {
+    id: string;
+    url: string;
+    alt: string | null;
+    displayOrder: number;
+  }[];
+  variants: {
+    id: string;
+    sku: string;
+    size: string;
+    color: string;
+    stock: number;
+    lowStockThreshold: number;
+    priceCents: number;
+  }[];
+};
+
+export type CustomerProductState = {
+  isWishlisted: boolean;
+  review: {
+    id: string;
+    rating: number;
+    body: string;
+    status: ReviewStatus;
+    isApproved: boolean;
+  } | null;
+};
+
 export type PublicProduct = {
   id: string;
   name: string;
@@ -107,6 +149,54 @@ const PUBLIC_PRODUCT_WHERE = {
   isActive: true,
   isPublished: true,
 } as const;
+
+type PublicProductRaw = NonNullable<
+  Awaited<ReturnType<typeof getPublicProductBySlugRaw>>
+>;
+
+function buildBreadcrumb(category: PublicProductRaw["category"]) {
+  const breadcrumb = [];
+
+  if (category.parent?.parent) {
+    breadcrumb.push({
+      name: category.parent.parent.name,
+      slug: category.parent.parent.slug,
+    });
+  }
+
+  if (category.parent) {
+    breadcrumb.push({
+      name: category.parent.name,
+      slug: category.parent.slug,
+    });
+  }
+
+  breadcrumb.push({
+    name: category.name,
+    slug: category.slug,
+  });
+
+  return breadcrumb;
+}
+
+function toPublicProductDetail(
+  product: PublicProductRaw
+): PublicProductDetail {
+  return {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    description: product.description,
+    details: product.details,
+    brandName: product.brand.name,
+    brandSlug: product.brand.slug,
+    categoryName: product.category.name,
+    categorySlug: product.category.slug,
+    breadcrumb: buildBreadcrumb(product.category),
+    images: product.images,
+    variants: product.variants,
+  };
+}
 
 function toProductRow(
   product: Awaited<ReturnType<typeof getProductRowsRaw>>[number]
@@ -319,9 +409,121 @@ function getProductRowsRaw() {
   });
 }
 
+function getPublicProductBySlugRaw(categorySlug: string, productSlug: string) {
+  return prisma.product.findFirst({
+    where: {
+      ...PUBLIC_PRODUCT_WHERE,
+      slug: productSlug,
+      category: {
+        slug: categorySlug,
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      description: true,
+      details: true,
+      brand: {
+        select: {
+          name: true,
+          slug: true,
+        },
+      },
+      category: {
+        select: {
+          name: true,
+          slug: true,
+          parent: {
+            select: {
+              name: true,
+              slug: true,
+              parent: {
+                select: {
+                  name: true,
+                  slug: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      images: {
+        orderBy: { displayOrder: "asc" },
+        select: {
+          id: true,
+          url: true,
+          alt: true,
+          displayOrder: true,
+        },
+      },
+      variants: {
+        orderBy: [{ color: "asc" }, { size: "asc" }, { createdAt: "asc" }],
+        select: {
+          id: true,
+          sku: true,
+          size: true,
+          color: true,
+          stock: true,
+          lowStockThreshold: true,
+          priceCents: true,
+        },
+      },
+    },
+  });
+}
+
 export async function getProducts(): Promise<ProductRow[]> {
   const products = await getProductRowsRaw();
   return products.map(toProductRow);
+}
+
+export async function getPublicProductBySlug(
+  categorySlug: string,
+  productSlug: string
+): Promise<PublicProductDetail | null> {
+  const product = await getPublicProductBySlugRaw(categorySlug, productSlug);
+  return product ? toPublicProductDetail(product) : null;
+}
+
+export async function getCustomerProductState(
+  productId: string,
+  userId?: string
+): Promise<CustomerProductState> {
+  if (!userId) {
+    return { isWishlisted: false, review: null };
+  }
+
+  const [wishlistItem, review] = await Promise.all([
+    prisma.wishlistItem.findFirst({
+      where: {
+        productId,
+        wishlist: {
+          userId,
+        },
+      },
+      select: { id: true },
+    }),
+    prisma.review.findFirst({
+      where: {
+        productId,
+        userId,
+      },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        id: true,
+        rating: true,
+        body: true,
+        status: true,
+        isApproved: true,
+      },
+    }),
+  ]);
+
+  return {
+    isWishlisted: Boolean(wishlistItem),
+    review,
+  };
 }
 
 export async function getPublicProducts(

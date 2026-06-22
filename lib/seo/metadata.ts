@@ -1,18 +1,47 @@
 import type { Metadata } from "next";
 
-export function buildProductMetadata(): Metadata {
-  return {};
-}
-
 type CategoryMetadataInput = {
   name: string;
   slug: string;
   productCount?: number;
 };
 
+type ProductMetadataInput = {
+  name: string;
+  description: string;
+  categorySlug: string;
+  slug: string;
+  images: {
+    url: string;
+  }[];
+};
+
 type MetadataBrandingInput = {
   name: string;
 };
+
+export function buildProductMetadata(
+  product: ProductMetadataInput,
+  branding: MetadataBrandingInput
+): Metadata {
+  const title = `${product.name} | ${branding.name}`;
+  const description = product.description;
+  const image = product.images[0]?.url;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      ...(image && { images: [{ url: image, alt: product.name }] }),
+    },
+    alternates: {
+      canonical: `/${product.categorySlug}/${product.slug}`,
+    },
+  };
+}
 
 export function buildCategoryMetadata(
   category: CategoryMetadataInput,

@@ -6,18 +6,23 @@ import { Toaster } from "sonner";
 
 import { inter, notoSerif } from "@/app/fonts";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 import { cn } from "@/lib/utils/index";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: {
-    default: "Wardrobe",
-    template: "%s | Wardrobe",
-  },
-  description:
-    "A multi-brand wardrobe and sportswear store with curated collections, deals, and account tools.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const branding = await getStoreBranding();
+
+  return {
+    title: {
+      default: branding.name,
+      template: `%s | ${branding.name}`,
+    },
+    description:
+      "A multi-brand wardrobe and sportswear store with curated collections, deals, and account tools.",
+  };
+}
 
 export default function RootLayout({
   children,

@@ -24,7 +24,9 @@ export function PasswordResetEmail({
   return (
     <Html lang="en">
       <Head />
-      <Preview>This secure password link expires in 1 hour.</Preview>
+      <Preview>
+        Reset your {storeName} password. This secure link expires in 1 hour.
+      </Preview>
       <Body>
         <Container>
           <Heading>Set your password</Heading>
@@ -47,9 +49,3 @@ export function PasswordResetEmail({
     </Html>
   );
 }
-
-PasswordResetEmail.PreviewProps = {
-  resetUrl: "https://example.com/reset-password?token=example",
-  email: "customer@example.com",
-  storeName: "Wardrobe",
-} satisfies PasswordResetEmailProps;

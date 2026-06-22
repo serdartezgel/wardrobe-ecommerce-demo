@@ -4,6 +4,7 @@ import { ExportDropdown } from "@/components/dashboard/analytics/export-dropdown
 import { TimeframeSelector } from "@/components/dashboard/analytics/timeframe-selector";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getAnalyticsTabData } from "@/lib/db/queries/analytics.queries";
+import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 import {
   getTimeframeLabel,
   parseAnalyticsTab,
@@ -26,7 +27,10 @@ export default async function AnalyticsPage({
   const params = await searchParams;
   const activeTab = parseAnalyticsTab(params.tab);
   const timeframe = parseTimeframe(params.timeframe);
-  const data = await getAnalyticsTabData(activeTab, timeframe);
+  const [data, branding] = await Promise.all([
+    getAnalyticsTabData(activeTab, timeframe),
+    getStoreBranding(),
+  ]);
 
   return (
     <main className="flex flex-col gap-6">
@@ -47,6 +51,7 @@ export default async function AnalyticsPage({
             rows={data.exportRows}
             tab={activeTab}
             timeframe={timeframe}
+            storeName={branding.name}
           />
         </div>
       </div>

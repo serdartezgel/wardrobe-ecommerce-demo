@@ -9,7 +9,9 @@ import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
 import {
   reviewIdSchema,
+  submitReviewSchema,
   type ReviewIdInput,
+  type SubmitReviewInput,
 } from "@/lib/validations/review.validation";
 
 const REVIEWS_PATH = "/dashboard/reviews";
@@ -102,6 +104,82 @@ export async function deleteReview(
       where: { id: review.id },
     });
 
+    revalidatePath(REVIEWS_PATH);
+    return { success: true, data: null };
+  } catch (error) {
+    return handleError(error) as ActionResponse;
+  }
+}
+
+export async function submitReview(
+  params: SubmitReviewInput
+): Promise<ActionResponse> {
+  const actionResult = await action({
+    params,
+    schema: submitReviewSchema,
+    authorize: true,
+  });
+
+  if (actionResult instanceof Error) {
+    return handleError(actionResult) as ActionResponse;
+  }
+
+  const { params: validated, session, prisma } = actionResult;
+
+  try {
+    requireRole(session!, "customer");
+
+    const product = await prisma.product.findFirst({
+      where: {
+        id: validated!.productId,
+        isActive: true,
+        isPublished: true,
+      },
+      select: {
+        id: true,
+        slug: true,
+        category: {
+          select: {
+            slug: true,
+          },
+        },
+      },
+    });
+
+    if (!product) throw new RequestError(404, "Product not found.");
+
+    const existingReview = await prisma.review.findFirst({
+      where: {
+        productId: product.id,
+        userId: session!.user.id,
+      },
+      select: { id: true },
+    });
+
+    if (existingReview) {
+      await prisma.review.update({
+        where: { id: existingReview.id },
+        data: {
+          rating: validated!.rating,
+          body: validated!.body,
+          status: ReviewStatus.PENDING,
+          isApproved: false,
+        },
+      });
+    } else {
+      await prisma.review.create({
+        data: {
+          productId: product.id,
+          userId: session!.user.id,
+          rating: validated!.rating,
+          body: validated!.body,
+          status: ReviewStatus.PENDING,
+          isApproved: false,
+        },
+      });
+    }
+
+    revalidatePath(`/${product.category.slug}/${product.slug}`);
     revalidatePath(REVIEWS_PATH);
     return { success: true, data: null };
   } catch (error) {

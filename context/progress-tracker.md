@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 8 — Storefront Pages
-**Last completed:** 24 Category Browse Pages
+**Last completed:** 25 Product Detail Page
 **In progress:** None
-**Next:** 25 Product Detail Page
+**Next:** 26 Search Page
 
 ---
 
@@ -62,7 +62,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 23 Homepage
 - [x] 24 Category Browse Pages
-- [ ] 25 Product Detail Page
+- [x] 25 Product Detail Page
 - [ ] 26 Search Page
 - [ ] 27 Collections Landing Page
 
@@ -102,7 +102,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-21 - Feature 09 settings tabs are URL-backed with `?tab=general|tax-shipping|audit-log`, and the page only fetches the active tab's data so tab content loads when opened.
 - 2026-06-21 - Feature 09 initializes the R2 storage wrapper but treats missing R2 env values as a friendly configuration error during logo upload; text-only General settings can still save without configured storage.
 - 2026-06-21 - Feature 09 adds settings-specific audit entries for General and Tax/Shipping updates while leaving the broader cross-feature audit logging rollout to Feature 33.
-- 2026-06-21 - Feature 09 store name changes now drive visible storefront, dashboard sidebar, auth page, homepage placeholder, search drawer, footer, and password reset email branding; auth branding pages are forced dynamic so Store Settings changes render at request time, while static root metadata remains the default project title until the SEO feature owns dynamic metadata.
+- 2026-06-21 - Feature 09 store name changes now drive visible storefront, dashboard sidebar, auth page, homepage placeholder, search drawer, footer, and password reset email branding; auth branding pages are forced dynamic so Store Settings changes render at request time. Feature 25 later moved root and homepage metadata to Store Settings branding too.
 - 2026-06-21 - Feature 09 logo replacement deletes the previous R2 object after the new logo and settings transaction succeed when the previous URL belongs to the configured R2 public URL.
 - 2026-06-21 - Feature 10 Dashboard Overview counts current-month revenue only from confirmed sales states: `CONFIRMED`, `PROCESSING`, `SHIPPED`, and `DELIVERED`; pending, cancelled, return-flow, and refunded orders are excluded from the revenue KPI.
 - 2026-06-21 - Feature 10 overview widgets are compact read-only snapshot tables inside cards, not full management DataTable surfaces with search, filters, column visibility, or pagination.
@@ -143,6 +143,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 24 category browse uses one shared `product.search-params.ts` parser/serializer for shop product grids. Filter updates use nuqs with `shallow: false`, price URL params remain cents, and the UI displays dollar inputs before converting values back to cents.
 - 2026-06-22 - Feature 24 keeps the horizontal filter bar minimal per user direction: no bordered wrapper, search/brand/size/color/price controls use transparent backgrounds with transparent borders, the sort select keeps a subtle token background, and active filter pills are the only visible bordered filter elements.
 - 2026-06-22 - Feature 24 category metadata must use the Store Settings name via `getStoreBranding()` instead of hardcoding `Wardrobe`; future storefront metadata helpers should accept branding or fetch settings-backed branding before composing titles/descriptions.
+- 2026-06-22 - Feature 25 product detail pages keep cart persistence on the existing guest Zustand store until Feature 28 implements the authenticated database cart and merge flow.
+- 2026-06-22 - Feature 25 customer review submission is one review per customer/product in application behavior: submitting again edits the existing review and resets it to `PENDING` with `isApproved: false` for moderation.
+- 2026-06-22 - Feature 25 root metadata, homepage metadata, and analytics export filenames now use Store Settings branding instead of hardcoded store names; the cart localStorage key was renamed to a generic store key.
 
 ---
 
@@ -177,3 +180,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 22 Dashboard Profile: added `/dashboard/profile` for admin/staff users with editable dashboard name/avatar, read-only email, account summary, and password change form. Added `components/dashboard/profile/profile-form.tsx`, `components/dashboard/profile/password-form.tsx`, `lib/db/queries/profile.queries.ts`, `lib/db/actions/profile.action.ts`, and `lib/validations/profile.validation.ts`. Profile updates upload avatars to R2, store the URL on `User.image`, clean up replaced R2 avatars after successful save, and refresh Better Auth session user data through `auth.api.updateUser`; password changes use `auth.api.changePassword`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 23 Homepage: replaced the placeholder `/` page with a real-data storefront homepage including mobile search, latest deal banner, trending products, popular categories, featured collections, featured products, editorial video placeholder, new arrivals, and guest-only member CTA. Added `lib/db/queries/home.queries.ts` plus `components/shop/home/` components for the section stack. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 24 Category Browse Pages: added `/[categorySlug]` storefront category browsing for all category levels with breadcrumb metadata, URL-backed nuqs filters, category-scoped filter options, active filter pills, server-side active/published product querying, responsive product grid cards, stock badges, and pagination links. Added `lib/search-params/product.search-params.ts`, public category/product query helpers, and `components/shop/category/` components. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-22 - Feature 25 Product Detail Page: added `/[categorySlug]/[productSlug]` with Store Settings-backed product metadata, JSON-LD, breadcrumbs, image gallery, variant picker, stock-aware add-to-cart, wishlist toggle, description/details/reviews tabs, approved reviews, and customer review submit/edit flow. Added product detail query/customer state, approved review query, wishlist action, review submit action, and `components/shop/product/` components. Also removed hardcoded store branding from root/home metadata, analytics export filenames, and the cart persistence key.

@@ -20,10 +20,26 @@ interface ExportDropdownProps {
   rows: AnalyticsExportRow[];
   tab: AnalyticsTabValue;
   timeframe: TimeframeValue;
+  storeName: string;
 }
 
-function createFileName(tab: AnalyticsTabValue, timeframe: TimeframeValue, ext: string) {
-  return `wardrobe-${tab}-analytics-${timeframe}.${ext}`;
+function createFileName(
+  storeName: string,
+  tab: AnalyticsTabValue,
+  timeframe: TimeframeValue,
+  ext: string
+) {
+  return `${slugify(storeName)}-${tab}-analytics-${timeframe}.${ext}`;
+}
+
+function slugify(value: string): string {
+  const slug = value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  return slug || "store";
 }
 
 function downloadBlob(blob: Blob, fileName: string) {
@@ -64,7 +80,12 @@ async function exportXlsx(rows: AnalyticsExportRow[], fileName: string) {
   xlsx.writeFile(workbook, fileName);
 }
 
-export function ExportDropdown({ rows, tab, timeframe }: ExportDropdownProps) {
+export function ExportDropdown({
+  rows,
+  tab,
+  timeframe,
+  storeName,
+}: ExportDropdownProps) {
   const hasRows = rows.length > 0;
 
   return (
@@ -78,13 +99,20 @@ export function ExportDropdown({ rows, tab, timeframe }: ExportDropdownProps) {
       <DropdownMenuContent align="end">
         <DropdownMenuGroup>
           <DropdownMenuItem
-            onClick={() => exportCsv(rows, createFileName(tab, timeframe, "csv"))}
+            onClick={() =>
+              exportCsv(rows, createFileName(storeName, tab, timeframe, "csv"))
+            }
           >
             <FileTextIcon data-icon="inline-start" />
             Export CSV
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => void exportXlsx(rows, createFileName(tab, timeframe, "xlsx"))}
+            onClick={() =>
+              void exportXlsx(
+                rows,
+                createFileName(storeName, tab, timeframe, "xlsx")
+              )
+            }
           >
             <FileSpreadsheetIcon data-icon="inline-start" />
             Export XLSX

@@ -866,6 +866,7 @@ Do not install any other package without updating this list first.
 - Never use bare try/catch in action files — always wrap with `handleError`
 - Never use `console.log` — use `logger`
 - Never hardcode role strings or magic strings — use constants or typed enums
+- Never hardcode the store/shop name in app UI, metadata, emails, export filenames, or docs examples that represent runtime behavior — read it from `StoreSettings` via `getStoreBranding()` or pass that value through props.
 - Never skip `revalidatePath` after a successful mutation
 - Never mix `"use client"` and server-only imports in the same file
 - Never use `useEffect` for mutations — always `useTransition`
