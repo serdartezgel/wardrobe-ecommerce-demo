@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 6 — Transactions & Moderation
-**Last completed:** 19 Reviews Moderation
+**Phase:** Phase 7 — Analytics & Admin
+**Last completed:** 20 Analytics Page
 **In progress:** None
-**Next:** 20 Analytics Page
+**Next:** 21 Management Page
 
 ---
 
@@ -54,7 +54,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 7 — Analytics & Admin
 
-- [ ] 20 Analytics Page
+- [x] 20 Analytics Page
 - [ ] 21 Management Page
 - [ ] 22 Dashboard Profile
 
@@ -129,6 +129,10 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 19 review KPIs stay moderation-focused and lightweight: Total Reviews, Pending Reviews, Approved Reviews, and Rejected Reviews. They appear before the reviews action row and reuse `KpiCard` rather than introducing analytics charts.
 - 2026-06-22 - Feature 19 keeps review text short in the TanStack table with an 80-character excerpt; the full review body opens in a dialog. Moderation actions are available from both the table actions column and the dialog.
 - 2026-06-22 - Feature 19 updates both `Review.status` and `Review.isApproved` during moderation so pending/approved/rejected state stays explicit while approved reviews remain compatible with storefront reads.
+- 2026-06-22 - Feature 20 analytics intentionally replaces the original single-page six-chart plan with a detailed workspace: URL-backed `tab` and `timeframe` params, active-tab-only data fetching, tabs for Overview, Products, Categories, Customers, Inventory, Financial, and Custom, and timeframe options from Last 24 Hours through All Time.
+- 2026-06-22 - Feature 20 Custom analytics is an unsaved client-side builder over the current timeframe's prepared analytics data. It lets admin/staff choose a metric focus and report filter without adding persisted custom report schema.
+- 2026-06-22 - Feature 20 exports are per active tab and timeframe. The export button opens a dropdown for CSV or XLSX; CSV is generated locally and XLSX uses the added `xlsx` dependency via dynamic client import.
+- 2026-06-22 - Feature 20 added the shadcn `chart` primitive plus `recharts`, and all analytics charts use `ChartContainer`/`ChartConfig` token colors rather than raw chart colors.
 
 ---
 
@@ -158,3 +162,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 17 Orders Management: added `/dashboard/orders` with order KPI cards, action row, client-side TanStack order table, status/date filters, semantic order status badges, and row View actions. Added `/dashboard/orders/[id]` with customer, address, fulfillment, line-item, totals, payment, derived timeline, and role-scoped status action sections. Added order dashboard queries, validations, and server actions with server-side transition guards, admin-only force cancel, return approval/rejection, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 18 Customers Management: added `/dashboard/customers` with customer KPI cards, action row, client-side TanStack customer table, active/suspended filter, customer status badges, and row View/admin actions. Added `/dashboard/customers/[id]` with profile, activity, account actions, recent orders, and saved addresses sections. Added customer dashboard queries, validation, and server actions with admin-only suspend/reactivate/delete, delete blocked for customers with order history, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 19 Reviews Moderation: added `/dashboard/reviews` with review KPI cards, action row, client-side TanStack reviews table, status/rating filters, semantic review status badges, row actions, and a full-body review dialog with approve/reject/delete controls. Added review dashboard queries, validation, and server actions with admin/staff role checks, `Review.status` plus `isApproved` sync, delete support, and route revalidation. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-22 - Feature 20 Analytics Page: added `/dashboard/analytics` with URL-backed tabs and timeframe filtering, detailed tab-specific analytics for Overview, Products, Categories, Customers, Inventory, Financial, and Custom, shadcn/Recharts chart cards, metric cards, detail tables, an unsaved custom analytics builder, and CSV/XLSX export for the selected tab. Added `lib/utils/analytics.ts`, `lib/db/queries/analytics.queries.ts`, analytics UI components, shadcn `components/ui/chart.tsx`, and dependencies `recharts` and `xlsx`.

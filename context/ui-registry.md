@@ -689,6 +689,60 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `overflow-x-auto`, `font-medium`, `text-muted-foreground`, `text-right`, `bg-stock-low-subtle text-stock-low`, `h-24 text-center text-muted-foreground`
 - **Notes:** Read-only overview snapshot table inside a shadcn Card. The stock count is the only colored element and uses the stock semantic badge tokens; card surfaces remain neutral.
 
+### AnalyticsTabs
+- **File:** `components/dashboard/analytics/analytics-tabs.tsx`
+- **Used on:** Feature 20 `/dashboard/analytics`.
+- **Props:** `activeTab: AnalyticsTabValue` — active URL-backed analytics tab.
+- **Props:** `timeframe: TimeframeValue` — preserved in tab trigger hrefs.
+- **Props:** `children: ReactNode` — server-rendered content for the active tab only.
+- **Key classes:** `w-full justify-start overflow-x-auto`, `mt-4 flex flex-col gap-6`
+- **Notes:** Uses shadcn Tabs with Link-backed triggers for Overview, Products, Categories, Customers, Inventory, Financial, and Custom. The page branches before fetching, so the active tab owns the rendered analytics payload.
+
+### TimeframeSelector
+- **File:** `components/dashboard/analytics/timeframe-selector.tsx`
+- **Used on:** Feature 20 `/dashboard/analytics` action row.
+- **Props:** `value: TimeframeValue` — current timeframe.
+- **Props:** `activeTab: AnalyticsTabValue` — preserved when updating the URL.
+- **Key classes:** `h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm`
+- **Notes:** Client component using `useRouter` from `nextjs-toploader/app`, `usePathname`, and `useSearchParams` to update `?timeframe=` while preserving `?tab=`. Native select is used because shadcn Select is not installed.
+
+### ExportDropdown
+- **File:** `components/dashboard/analytics/export-dropdown.tsx`
+- **Used on:** Feature 20 `/dashboard/analytics` action row.
+- **Props:** `rows: AnalyticsExportRow[]` — prepared rows for the selected tab and timeframe.
+- **Props:** `tab: AnalyticsTabValue` — used in generated filenames.
+- **Props:** `timeframe: TimeframeValue` — used in generated filenames.
+- **Key classes:** `cursor-pointer`, `align="end"`
+- **Notes:** shadcn DropdownMenu trigger with CSV and XLSX options. CSV is generated from rows in the browser; XLSX dynamically imports the `xlsx` dependency so spreadsheet code stays out of the initial page bundle.
+
+### AnalyticsMetricCard
+- **File:** `components/dashboard/analytics/analytics-metric-card.tsx`
+- **Used on:** Feature 20 analytics tab metric grids.
+- **Props:** `icon: LucideIcon`, `label: string`, `value: string`, `helper: string`.
+- **Key classes:** `flex flex-row items-center justify-between gap-4 pb-2`, `rounded-full bg-primary/10 p-2 text-primary`, `font-heading text-2xl font-semibold`
+- **Notes:** Similar to `KpiCard` but sized for analytics cards rather than management KPI strips. Use this on detailed analytics surfaces where tab-specific metrics live beside charts and tables.
+
+### AnalyticsCharts
+- **File:** `components/dashboard/analytics/analytics-charts.tsx`
+- **Used on:** Feature 20 analytics tabs.
+- **Props:** Chart-specific data props: `TrendPoint[]`, `RankedMetricRow[]`, `DistributionPoint[]`, or `FinancialBreakdownPoint[]`.
+- **Key classes:** `h-80 w-full`
+- **Notes:** Client chart set using shadcn `ChartContainer`, `ChartConfig`, `ChartTooltip`, and Recharts v3. Chart colors resolve through `var(--color-[key])`; order distribution maps to `--color-order-*`, stock distribution maps to `--color-stock-*`, and general series use `--chart-1` through `--chart-5`.
+
+### AnalyticsTables
+- **File:** `components/dashboard/analytics/analytics-tables.tsx`
+- **Used on:** Feature 20 analytics tabs.
+- **Props:** Table-specific row arrays for ranked metrics, customer segments, inventory risk, or financial breakdown.
+- **Key classes:** `font-medium`, `h-24 text-center text-muted-foreground`
+- **Notes:** Read-only analytics detail tables inside shadcn Cards. These are not management DataTable surfaces: no search, pagination, column visibility, or TanStack state.
+
+### CustomAnalyticsBuilder
+- **File:** `components/dashboard/analytics/custom-analytics-builder.tsx`
+- **Used on:** Feature 20 Custom analytics tab.
+- **Props:** `data: AnalyticsTabData` — prepared analytics payload for the selected timeframe.
+- **Key classes:** `flex flex-col gap-6`, `rounded-3xl border border-border bg-card p-4`, `h-9 rounded-md border border-input bg-transparent`
+- **Notes:** Unsaved client-side custom report builder. Users choose a metric focus and report filter, then preview cards, charts, and tables from the current timeframe's prepared analytics data. It does not persist report definitions or require schema changes.
+
 ---
 
 ## Update Log
@@ -721,3 +775,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | OrdersManager, OrdersTable, OrderRowActions, OrderStatusBadge, OrderLineItemsTable, OrderTimeline, OrderStatusActions, KpiCard | Feature 17 added | Dashboard orders management with lightweight order KPIs before the action row, client-side TanStack table using `use no memo`, order detail cards, derived timeline, and role-scoped status actions. |
 | 2026-06-22 | CustomersManager, CustomersTable, CustomerRowActions, CustomerActionDialog, CustomerStatusBadge, CustomerOrdersTable, CustomerAddressList, CustomerDetailActions, KpiCard | Feature 18 added | Dashboard customers management with lightweight customer KPIs before the action row, client-side TanStack table using `use no memo`, customer detail cards, recent orders, saved addresses, and admin-only suspend/delete guards. |
 | 2026-06-22 | ReviewsManager, ReviewsTable, ReviewRowActions, ReviewDetailDialog, ReviewStatusBadge, KpiCard | Feature 19 added | Dashboard reviews moderation with lightweight review KPIs before the action row, client-side TanStack table using `use no memo`, excerpt-only table text, full-body review dialog, and approve/reject/delete actions in both table actions and dialog. |
+| 2026-06-22 | AnalyticsTabs, TimeframeSelector, ExportDropdown, AnalyticsMetricCard, AnalyticsCharts, AnalyticsTables, CustomAnalyticsBuilder | Feature 20 added | Dashboard analytics workspace with URL-backed tab/timeframe controls, active-tab-only analytics, shadcn/Recharts charts, read-only detail tables, unsaved custom report builder, and CSV/XLSX export. |

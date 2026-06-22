@@ -1,51 +1,61 @@
-# Memory — Feature 19 Reviews Moderation
+# Memory — Feature 20 Analytics Page
 
-Last updated: 2026-06-22 13:25 +03:00
+Last updated: 2026-06-22 14:20 +03:00
 
 ## What was built
 
-Feature 19 Reviews Moderation is complete. Added `/dashboard/reviews` for admin/staff review moderation.
+Feature 20 Analytics Page is complete. Added `/dashboard/analytics` for admin/staff analytics.
 
-Created review queries, validation, and server actions in `lib/db/queries/review.queries.ts`, `lib/validations/review.validation.ts`, and `lib/db/actions/review.action.ts`.
+Created analytics helpers in `lib/utils/analytics.ts` for timeframe values, tab values, URL parsing, and timeframe ranges.
 
-Added review dashboard components under `components/dashboard/reviews/`: `ReviewsManager`, `ReviewsTable`, `ReviewRowActions`, `ReviewDetailDialog`, and `ReviewStatusBadge`.
+Created the real Prisma analytics query layer in `lib/db/queries/analytics.queries.ts`.
 
-Added shared review status labels/classes in `lib/utils/review-status.ts`.
+Added analytics UI components under `components/dashboard/analytics/`: `AnalyticsTabs`, `TimeframeSelector`, `ExportDropdown`, `AnalyticsMetricCard`, chart components, read-only analytics tables, `AnalyticsTabContent`, and `CustomAnalyticsBuilder`.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 19 and its new UI patterns.
+Added shadcn `components/ui/chart.tsx` plus dependencies `recharts` and `xlsx`.
+
+Updated `context/build-plan.md`, `context/progress-tracker.md`, and `context/ui-registry.md` to document the changed Feature 20 scope and new UI patterns.
 
 ## Decisions made
 
-Review KPIs stay lightweight and moderation-focused before the action row: Total Reviews, Pending Reviews, Approved Reviews, and Rejected Reviews.
+Feature 20 intentionally replaced the original single-page six-chart plan with a detailed analytics workspace.
 
-The reviews table shows only an 80-character excerpt for review text. Full review bodies open in `ReviewDetailDialog` so long customer reviews do not stretch the table.
+Analytics uses URL-backed `tab` and `timeframe` params, and only the active tab's data is fetched/rendered.
 
-Approve, reject, and delete actions live in both the table actions column and the full review dialog.
+Supported timeframe values are Last 24 Hours, Last 7 Days, Last 30 Days, This Week, This Month, This Year, and All Time.
 
-Moderation updates both `Review.status` and `Review.isApproved` so pending/approved/rejected state is explicit while approved storefront reads remain compatible.
+Analytics tabs are Overview, Products, Categories, Customers, Inventory, Financial, and Custom. Each tab has its own cards, charts, stats, and detail tables.
 
-Dashboard review filtering remains local TanStack state with `"use no memo"` for React Compiler compatibility. No nuqs or manual TanStack flags are used.
+Custom analytics is an unsaved client-side report builder over the current timeframe's prepared data. No persisted custom report schema was added.
+
+Export is per active tab and timeframe. The export button opens a dropdown with CSV and XLSX options. XLSX uses the `xlsx` dependency via dynamic client import.
+
+Charts use shadcn `ChartContainer`/`ChartConfig` with token colors. No raw chart colors were introduced.
 
 ## Problems solved
 
-The build plan called for table actions, and the user clarified that actions should also remain available inside the full review dialog. The implementation supports both paths.
+The build plan's original analytics scope was too shallow for the desired page. The docs now reflect the richer workspace with tabs, timeframe filtering, export, and custom analytics.
 
-Long review text is handled through an excerpt-plus-dialog pattern rather than forcing long body text into the table.
+The project did not yet have the shadcn chart primitive or Recharts installed, so Feature 20 added them before chart implementation.
+
+XLSX export required a new dependency; `xlsx` was added and loaded dynamically by the client export dropdown.
 
 ## Current state
 
-Feature 19 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+Feature 20 is verified. Checks passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
-`git diff --check` reports only the usual Windows CRLF warnings on touched markdown files.
+`git diff --check` reports only the usual Windows CRLF warnings on touched markdown/package files.
 
-The working tree is ready to commit with Feature 19 changes, documentation updates, and this memory update.
+`npm install xlsx` reported npm audit findings in the dependency tree. No audit fix was run because that can introduce broader package changes.
+
+The working tree is ready to commit with Feature 20 changes, dependency updates, documentation updates, and this memory update.
 
 ## Next session starts with
 
-Restore memory and continue with Feature 20 Analytics Page from `context/build-plan.md` and `context/progress-tracker.md`.
+Restore memory and continue with Feature 21 Management Page from `context/build-plan.md` and `context/progress-tracker.md`.
 
 Before future builds, use network approval for `npm run build`. Do not run local HTTP smoke tests unless the user explicitly asks.
 
 ## Open questions
 
-No Feature 19 decisions are open.
+No Feature 20 decisions are open.

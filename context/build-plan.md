@@ -495,24 +495,47 @@ Review approval queue with approve, reject, and delete.
 
 ### 20 — Analytics Page
 
-Revenue and operational charts using shadcn Charts (Recharts v3).
+Detailed dashboard analytics workspace using shadcn Charts (Recharts v3), timeframe filtering, tab-specific analytics, and export.
 
 **UI:**
 
-- Revenue LineChart — monthly totals last 12 months — `var(--chart-1)`
-- Order Volume BarChart — monthly count last 12 months — `var(--chart-2)`
-- Top 5 Products horizontal BarChart by revenue — `var(--chart-1)`
-- Top 5 Brands horizontal BarChart by revenue — `var(--chart-2)`
-- Order Status DonutChart — one slice per status, `--color-order-*` tokens
-- Stock Breakdown PieChart — in/low/out counts, `--color-stock-*` tokens
-- All charts: `ChartContainer` + `ChartConfig` + `var(--color-[key])` — exact pattern from `library-docs.md`
+- Top action row:
+  - Timeframe selector with `last_24_hours`, `last_7_days`, `last_30_days`, `this_week`, `this_month`, `this_year`, and `all_time`.
+  - Export dropdown button for the currently selected tab and timeframe.
+  - Export formats: CSV and XLSX.
+- URL-backed analytics tabs:
+  - Overview
+  - Products
+  - Categories
+  - Customers
+  - Inventory
+  - Financial
+  - Custom
+- Tab behavior:
+  - `?tab=` and `?timeframe=` are URL-backed.
+  - Only the active tab's analytics data is fetched/rendered.
+  - Tabs are detailed analytics surfaces, not lightweight management KPI strips.
+- Each tab includes its own mix of charts, cards, stats, and detail tables:
+  - Overview: revenue trend, order status mix, top products, customer segments.
+  - Products: product revenue ranking, demand trend, product detail table.
+  - Categories: category revenue ranking, revenue trend, category detail table.
+  - Customers: customer acquisition/demand trend and customer segments.
+  - Inventory: stock breakdown, brand movement, low/out-of-stock SKU table.
+  - Financial: subtotal/tax/shipping stack chart, order status mix, financial detail table.
+  - Custom: unsaved custom analytics builder with metric and filter selectors, preview cards, charts, and tables.
+- All charts: `ChartContainer` + `ChartConfig` + `var(--color-[key])` pattern from `library-docs.md`.
+- Order status distribution uses `--color-order-*` tokens.
+- Stock distribution uses `--color-stock-*` tokens.
 
 **Logic:**
 
-- Create `app/(dashboard)/dashboard/analytics/page.tsx`
-- Create `lib/db/queries/analytics.queries.ts` — `getRevenueByMonth()`, `getOrderVolumeByMonth()`, `getTopProducts(5)`, `getTopBrands(5)`, `getOrderStatusDistribution()`, `getStockDistribution()`
-- Create `components/dashboard/analytics/` — one `"use client"` chart component per chart
-- All six queries in `Promise.all` in the page
+- Create `app/(dashboard)/dashboard/analytics/page.tsx`.
+- Create `lib/utils/analytics.ts` for timeframe/tab constants, URL parsing, and timeframe range helpers.
+- Create `lib/db/queries/analytics.queries.ts` for tab-specific real Prisma analytics.
+- Create `components/dashboard/analytics/` for tabs, timeframe selector, export dropdown, metric cards, charts, tables, and custom report builder.
+- Add shadcn `chart` primitive and Recharts dependency.
+- Add `xlsx` dependency for XLSX exports.
+- Export dropdown dynamically imports `xlsx` client-side and writes either CSV or XLSX from the selected tab's prepared rows.
 
 ---
 
