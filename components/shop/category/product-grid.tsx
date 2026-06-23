@@ -3,13 +3,17 @@ import type { PublicProduct } from "@/lib/db/queries/product.queries";
 
 type ProductGridProps = {
   products: PublicProduct[];
+  emptyMessage?: string;
 };
 
-export function ProductGrid({ products }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  emptyMessage = "No products found.",
+}: ProductGridProps) {
   if (products.length === 0) {
     return (
       <p className="py-12 text-center text-sm text-muted-foreground">
-        No products found.
+        {emptyMessage}
       </p>
     );
   }

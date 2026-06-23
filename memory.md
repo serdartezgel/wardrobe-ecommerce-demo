@@ -1,43 +1,50 @@
-# Memory - Feature 25 Product Detail Page
+# Memory - Feature 26 Search Page
 
-Last updated: 2026-06-22
+Last updated: 2026-06-23
 
 ## What was built
 
-Feature 25 Product Detail Page is complete. Added `/[categorySlug]/[productSlug]` storefront product detail pages with settings-backed metadata, JSON-LD, breadcrumbs, image gallery, variant picker, stock-aware add-to-cart, wishlist toggle, description/details/reviews tabs, approved review list, and customer review submit/edit flow.
+Feature 26 Search Page is complete. Added `/search` storefront search results with Store Settings-backed noindex metadata, empty-query redirect to `/`, global active/published product search, global brand/size/color/price/sort refinement filters, Feature 24 `FilterBar`/`ProductGrid` reuse, search-specific empty states, and search pagination.
 
-Added `app/(shop)/[categorySlug]/[productSlug]/page.tsx`.
-Added `components/shop/product/image-gallery.tsx`, `product-purchase-panel.tsx`, `product-tabs.tsx`, `review-list.tsx`, and `review-form.tsx`.
-Extended `lib/db/queries/product.queries.ts` with public product detail and customer product state queries.
-Extended `lib/db/queries/review.queries.ts` with approved storefront review reads.
-Extended `lib/db/actions/review.action.ts` with customer review submit/edit behavior.
-Added `lib/db/actions/wishlist.action.ts` and `lib/validations/wishlist.validation.ts`.
-Updated `lib/seo/metadata.ts`, `lib/seo/jsonld.ts`, `app/layout.tsx`, `app/(shop)/page.tsx`, analytics export filenames, cart persistence naming, password reset email preview copy, `context/progress-tracker.md`, `context/ui-registry.md`, and `context/code-standards.md`.
+Added `app/(shop)/search/page.tsx`.
+Added `components/shop/search/global-search-input.tsx` and `components/shop/search/search-pagination.tsx`.
+Added `lib/search-params/search.search-params.ts`.
+Added `lib/db/queries/search.queries.ts`, `lib/db/actions/search.action.ts`, and `lib/validations/search.validation.ts`.
+Updated `components/shop/layout/search-drawer.tsx` to use the reusable global search input and close after a valid submit.
+Updated `components/shop/category/filter-bar.tsx` so `/search` can hide the local search input and avoid syncing the `q` param.
+Updated `components/shop/category/product-grid.tsx` with optional empty-state copy.
+Removed `components/shop/home/mobile-home-search.tsx` and removed it from the homepage.
+Updated `context/progress-tracker.md` and `context/ui-registry.md`.
+Preserved the user fix in `app/layout.tsx` that prevents root metadata branding from being appended twice.
 
 ## Decisions made
 
-Product detail cart behavior continues to use the existing guest Zustand cart until Feature 28 implements authenticated cart persistence and guest merge.
+The navbar search drawer is the single global search entry point. The old mobile-only homepage search is removed.
 
-Customer review submission is one review per customer/product in application behavior. If a customer submits again, the existing review is edited and reset to `PENDING` with `isApproved: false`.
+`GlobalSearchInput` requires a non-empty query before submit, submits to `/search?q=...`, shows up to 5 active/published product suggestions beneath the input, and closes the drawer after a valid submit.
 
-Store/shop name must come from `StoreSettings` via `getStoreBranding()` or a prop sourced from it for app UI, metadata, transactional email runtime content, export filenames, and runtime docs examples. Do not hardcode the store name.
+Search results use the clean Feature 24 storefront filter/grid language, but the data source is global active/published products rather than category-scoped descendants. The `/search` filter bar hides local search controls; the global query appears in the page heading.
+
+Empty `/search` redirects home instead of showing all products.
 
 ## Problems solved
 
-Removed remaining active hardcoded store branding from root metadata, homepage metadata, analytics export filenames, cart localStorage key, and password reset email preview text.
+Fixed a bug where the search drawer stayed open after clicking Search.
 
-Kept the product detail UI aligned with Feature 24's clean storefront approach: no large wrapper card, token-based borders, minimal facts/tabs, and strong product imagery.
+Fixed a bug where the hidden search-page `FilterBar` local `q` sync could overwrite a newly submitted global search with the older query.
+
+Kept the search page aligned with Feature 24's minimal UI approach: no heavy wrapper, token-based controls, text-only empty states, and the same product grid language.
 
 ## Current state
 
-Feature 25 was verified before the final requested no-checks touch-up with `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`. After the final password reset/docs tweak, no extra checks were run per user request.
+Feature 26 was verified with `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 
-The working tree is ready to commit Feature 25 and this memory update.
+The working tree is ready to commit Feature 26, the memory update, and the user's `app/layout.tsx` metadata title fix.
 
 ## Next session starts with
 
-Continue with Feature 26 Search Page from `context/build-plan.md` and `context/progress-tracker.md`.
+Continue with Feature 27 Collections Landing Page from `context/build-plan.md` and `context/progress-tracker.md`.
 
 ## Open questions
 
-No Feature 25 build decisions are open.
+No Feature 26 build decisions are open.

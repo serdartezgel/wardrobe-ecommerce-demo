@@ -116,8 +116,20 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Used on:** Shop navbar search action.
 - **Props:** `storeName: string` — settings-backed name used in the accessible sheet title.
 - **Props:** `children: ReactNode` — search icon trigger.
-- **Key classes:** `mx-auto`, `max-w-screen-2xl`, `px-4 py-6 md:px-6 lg:px-8`, `h-12 text-base`, `cursor-pointer`
-- **Notes:** Uses shadcn `Sheet` from the top because global search is a focused action. The search icon trigger is wrapped with shadcn `Tooltip`. Auto-focuses the input on open and routes to `/search?q=...`.
+- **Key classes:** `mx-auto`, `max-w-screen-2xl`, `px-4 py-6 md:px-6 lg:px-8`
+- **Notes:** Uses shadcn `Sheet` from the top because global search is a focused action. The search icon trigger is wrapped with shadcn `Tooltip`. Search form behavior and product suggestions are delegated to `GlobalSearchInput`; valid search submissions close the sheet before navigating.
+
+### GlobalSearchInput
+- **File:** `components/shop/search/global-search-input.tsx`
+- **Used on:** Feature 26 navbar search drawer and reusable storefront global search entry points.
+- **Props:** `initialQuery?: string` — optional starting query value.
+- **Props:** `autoFocus?: boolean` — focuses the search field after mount.
+- **Props:** `placeholder?: string` — input placeholder text.
+- **Props:** `className?: string` — optional form wrapper classes.
+- **Props:** `inputClassName?: string` — optional input classes.
+- **Props:** `onSearch?: () => void` — optional callback after a valid search submit.
+- **Key classes:** `relative flex w-full items-center gap-3`, `h-12 pl-9 text-base`, `absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-3xl border border-border bg-popover shadow-lg`, `size-14 rounded-2xl border border-border bg-muted`
+- **Notes:** Client component that submits Enter/Search button to `/search?q=...` and loads up to 5 active/published product suggestions below the input. Empty queries keep the submit button disabled. Suggestions link directly to PDP routes and keep empty/loading states as text-only rows.
 
 ### CartPanel
 - **File:** `components/shop/layout/cart-panel.tsx`
@@ -844,13 +856,6 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between`, `text-xs font-medium uppercase text-primary`, `font-heading text-2xl font-bold text-foreground`, `text-sm leading-6 text-muted-foreground`
 - **Notes:** Shared homepage section title block. Keeps section headings below hero scale while preserving the `font-heading` storefront hierarchy.
 
-### MobileHomeSearch
-- **File:** `components/shop/home/mobile-home-search.tsx`
-- **Used on:** Feature 23 homepage mobile-only search row.
-- **Props:** None.
-- **Key classes:** `flex gap-2 md:hidden`, `h-11`, `cursor-pointer`
-- **Notes:** Plain GET form to `/search` with `name="q"`. This keeps the mobile homepage search server-compatible and avoids introducing client state before Feature 26 owns search results.
-
 ### DealBanner
 - **File:** `components/shop/home/deal-banner.tsx`
 - **Used on:** Feature 23 homepage latest deal banner.
@@ -907,10 +912,11 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### FilterBar
 - **File:** `components/shop/category/filter-bar.tsx`
-- **Used on:** Feature 24 category browse pages.
+- **Used on:** Feature 24 category browse pages; Feature 26 search page.
 - **Props:** `filters: PublicProductFilters` — category-scoped brand, size, and color options for URL-backed filters.
+- **Props:** `showSearch?: boolean` — hides the local search input and search pill when false.
 - **Key classes:** `flex flex-col gap-3`, `flex flex-1 flex-wrap items-center gap-2`, `h-9 rounded-3xl border border-transparent bg-transparent px-3 py-1 text-sm text-foreground`, `bg-input/50`, `focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30`
-- **Notes:** Client component using nuqs `useQueryStates` with `shallow: false`. The horizontal filter bar is intentionally minimal: no bordered wrapper and no visible borders on search/select/price controls except focus states; search, brand, size, color, and price controls use transparent backgrounds while only the sorting select keeps the subtle `bg-input/50` treatment. Active filter pills are the only visible bordered filter elements. Search is debounced by 300ms, price inputs display dollars while URL params remain cents.
+- **Notes:** Client component using nuqs `useQueryStates` with `shallow: false`. The horizontal filter bar is intentionally minimal: no bordered wrapper and no visible borders on search/select/price controls except focus states; search, brand, size, color, and price controls use transparent backgrounds while only the sorting select keeps the subtle `bg-input/50` treatment. Active filter pills are the only visible bordered filter elements. Search is debounced by 300ms, price inputs display dollars while URL params remain cents. On `/search`, `showSearch={false}` removes local search controls and disables local `q` synchronization so the global query stays in the page heading.
 
 ### FilterPill
 - **File:** `components/shop/category/filter-pill.tsx`
@@ -930,10 +936,21 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### ProductGrid
 - **File:** `components/shop/category/product-grid.tsx`
-- **Used on:** Feature 24 category browse pages.
+- **Used on:** Feature 24 category browse pages; Feature 26 search page.
 - **Props:** `products: PublicProduct[]` — current server-filtered page of products.
+- **Props:** `emptyMessage?: string` — optional text-only empty state copy.
 - **Key classes:** `grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4`, `py-12 text-center text-sm text-muted-foreground`
 - **Notes:** Fixed responsive shop grid. Empty states stay text-only and minimal.
+
+### SearchPagination
+- **File:** `components/shop/search/search-pagination.tsx`
+- **Used on:** Feature 26 search page.
+- **Props:** `basePath: string` — search base URL.
+- **Props:** `params: SearchSearchParams` — parsed current query state.
+- **Props:** `totalItems: number` — total filtered product count.
+- **Props:** `isNext: boolean` — disables the next button when no next page exists.
+- **Key classes:** `flex flex-wrap items-center justify-center gap-2`, `cursor-pointer`, `pointer-events-none`
+- **Notes:** Server-rendered pagination links use the search nuqs serializer. Page `1` clears the `page` param from the URL.
 
 ### CategoryPagination
 - **File:** `components/shop/category/category-pagination.tsx`
@@ -1025,3 +1042,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | MediaFrame, HomeProductCard, HomeSectionHeader, MobileHomeSearch, DealBanner, ProductRowSection, PopularCategories, FeaturedCollectionsCarousel, NewArrivals, VideoSection, BecomeMemberCta | Feature 23 added | Storefront homepage with real-data deal, trending, category, collection, featured product, video placeholder, new-arrivals, and guest member sections. |
 | 2026-06-22 | FilterBar, FilterPill, ProductCard, ProductGrid, CategoryPagination | Feature 24 added | Category browse pages with minimal borderless horizontal filter controls, bordered active pills, token-based product grid cards, and nuqs-backed pagination links. |
 | 2026-06-22 | ImageGallery, ProductPurchasePanel, ProductTabs, ReviewList, ReviewForm | Feature 25 added | Product detail pages with clean storefront PDP layout, variant-driven purchase state, wishlist toggle, JSON-LD support, approved review list, and one-review-per-customer edit flow. |
+| 2026-06-23 | GlobalSearchInput, SearchDrawer, FilterBar, ProductGrid, SearchPagination, MobileHomeSearch | Feature 26 added | Search page with reusable global search input, product suggestions under the input, Feature 24 grid/filter reuse without local search on `/search`, search pagination, and removal of the old mobile homepage search. |

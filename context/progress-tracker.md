@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 8 — Storefront Pages
-**Last completed:** 25 Product Detail Page
+**Last completed:** 26 Search Page
 **In progress:** None
-**Next:** 26 Search Page
+**Next:** 27 Collections Landing Page
 
 ---
 
@@ -63,7 +63,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 23 Homepage
 - [x] 24 Category Browse Pages
 - [x] 25 Product Detail Page
-- [ ] 26 Search Page
+- [x] 26 Search Page
 - [ ] 27 Collections Landing Page
 
 ### Phase 9 — Commerce
@@ -146,6 +146,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 25 product detail pages keep cart persistence on the existing guest Zustand store until Feature 28 implements the authenticated database cart and merge flow.
 - 2026-06-22 - Feature 25 customer review submission is one review per customer/product in application behavior: submitting again edits the existing review and resets it to `PENDING` with `isApproved: false` for moderation.
 - 2026-06-22 - Feature 25 root metadata, homepage metadata, and analytics export filenames now use Store Settings branding instead of hardcoded store names; the cart localStorage key was renamed to a generic store key.
+- 2026-06-23 - Feature 26 global search uses the navbar search drawer as the single search entry point. The old mobile-only homepage search was removed, while `GlobalSearchInput` now requires a non-empty query, submits to `/search?q=...`, and shows up to 5 active/published product suggestions beneath the input.
+- 2026-06-23 - Feature 26 search results use the same clean Feature 24 filter/grid language and URL param names, but the data source is global active/published products rather than category-scoped descendants. `/search` metadata is `noindex`, empty `/search` redirects home, and the search results filter bar hides the local search input without syncing the `q` param.
 
 ---
 
@@ -181,3 +183,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 23 Homepage: replaced the placeholder `/` page with a real-data storefront homepage including mobile search, latest deal banner, trending products, popular categories, featured collections, featured products, editorial video placeholder, new arrivals, and guest-only member CTA. Added `lib/db/queries/home.queries.ts` plus `components/shop/home/` components for the section stack. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 24 Category Browse Pages: added `/[categorySlug]` storefront category browsing for all category levels with breadcrumb metadata, URL-backed nuqs filters, category-scoped filter options, active filter pills, server-side active/published product querying, responsive product grid cards, stock badges, and pagination links. Added `lib/search-params/product.search-params.ts`, public category/product query helpers, and `components/shop/category/` components. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 25 Product Detail Page: added `/[categorySlug]/[productSlug]` with Store Settings-backed product metadata, JSON-LD, breadcrumbs, image gallery, variant picker, stock-aware add-to-cart, wishlist toggle, description/details/reviews tabs, approved reviews, and customer review submit/edit flow. Added product detail query/customer state, approved review query, wishlist action, review submit action, and `components/shop/product/` components. Also removed hardcoded store branding from root/home metadata, analytics export filenames, and the cart persistence key.
+- 2026-06-23 - Feature 26 Search Page: added `/search` with Store Settings-backed noindex metadata, empty-query redirect to `/`, global active/published product search, global refinement filters without a local search input, Feature 24 `FilterBar`/`ProductGrid` reuse, search-specific empty states, and pagination. Added reusable `GlobalSearchInput` for the search drawer with 5 product suggestions beneath the input, disabled empty search submission, closes the drawer after valid submit, removed the mobile homepage search, and preserved the root metadata title fix that prevents duplicated branding.

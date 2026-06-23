@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { BecomeMemberCta } from "@/components/shop/home/become-member-cta";
 import { DealBanner } from "@/components/shop/home/deal-banner";
 import { FeaturedCollectionsCarousel } from "@/components/shop/home/featured-collections-carousel";
-import { MobileHomeSearch } from "@/components/shop/home/mobile-home-search";
 import { NewArrivals } from "@/components/shop/home/new-arrivals";
 import { PopularCategories } from "@/components/shop/home/popular-categories";
 import { ProductRowSection } from "@/components/shop/home/product-row-section";
@@ -38,7 +37,6 @@ export default async function HomePage() {
 
   return (
     <main className="flex flex-col gap-10">
-      <MobileHomeSearch />
       <DealBanner deal={data.deal} storeName={branding.name} />
       <ProductRowSection
         eyebrow="Trending now"

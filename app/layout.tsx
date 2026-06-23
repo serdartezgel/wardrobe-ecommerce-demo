@@ -15,10 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const branding = await getStoreBranding();
 
   return {
-    title: {
-      default: branding.name,
-      template: `%s | ${branding.name}`,
-    },
+    title: `${branding.name}`,
     description:
       "A multi-brand wardrobe and sportswear store with curated collections, deals, and account tools.",
   };
@@ -30,10 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
           inter.variable,

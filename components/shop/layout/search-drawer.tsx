@@ -1,11 +1,8 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
-import { FormEvent, useRef } from "react";
-import { useRouter } from "nextjs-toploader/app";
+import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GlobalSearchInput } from "@/components/shop/search/global-search-input";
 import {
   Sheet,
   SheetContent,
@@ -25,23 +22,10 @@ type SearchDrawerProps = {
 };
 
 export function SearchDrawer({ storeName, children }: SearchDrawerProps) {
-  const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const query = String(formData.get("q") ?? "").trim();
-
-    router.push(query ? `/search?q=${encodeURIComponent(query)}` : "/search");
-  }
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Sheet
-      onOpenChange={(open) => {
-        if (open) window.setTimeout(() => inputRef.current?.focus(), 80);
-      }}
-    >
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
           <SheetTrigger asChild>{children}</SheetTrigger>
@@ -52,22 +36,12 @@ export function SearchDrawer({ storeName, children }: SearchDrawerProps) {
         <SheetHeader className="sr-only">
           <SheetTitle>Search {storeName}</SheetTitle>
         </SheetHeader>
-        <form
-          className="mx-auto flex w-full max-w-screen-2xl items-center gap-3 px-4 py-6 md:px-6 lg:px-8"
-          onSubmit={handleSubmit}
-        >
-          <Input
-            ref={inputRef}
-            name="q"
-            type="search"
-            placeholder="Search products, brands, and collections"
-            className="h-12 text-base"
+        <div className="mx-auto w-full max-w-screen-2xl px-4 py-6 md:px-6 lg:px-8">
+          <GlobalSearchInput
+            autoFocus={isOpen}
+            onSearch={() => setIsOpen(false)}
           />
-          <Button type="submit" className="cursor-pointer">
-            <SearchIcon data-icon="inline-start" />
-            Search
-          </Button>
-        </form>
+        </div>
       </SheetContent>
     </Sheet>
   );
