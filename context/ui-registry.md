@@ -133,11 +133,22 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### CartPanel
 - **File:** `components/shop/layout/cart-panel.tsx`
-- **Used on:** Feature 07 shop layout cart interaction.
+- **Used on:** Feature 07 shop layout cart interaction; Feature 28 full cart implementation.
+- **Props:** `customerCart: CartView | null` — authenticated customer cart loaded by the shop layout.
 - **Props:** `isOpen: boolean` — controls visibility.
 - **Props:** `onClose: () => void` — closes the panel from buttons and links.
+- **Props:** `onCustomerCartChange: (cart: CartView) => void` — updates the shell-held customer cart after server actions.
+- **Props:** `user: ShopUser` — selects guest, customer, or store-team cart mode.
 - **Key classes:** `fixed inset-x-0 top-16 bottom-0`, `md:absolute md:top-4 md:right-4`, `pointer-events-none`, `pointer-events-auto`, `bg-card shadow-xl`, `md:w-105 md:rounded-3xl md:border`, `border-border`
-- **Notes:** Custom non-modal panel, not shadcn `Sheet` or `Drawer`. No backdrop or focus trap; top navbar remains visible; storefront behind the panel stays usable. Reads only the guest Zustand cart in Feature 07.
+- **Notes:** Custom non-modal panel, not shadcn `Sheet` or `Drawer`. No backdrop or focus trap; top navbar remains visible; storefront behind the panel stays usable. Guests read and mutate the Zustand cart, customers mutate the database cart through server actions, and admin/staff see a view-only team message with no cart data.
+
+### CartInitializer
+- **File:** `components/shop/cart/cart-initializer.tsx`
+- **Used on:** Feature 28 shop layout cart merge.
+- **Props:** `enabled: boolean` — only true for signed-in customer sessions.
+- **Props:** `onCartMerged: (cart: CartView) => void` — replaces the shell-held cart after merge succeeds.
+- **Key classes:** None; renders `null`.
+- **Notes:** Client bridge that merges guest Zustand cart items into the authenticated database cart after the customer session exists, then clears the guest store. It intentionally does not run for admin/staff sessions.
 
 ### Footer
 - **File:** `components/shop/layout/footer.tsx`
@@ -971,12 +982,12 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### ProductPurchasePanel
 - **File:** `components/shop/product/product-purchase-panel.tsx`
-- **Used on:** Feature 25 product detail pages.
+- **Used on:** Feature 25 product detail pages; Feature 28 cart implementation.
 - **Props:** `product: PublicProductDetail` — variants, price, imagery, and product identity for cart items.
 - **Props:** `customerState: CustomerProductState` — initial wishlist and review state for the signed-in customer.
-- **Props:** `userRole?: string` — gates customer-only cart and wishlist actions.
+- **Props:** `userRole?: string` — gates guest/customer cart behavior and customer-only wishlist actions.
 - **Key classes:** `flex flex-col gap-5`, `font-heading text-3xl font-bold`, `size-9 rounded-full border`, `h-9 min-w-12 rounded-3xl`, `text-stock-ok`, `text-stock-low`, `text-stock-out`
-- **Notes:** Client variant picker drives selected price, stock label, SKU context, cart item payload, and wishlist button. Customer actions are hidden from guests and store team accounts; cart writes continue to use the guest Zustand cart until Feature 28.
+- **Notes:** Client variant picker drives selected price, stock label, SKU context, cart item payload, and wishlist button. Guests add to the Zustand cart, customers call the database `addToCart` server action, and store team accounts remain view-only. Wishlist stays customer-only.
 
 ### ProductTabs
 - **File:** `components/shop/product/product-tabs.tsx`
@@ -1044,3 +1055,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-22 | ImageGallery, ProductPurchasePanel, ProductTabs, ReviewList, ReviewForm | Feature 25 added | Product detail pages with clean storefront PDP layout, variant-driven purchase state, wishlist toggle, JSON-LD support, approved review list, and one-review-per-customer edit flow. |
 | 2026-06-23 | GlobalSearchInput, SearchDrawer, FilterBar, ProductGrid, SearchPagination, MobileHomeSearch | Feature 26 added | Search page with reusable global search input, product suggestions under the input, Feature 24 grid/filter reuse without local search on `/search`, search pagination, and removal of the old mobile homepage search. |
 | 2026-06-23 | None | Feature 27 added | Collection landing page reused the existing storefront product grid, breadcrumb, and media styling without adding a new custom component. |
+| 2026-06-23 | CartPanel, CartInitializer, ProductPurchasePanel, Navbar, ShopShell | Feature 28 added | Full cart implementation with guest Zustand cart, authenticated database cart, customer merge bridge, reactive cart badge, and store-team view-only handling. |

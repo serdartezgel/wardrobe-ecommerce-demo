@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 8 — Storefront Pages
-**Last completed:** 27 Collections Landing Page
+**Phase:** Phase 9 — Commerce
+**Last completed:** 28 Cart (Full Implementation)
 **In progress:** None
-**Next:** 28 Cart (Full Implementation)
+**Next:** 29 Checkout
 
 ---
 
@@ -68,7 +68,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ### Phase 9 — Commerce
 
-- [ ] 28 Cart (Full Implementation)
+- [x] 28 Cart (Full Implementation)
 - [ ] 29 Checkout
 - [ ] 30 Customer Account Pages
 
@@ -149,6 +149,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-23 - Feature 26 global search uses the navbar search drawer as the single search entry point. The old mobile-only homepage search was removed, while `GlobalSearchInput` now requires a non-empty query, submits to `/search?q=...`, and shows up to 5 active/published product suggestions beneath the input.
 - 2026-06-23 - Feature 26 search results use the same clean Feature 24 filter/grid language and URL param names, but the data source is global active/published products rather than category-scoped descendants. `/search` metadata is `noindex`, empty `/search` redirects home, and the search results filter bar hides the local search input without syncing the `q` param.
 - 2026-06-23 - Feature 27 collection landing pages are public only for active collections, use Store Settings-backed collection metadata, and show assigned active/published products in the existing storefront product grid without collection-local filters or pagination.
+- 2026-06-23 - Feature 28 restores guest add-to-cart on the PDP while keeping wishlist, reviews, account pages, and checkout customer-only. Admin/staff storefront sessions remain view-only and do not read or mutate stale guest cart data.
+- 2026-06-23 - Feature 28 keeps the cart panel custom and non-modal. Customer cart state is loaded in the shop layout, held in `ShopShell`, and updated from cart server action return values so the panel and navbar badge stay in sync.
+- 2026-06-23 - Feature 28 guest-cart merge runs from a client bridge only after a customer session exists. Invalid, inactive, unpublished, or out-of-stock guest items are skipped during merge, and merged quantities are capped by stock and the cart quantity limit.
 
 ---
 
@@ -186,3 +189,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 25 Product Detail Page: added `/[categorySlug]/[productSlug]` with Store Settings-backed product metadata, JSON-LD, breadcrumbs, image gallery, variant picker, stock-aware add-to-cart, wishlist toggle, description/details/reviews tabs, approved reviews, and customer review submit/edit flow. Added product detail query/customer state, approved review query, wishlist action, review submit action, and `components/shop/product/` components. Also removed hardcoded store branding from root/home metadata, analytics export filenames, and the cart persistence key.
 - 2026-06-23 - Feature 26 Search Page: added `/search` with Store Settings-backed noindex metadata, empty-query redirect to `/`, global active/published product search, global refinement filters without a local search input, Feature 24 `FilterBar`/`ProductGrid` reuse, search-specific empty states, and pagination. Added reusable `GlobalSearchInput` for the search drawer with 5 product suggestions beneath the input, disabled empty search submission, closes the drawer after valid submit, removed the mobile homepage search, and preserved the root metadata title fix that prevents duplicated branding.
 - 2026-06-23 - Feature 27 Collections Landing Page: added `/collections/[slug]` with Store Settings-backed metadata, active-collection 404 behavior, a cover image banner with collection name overlay, description and product count copy, and the existing storefront product grid for assigned active/published products. Added `getPublicCollectionBySlug()` and implemented `buildCollectionMetadata()`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-23 - Feature 28 Cart Full Implementation: added `lib/db/queries/cart.queries.ts`, `lib/db/actions/cart.action.ts`, and `lib/validations/cart.validation.ts` for authenticated customer cart reads/mutations and guest-cart merge. Added `components/shop/cart/cart-initializer.tsx`, wired the shop layout/shell/navbar/cart panel to guest vs customer cart sources, restored guest add-to-cart on PDP, and kept admin/staff storefront cart access view-only. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.

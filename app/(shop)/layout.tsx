@@ -1,5 +1,6 @@
 import { ShopShell } from "@/components/shop/layout/shop-shell";
 import { getSession } from "@/lib/auth/auth";
+import { getCart } from "@/lib/db/queries/cart.queries";
 import { getCategoryTree } from "@/lib/db/queries/category.queries";
 import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 
@@ -13,10 +14,14 @@ export default async function ShopLayout({
     getSession(),
     getStoreBranding(),
   ]);
+  const cart =
+    session?.user.role === "customer" ? await getCart(session.user.id) : null;
 
   return (
     <ShopShell
+      key={session?.user.id ?? "guest"}
       branding={branding}
+      cart={cart}
       categories={categories}
       user={
         session

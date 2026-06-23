@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import Link from "next/link";
 import { HeartIcon, ShoppingCartIcon } from "lucide-react";
+import { useRouter } from "nextjs-toploader/app";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { addToCart } from "@/lib/db/actions/cart.action";
 import { toggleWishlist } from "@/lib/db/actions/wishlist.action";
 import type {
   CustomerProductState,
@@ -39,6 +40,7 @@ export function ProductPurchasePanel({
   );
   const [isPending, startTransition] = useTransition();
   const { addItem } = useCartActions();
+  const router = useRouter();
 
   const selectedVariant =
     product.variants.find((variant) => variant.id === selectedVariantId) ??
@@ -54,9 +56,10 @@ export function ProductPurchasePanel({
       ),
     [product.variants, selectedVariant?.color]
   );
+  const canUseCart = !userRole || userRole === "customer";
   const canUseCustomerActions = userRole === "customer";
   const canAddToCart =
-    canUseCustomerActions && Boolean(selectedVariant && selectedVariant.stock > 0);
+    canUseCart && Boolean(selectedVariant && selectedVariant.stock > 0);
 
   function handleColorChange(color: string) {
     const nextVariant =
@@ -70,18 +73,36 @@ export function ProductPurchasePanel({
   function handleAddToCart() {
     if (!selectedVariant || !canAddToCart) return;
 
-    addItem({
-      variantId: selectedVariant.id,
-      productId: product.id,
-      name: product.name,
-      variantLabel: `${selectedVariant.color} / ${selectedVariant.size}`,
-      priceCents: selectedVariant.priceCents,
-      quantity: 1,
-      imageUrl: product.images[0]?.url ?? "",
-      slug: product.slug,
-      categorySlug: product.categorySlug,
+    if (!userRole) {
+      addItem({
+        variantId: selectedVariant.id,
+        productId: product.id,
+        name: product.name,
+        variantLabel: `${selectedVariant.color} / ${selectedVariant.size}`,
+        priceCents: selectedVariant.priceCents,
+        quantity: 1,
+        imageUrl: product.images[0]?.url ?? "",
+        slug: product.slug,
+        categorySlug: product.categorySlug,
+      });
+      toast.success("Added to cart.");
+      return;
+    }
+
+    startTransition(async () => {
+      const result = await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+      });
+
+      if (!result.success) {
+        toast.error(result.error.message);
+        return;
+      }
+
+      toast.success("Added to cart.");
+      router.refresh();
     });
-    toast.success("Added to cart.");
   }
 
   function handleWishlistToggle() {
@@ -174,41 +195,50 @@ export function ProductPurchasePanel({
         </div>
       </div>
 
-      {canUseCustomerActions ? (
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            type="button"
-            disabled={!canAddToCart}
-            onClick={handleAddToCart}
-            className="cursor-pointer sm:flex-1"
-          >
-            <ShoppingCartIcon data-icon="inline-start" />
-            Add to Cart
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            disabled={isPending}
-            onClick={handleWishlistToggle}
-            className="cursor-pointer"
-          >
-            {isPending ? <Spinner /> : <HeartIcon />}
-          </Button>
+      {canUseCart ? (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              type="button"
+              disabled={!canAddToCart || isPending}
+              onClick={handleAddToCart}
+              className="cursor-pointer sm:flex-1"
+            >
+              {isPending && <Spinner data-icon="inline-start" />}
+              {!isPending && <ShoppingCartIcon data-icon="inline-start" />}
+              Add to Cart
+            </Button>
+            {canUseCustomerActions && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label={
+                  isWishlisted ? "Remove from wishlist" : "Add to wishlist"
+                }
+                disabled={isPending}
+                onClick={handleWishlistToggle}
+                className="cursor-pointer"
+              >
+                {isPending ? (
+                  <Spinner />
+                ) : (
+                  <HeartIcon
+                    className={cn(isWishlisted && "fill-primary text-primary")}
+                  />
+                )}
+              </Button>
+            )}
+          </div>
+          {!userRole && (
+            <p className="text-sm text-muted-foreground">
+              Sign in to save your cart and use wishlist.
+            </p>
+          )}
         </div>
       ) : (
         <div className="flex flex-col gap-2 rounded-3xl border border-border p-4 text-sm text-muted-foreground">
-          {userRole ? (
-            <p>Store team accounts can browse products but cannot shop.</p>
-          ) : (
-            <>
-              <p>Sign in as a customer to add this item to your cart.</p>
-              <Button asChild variant="outline" className="w-fit cursor-pointer">
-                <Link href="/sign-in">Sign in</Link>
-              </Button>
-            </>
-          )}
+          <p>Store team accounts can browse products but cannot shop.</p>
         </div>
       )}
     </div>

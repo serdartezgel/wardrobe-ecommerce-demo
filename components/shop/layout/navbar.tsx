@@ -36,6 +36,7 @@ import { useCartSummary } from "@/lib/stores/cart-store";
 
 type NavbarProps = {
   branding: ShopBranding;
+  cartItemCount?: number;
   categories: ShopCategory[];
   user: ShopUser;
   isCartOpen: boolean;
@@ -44,12 +45,19 @@ type NavbarProps = {
 
 export function Navbar({
   branding,
+  cartItemCount,
   categories,
   user,
   isCartOpen,
   onCartOpenChange,
 }: NavbarProps) {
-  const { itemCount } = useCartSummary();
+  const guestCartSummary = useCartSummary();
+  const itemCount =
+    user?.role === "customer"
+      ? cartItemCount ?? 0
+      : user
+        ? 0
+        : guestCartSummary.itemCount;
 
   return (
     <header className="sticky top-0 z-50 h-16 border-b border-border bg-background">

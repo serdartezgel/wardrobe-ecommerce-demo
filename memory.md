@@ -1,48 +1,52 @@
-# Memory - Feature 27 Collections Landing Page
+# Memory - Feature 28 Cart Full Implementation
 
 Last updated: 2026-06-23
 
 ## What was built
 
-Feature 27 Collections Landing Page is complete.
+Feature 28 Cart Full Implementation is complete.
 
-Added `app/(shop)/collections/[slug]/page.tsx` for public collection landing pages.
-Updated `lib/db/queries/collection.queries.ts` with `getPublicCollectionBySlug()`.
-Updated `lib/seo/metadata.ts` with a Store Settings-aware `buildCollectionMetadata()`.
-Updated `context/progress-tracker.md` and `context/ui-registry.md`.
+Added `lib/db/queries/cart.queries.ts` with normalized authenticated cart reads.
+Added `lib/db/actions/cart.action.ts` with customer-only `addToCart()`, `updateCartQuantity()`, `removeFromCart()`, and `mergeGuestCart()`.
+Added `lib/validations/cart.validation.ts`.
+Added `components/shop/cart/cart-initializer.tsx` to merge guest Zustand cart items into the authenticated DB cart after a customer session exists.
 
-The collection page renders active collections only, shows a cover image banner with the collection name overlaid, renders description and product count copy, and reuses the existing Feature 24 storefront `ProductGrid`/`ProductCard` pattern for assigned products.
+Updated `app/(shop)/layout.tsx`, `components/shop/layout/shop-shell.tsx`, `components/shop/layout/navbar.tsx`, and `components/shop/layout/cart-panel.tsx` so the shop shell loads customer DB carts server-side, keeps customer cart state in the client shell after mutations, updates the navbar badge reactively, and renders separate guest, customer, and store-team cart modes.
+
+Updated `components/shop/product/product-purchase-panel.tsx` so guests can add products to the Zustand cart, customers add to the DB cart through the server action, and admin/staff remain view-only. Also polished the wishlist heart so active wishlisted products render a primary-filled heart and removing the wishlist returns it to the unfilled outline.
+
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 28.
 
 ## Decisions made
 
-Collection landing pages are public only when `Collection.isActive` is true; inactive or missing collections 404.
+Guest add-to-cart is allowed on PDPs again; wishlist, reviews, account pages, and checkout remain customer-only.
 
-Collection products are limited to assigned products that are both active and published. No inactive, unpublished, or draft products are exposed on the storefront.
+Authenticated customer cart state is loaded in the shop layout and held in `ShopShell` after mutations so the custom non-modal cart panel and navbar badge stay in sync without replacing the existing shell pattern.
 
-Feature 27 intentionally has no collection-local filters or pagination. It is a curated grid, not another searchable browse surface.
+Guest-cart merge happens in a client bridge after a customer session exists because localStorage is only available in the browser. Admin/staff sessions do not merge or display guest cart data.
 
-Collection metadata uses `getStoreBranding()` / Store Settings branding instead of hardcoded store names.
-
-No new custom component was added; the page reuses existing storefront breadcrumb, media, and product grid styling.
+Cart server actions validate customer role and active/published product availability. Merge skips invalid, inactive, unpublished, or out-of-stock guest items and caps merged quantities by stock and the cart quantity limit.
 
 ## Problems solved
 
-Implemented the previously empty `buildCollectionMetadata()` stub so collection pages now get useful titles, descriptions, Open Graph metadata, optional cover image OG data, and canonical `/collections/[slug]` URLs.
+Avoided a React Compiler lint issue by keying `ShopShell` by session identity and using cart override state instead of synchronously syncing props into state inside an effect.
 
-Kept the collection route aligned with Next.js 16 promise-based `params` typing for both the page and `generateMetadata`.
+Kept store-team storefront sessions from seeing stale local guest cart contents after sign-in by rendering a dedicated view-only cart panel mode.
+
+Restored the project-overview behavior that guests can build a cart before sign-in while preserving admin/staff view-only storefront rules.
 
 ## Current state
 
-Feature 27 was verified with `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+Feature 28 was verified with `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 
-The working tree is ready to commit Feature 27 and this memory update.
+All Feature 28 changes, the wishlist-heart polish, this memory update, progress tracker update, and UI registry update are ready to commit together.
 
 ## Next session starts with
 
-Continue with Feature 28 Cart (Full Implementation) from `context/build-plan.md` and `context/progress-tracker.md`.
+Continue with Feature 29 Checkout from `context/build-plan.md` and `context/progress-tracker.md`.
 
-Feature 28 should replace the shell-only/guest-only cart behavior with authenticated database cart reads, server actions for cart mutations, and guest cart merge on sign-in.
+Feature 29 should build the customer-only checkout flow using the authenticated DB cart as the source of truth, saved addresses, Store Settings shipping/tax rules, Stripe test-mode payment intent creation, stock validation/decrement, order creation, and cart clearing.
 
 ## Open questions
 
-No Feature 27 build decisions are open.
+No Feature 28 decisions are open.
