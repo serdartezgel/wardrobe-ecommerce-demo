@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 8 — Storefront Pages
-**Last completed:** 26 Search Page
+**Last completed:** 27 Collections Landing Page
 **In progress:** None
-**Next:** 27 Collections Landing Page
+**Next:** 28 Cart (Full Implementation)
 
 ---
 
@@ -64,7 +64,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - [x] 24 Category Browse Pages
 - [x] 25 Product Detail Page
 - [x] 26 Search Page
-- [ ] 27 Collections Landing Page
+- [x] 27 Collections Landing Page
 
 ### Phase 9 — Commerce
 
@@ -148,6 +148,7 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 25 root metadata, homepage metadata, and analytics export filenames now use Store Settings branding instead of hardcoded store names; the cart localStorage key was renamed to a generic store key.
 - 2026-06-23 - Feature 26 global search uses the navbar search drawer as the single search entry point. The old mobile-only homepage search was removed, while `GlobalSearchInput` now requires a non-empty query, submits to `/search?q=...`, and shows up to 5 active/published product suggestions beneath the input.
 - 2026-06-23 - Feature 26 search results use the same clean Feature 24 filter/grid language and URL param names, but the data source is global active/published products rather than category-scoped descendants. `/search` metadata is `noindex`, empty `/search` redirects home, and the search results filter bar hides the local search input without syncing the `q` param.
+- 2026-06-23 - Feature 27 collection landing pages are public only for active collections, use Store Settings-backed collection metadata, and show assigned active/published products in the existing storefront product grid without collection-local filters or pagination.
 
 ---
 
@@ -184,3 +185,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-22 - Feature 24 Category Browse Pages: added `/[categorySlug]` storefront category browsing for all category levels with breadcrumb metadata, URL-backed nuqs filters, category-scoped filter options, active filter pills, server-side active/published product querying, responsive product grid cards, stock badges, and pagination links. Added `lib/search-params/product.search-params.ts`, public category/product query helpers, and `components/shop/category/` components. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-22 - Feature 25 Product Detail Page: added `/[categorySlug]/[productSlug]` with Store Settings-backed product metadata, JSON-LD, breadcrumbs, image gallery, variant picker, stock-aware add-to-cart, wishlist toggle, description/details/reviews tabs, approved reviews, and customer review submit/edit flow. Added product detail query/customer state, approved review query, wishlist action, review submit action, and `components/shop/product/` components. Also removed hardcoded store branding from root/home metadata, analytics export filenames, and the cart persistence key.
 - 2026-06-23 - Feature 26 Search Page: added `/search` with Store Settings-backed noindex metadata, empty-query redirect to `/`, global active/published product search, global refinement filters without a local search input, Feature 24 `FilterBar`/`ProductGrid` reuse, search-specific empty states, and pagination. Added reusable `GlobalSearchInput` for the search drawer with 5 product suggestions beneath the input, disabled empty search submission, closes the drawer after valid submit, removed the mobile homepage search, and preserved the root metadata title fix that prevents duplicated branding.
+- 2026-06-23 - Feature 27 Collections Landing Page: added `/collections/[slug]` with Store Settings-backed metadata, active-collection 404 behavior, a cover image banner with collection name overlay, description and product count copy, and the existing storefront product grid for assigned active/published products. Added `getPublicCollectionBySlug()` and implemented `buildCollectionMetadata()`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.

@@ -6,6 +6,14 @@ type CategoryMetadataInput = {
   productCount?: number;
 };
 
+type CollectionMetadataInput = {
+  name: string;
+  slug: string;
+  description: string | null;
+  coverImageUrl: string | null;
+  productCount?: number;
+};
+
 type ProductMetadataInput = {
   name: string;
   description: string;
@@ -67,6 +75,30 @@ export function buildCategoryMetadata(
   };
 }
 
-export function buildCollectionMetadata(): Metadata {
-  return {};
+export function buildCollectionMetadata(
+  collection: CollectionMetadataInput,
+  branding: MetadataBrandingInput
+): Metadata {
+  const title = `${collection.name} | ${branding.name}`;
+  const description =
+    collection.description ??
+    (collection.productCount === undefined
+      ? `Shop the ${collection.name} collection at ${branding.name}.`
+      : `Shop ${collection.productCount.toLocaleString("en-US")} products in the ${collection.name} collection at ${branding.name}.`);
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      ...(collection.coverImageUrl && {
+        images: [{ url: collection.coverImageUrl, alt: collection.name }],
+      }),
+    },
+    alternates: {
+      canonical: `/collections/${collection.slug}`,
+    },
+  };
 }

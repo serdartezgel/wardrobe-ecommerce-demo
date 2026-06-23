@@ -1,50 +1,48 @@
-# Memory - Feature 26 Search Page
+# Memory - Feature 27 Collections Landing Page
 
 Last updated: 2026-06-23
 
 ## What was built
 
-Feature 26 Search Page is complete. Added `/search` storefront search results with Store Settings-backed noindex metadata, empty-query redirect to `/`, global active/published product search, global brand/size/color/price/sort refinement filters, Feature 24 `FilterBar`/`ProductGrid` reuse, search-specific empty states, and search pagination.
+Feature 27 Collections Landing Page is complete.
 
-Added `app/(shop)/search/page.tsx`.
-Added `components/shop/search/global-search-input.tsx` and `components/shop/search/search-pagination.tsx`.
-Added `lib/search-params/search.search-params.ts`.
-Added `lib/db/queries/search.queries.ts`, `lib/db/actions/search.action.ts`, and `lib/validations/search.validation.ts`.
-Updated `components/shop/layout/search-drawer.tsx` to use the reusable global search input and close after a valid submit.
-Updated `components/shop/category/filter-bar.tsx` so `/search` can hide the local search input and avoid syncing the `q` param.
-Updated `components/shop/category/product-grid.tsx` with optional empty-state copy.
-Removed `components/shop/home/mobile-home-search.tsx` and removed it from the homepage.
+Added `app/(shop)/collections/[slug]/page.tsx` for public collection landing pages.
+Updated `lib/db/queries/collection.queries.ts` with `getPublicCollectionBySlug()`.
+Updated `lib/seo/metadata.ts` with a Store Settings-aware `buildCollectionMetadata()`.
 Updated `context/progress-tracker.md` and `context/ui-registry.md`.
-Preserved the user fix in `app/layout.tsx` that prevents root metadata branding from being appended twice.
+
+The collection page renders active collections only, shows a cover image banner with the collection name overlaid, renders description and product count copy, and reuses the existing Feature 24 storefront `ProductGrid`/`ProductCard` pattern for assigned products.
 
 ## Decisions made
 
-The navbar search drawer is the single global search entry point. The old mobile-only homepage search is removed.
+Collection landing pages are public only when `Collection.isActive` is true; inactive or missing collections 404.
 
-`GlobalSearchInput` requires a non-empty query before submit, submits to `/search?q=...`, shows up to 5 active/published product suggestions beneath the input, and closes the drawer after a valid submit.
+Collection products are limited to assigned products that are both active and published. No inactive, unpublished, or draft products are exposed on the storefront.
 
-Search results use the clean Feature 24 storefront filter/grid language, but the data source is global active/published products rather than category-scoped descendants. The `/search` filter bar hides local search controls; the global query appears in the page heading.
+Feature 27 intentionally has no collection-local filters or pagination. It is a curated grid, not another searchable browse surface.
 
-Empty `/search` redirects home instead of showing all products.
+Collection metadata uses `getStoreBranding()` / Store Settings branding instead of hardcoded store names.
+
+No new custom component was added; the page reuses existing storefront breadcrumb, media, and product grid styling.
 
 ## Problems solved
 
-Fixed a bug where the search drawer stayed open after clicking Search.
+Implemented the previously empty `buildCollectionMetadata()` stub so collection pages now get useful titles, descriptions, Open Graph metadata, optional cover image OG data, and canonical `/collections/[slug]` URLs.
 
-Fixed a bug where the hidden search-page `FilterBar` local `q` sync could overwrite a newly submitted global search with the older query.
-
-Kept the search page aligned with Feature 24's minimal UI approach: no heavy wrapper, token-based controls, text-only empty states, and the same product grid language.
+Kept the collection route aligned with Next.js 16 promise-based `params` typing for both the page and `generateMetadata`.
 
 ## Current state
 
-Feature 26 was verified with `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
+Feature 27 was verified with `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`.
 
-The working tree is ready to commit Feature 26, the memory update, and the user's `app/layout.tsx` metadata title fix.
+The working tree is ready to commit Feature 27 and this memory update.
 
 ## Next session starts with
 
-Continue with Feature 27 Collections Landing Page from `context/build-plan.md` and `context/progress-tracker.md`.
+Continue with Feature 28 Cart (Full Implementation) from `context/build-plan.md` and `context/progress-tracker.md`.
+
+Feature 28 should replace the shell-only/guest-only cart behavior with authenticated database cart reads, server actions for cart mutations, and guest cart merge on sign-in.
 
 ## Open questions
 
-No Feature 26 build decisions are open.
+No Feature 27 build decisions are open.
