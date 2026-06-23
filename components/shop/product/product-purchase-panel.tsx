@@ -2,7 +2,6 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { HeartIcon, ShoppingCartIcon } from "lucide-react";
-import { useRouter } from "nextjs-toploader/app";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -40,7 +39,6 @@ export function ProductPurchasePanel({
   );
   const [isPending, startTransition] = useTransition();
   const { addItem } = useCartActions();
-  const router = useRouter();
 
   const selectedVariant =
     product.variants.find((variant) => variant.id === selectedVariantId) ??
@@ -86,6 +84,7 @@ export function ProductPurchasePanel({
         categorySlug: product.categorySlug,
       });
       toast.success("Added to cart.");
+      window.dispatchEvent(new Event("wardrobe-cart:open"));
       return;
     }
 
@@ -101,7 +100,10 @@ export function ProductPurchasePanel({
       }
 
       toast.success("Added to cart.");
-      router.refresh();
+      window.dispatchEvent(
+        new CustomEvent("wardrobe-cart:updated", { detail: result.data })
+      );
+      window.dispatchEvent(new Event("wardrobe-cart:open"));
     });
   }
 

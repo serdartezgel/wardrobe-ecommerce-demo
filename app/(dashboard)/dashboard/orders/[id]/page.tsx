@@ -75,7 +75,7 @@ export default async function OrderDetailPage({
           </div>
         </div>
         <div className="flex flex-col gap-1 text-sm text-muted-foreground lg:text-right">
-          <span>PaymentIntent</span>
+          <span>Stripe session</span>
           <span className="font-medium text-foreground">
             {order.paymentIntentId ?? "Not attached"}
           </span>
@@ -220,7 +220,7 @@ export default async function OrderDetailPage({
             </CardHeader>
             <CardContent className="text-sm">
               <p className="break-all text-muted-foreground">
-                {order.paymentIntentId ?? "No payment intent recorded."}
+                {order.paymentIntentId ?? "No Stripe session recorded."}
               </p>
             </CardContent>
           </Card>

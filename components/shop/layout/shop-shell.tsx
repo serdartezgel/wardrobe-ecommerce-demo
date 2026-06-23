@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { CartInitializer } from "@/components/shop/cart/cart-initializer";
 import { CartPanel } from "@/components/shop/layout/cart-panel";
@@ -33,6 +33,40 @@ export function ShopShell({
   const customerCart = cartOverride ?? cart;
   const handleCustomerCartChange = useCallback((nextCart: CartView) => {
     setCartOverride(nextCart);
+  }, []);
+
+  useEffect(() => {
+    function isCartView(value: unknown): value is CartView {
+      return (
+        typeof value === "object" &&
+        value !== null &&
+        "itemCount" in value &&
+        "subtotalCents" in value &&
+        typeof value.itemCount === "number" &&
+        typeof value.subtotalCents === "number"
+      );
+    }
+
+    function handleCartUpdated(event: Event): void {
+      if (!(event instanceof CustomEvent)) return;
+
+      const detail = event.detail;
+      if (!isCartView(detail)) return;
+
+      setCartOverride(detail);
+    }
+
+    function handleCartOpen(): void {
+      setIsCartOpen(true);
+    }
+
+    window.addEventListener("wardrobe-cart:updated", handleCartUpdated);
+    window.addEventListener("wardrobe-cart:open", handleCartOpen);
+
+    return () => {
+      window.removeEventListener("wardrobe-cart:updated", handleCartUpdated);
+      window.removeEventListener("wardrobe-cart:open", handleCartOpen);
+    };
   }, []);
 
   return (

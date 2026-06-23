@@ -1,52 +1,67 @@
-# Memory - Feature 28 Cart Full Implementation
+# Memory - Feature 29 Checkout
 
 Last updated: 2026-06-23
 
 ## What was built
 
-Feature 28 Cart Full Implementation is complete.
+Feature 29 Checkout is complete.
 
-Added `lib/db/queries/cart.queries.ts` with normalized authenticated cart reads.
-Added `lib/db/actions/cart.action.ts` with customer-only `addToCart()`, `updateCartQuantity()`, `removeFromCart()`, and `mergeGuestCart()`.
-Added `lib/validations/cart.validation.ts`.
-Added `components/shop/cart/cart-initializer.tsx` to merge guest Zustand cart items into the authenticated DB cart after a customer session exists.
+Added customer-only `/checkout` as a single-page multi-step flow with Address, Shipping, and Review & Pay steps. Added `/checkout/success` for post-payment confirmation.
 
-Updated `app/(shop)/layout.tsx`, `components/shop/layout/shop-shell.tsx`, `components/shop/layout/navbar.tsx`, and `components/shop/layout/cart-panel.tsx` so the shop shell loads customer DB carts server-side, keeps customer cart state in the client shell after mutations, updates the navbar badge reactively, and renders separate guest, customer, and store-team cart modes.
+Added checkout UI components under `components/shop/checkout/`: `CheckoutForm`, `AddressStep`, `ShippingStep`, `PaymentStep`, `OrderSummary`, and `CheckoutSuccessCartSync`.
 
-Updated `components/shop/product/product-purchase-panel.tsx` so guests can add products to the Zustand cart, customers add to the DB cart through the server action, and admin/staff remain view-only. Also polished the wishlist heart so active wishlisted products render a primary-filled heart and removing the wishlist returns it to the unfilled outline.
+Added `lib/db/queries/checkout.queries.ts`, `lib/db/actions/checkout.action.ts`, and `lib/validations/checkout.validation.ts`.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 28.
+Added Stripe integration using Checkout Sessions with `ui_mode: "elements"` and the Payment Element. Added `lib/stripe/index.ts` and `app/api/webhooks/stripe/route.ts`.
+
+Added `components/ui/radio-group.tsx` and Stripe browser packages `@stripe/stripe-js` and `@stripe/react-stripe-js`.
+
+Updated `proxy.ts` to protect `/checkout` and `/checkout/success` for customers only.
+
+Updated dashboard order detail wording from PaymentIntent to Stripe session while keeping the existing `Order.paymentIntentId` schema field as the storage column for the Checkout Session ID.
+
+Updated context docs: `project-overview.md`, `architecture.md`, `build-plan.md`, `code-standards.md`, `library-docs.md`, `progress-tracker.md`, and `ui-registry.md`.
 
 ## Decisions made
 
-Guest add-to-cart is allowed on PDPs again; wishlist, reviews, account pages, and checkout remain customer-only.
+Checkout is one multi-step form on `/checkout`, not separate pages per step. `/checkout/success` is the only separate checkout page.
 
-Authenticated customer cart state is loaded in the shop layout and held in `ShopShell` after mutations so the custom non-modal cart panel and navbar badge stay in sync without replacing the existing shell pattern.
+Stripe uses Checkout Sessions plus the Payment Element, not raw Payment Intents. The server creates a Checkout Session and the client confirms with `checkout.confirm({ redirect: "if_required" })`.
 
-Guest-cart merge happens in a client bridge after a customer session exists because localStorage is only available in the browser. Admin/staff sessions do not merge or display guest cart data.
+The pending order is created before payment confirmation so stock can be validated and decremented before the Payment Element mounts. The customer cart is not cleared at that pre-payment step.
 
-Cart server actions validate customer role and active/published product availability. Merge skips invalid, inactive, unpublished, or out-of-stock guest items and caps merged quantities by stock and the cart quantity limit.
+Cart clearing happens after paid confirmation. The webhook remains the production confirmation path, and the success page also reconciles the stored Checkout Session with Stripe so local testing does not depend solely on `stripe listen`.
+
+The existing `paymentIntentId` database field was reused to store the Checkout Session ID to avoid a schema migration for a naming-only change.
 
 ## Problems solved
 
-Avoided a React Compiler lint issue by keying `ShopShell` by session identity and using cart override state instead of synchronously syncing props into state inside an effect.
+Fixed checkout validation so saved-address checkout does not require hidden new-address fields.
 
-Kept store-team storefront sessions from seeing stale local guest cart contents after sign-in by rendering a dedicated view-only cart panel mode.
+Fixed React Compiler/RHF issues by using `useWatch` and `"use no memo"` in the checkout form.
 
-Restored the project-overview behavior that guests can build a cart before sign-in while preserving admin/staff view-only storefront rules.
+Fixed the Payment Element not appearing after `Place Order` by keeping the authenticated cart intact until payment confirmation instead of clearing it before the checkout page could mount Stripe Elements.
+
+Fixed Stripe `confirm()` integration by removing the duplicate client-side `returnUrl`; the Checkout Session already owns `return_url`.
+
+Fixed the cart not clearing immediately after checkout by adding success-page reconciliation plus `CheckoutSuccessCartSync`, which dispatches the cleared cart state repeatedly across the first few ticks so the persistent shop shell cannot miss the update.
+
+Fixed the Confirm Payment button so it disables, shows a spinner, and displays `Confirming...` while the Stripe confirmation call is in progress.
 
 ## Current state
 
-Feature 28 was verified with `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+Feature 29 is implemented and verified.
 
-All Feature 28 changes, the wishlist-heart polish, this memory update, progress tracker update, and UI registry update are ready to commit together.
+Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`. The diff check reports only CRLF warnings.
+
+Known local note: for webhook-driven confirmation during local development, run Stripe CLI forwarding to `/api/webhooks/stripe`; the success page fallback still reconciles paid sessions for browser testing.
 
 ## Next session starts with
 
-Continue with Feature 29 Checkout from `context/build-plan.md` and `context/progress-tracker.md`.
+Start Feature 30 Customer Account Pages.
 
-Feature 29 should build the customer-only checkout flow using the authenticated DB cart as the source of truth, saved addresses, Store Settings shipping/tax rules, Stripe test-mode payment intent creation, stock validation/decrement, order creation, and cart clearing.
+Read `AGENTS.md` order, restore this memory, then architect Feature 30 before building. Account pages should cover profile, orders, order detail, addresses, wishlist, and customer reviews.
 
 ## Open questions
 
-No Feature 28 decisions are open.
+None.

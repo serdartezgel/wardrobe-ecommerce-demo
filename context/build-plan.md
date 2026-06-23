@@ -434,7 +434,7 @@ Order list and detail with role-scoped status transitions and return handling.
 - Controls row: search, status filter, date range filter, column visibility
 - TanStack table: order ID (truncated), customer name, date, status badge (`--color-order-*` tokens), item count, total, "View" link
 - **Order detail page:**
-  - Header: order ID, date, status badge, PaymentIntent ID
+  - Header: order ID, date, status badge, Stripe checkout reference
   - Customer card: name, email
   - Address snapshot card: full formatted address
   - Line items table: image thumbnail, product name, variant label, unit price, qty, line total
@@ -726,10 +726,10 @@ Multi-step checkout with Stripe test-mode payment and stock decrement.
 
 - Create `app/(shop)/checkout/page.tsx` — `requireRole(session, "customer")`
 - Create `app/(shop)/checkout/success/page.tsx`
-- Create `lib/stripe/index.ts` — Stripe client + `createPaymentIntent()` from `library-docs.md`
+- Create `lib/stripe/index.ts` — Stripe client + Checkout Session helper from `library-docs.md`
 - Add Stripe env vars: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
-- Create `lib/db/actions/checkout.action.ts` — `createOrder()`: validate stock → calculate subtotal + tax (`subtotalCents * taxRateBps / 10000`) + shipping → create `Order` + `OrderItem` records (status `PENDING`) → decrement `ProductVariant.stock` → clear `Cart` → `createPaymentIntent(totalCents, orderId)` → return `{ orderId, clientSecret }`
-- Create `app/api/webhooks/stripe/route.ts` — verify signature, `payment_intent.succeeded` → `updateOrderStatus(orderId, "CONFIRMED")`
+- Create `lib/db/actions/checkout.action.ts` — `createOrder()`: validate stock → calculate subtotal + tax (`subtotalCents * taxRateBps / 10000`) + shipping → create `Order` + `OrderItem` records (status `PENDING`) → decrement `ProductVariant.stock` → clear `Cart` → create Checkout Session (`ui_mode: "elements"`) → return `{ orderId, clientSecret }`
+- Create `app/api/webhooks/stripe/route.ts` — verify signature, `checkout.session.completed` → `updateOrderStatus(orderId, "CONFIRMED")`
 - Create `lib/validations/checkout.validation.ts`
 - Create `components/shop/checkout/` — `AddressStep`, `ShippingStep`, `PaymentStep`, `OrderSummary`
 - Test card: `4242 4242 4242 4242`, any future date, any CVC

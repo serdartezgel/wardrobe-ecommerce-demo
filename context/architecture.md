@@ -200,7 +200,7 @@
     │   ├── index.ts                     → Resend client + send() wrapper
     │   └── templates/                   → React Email templates (order-confirm, shipped, etc.)
     ├── stripe/
-    │   └── index.ts                     → Stripe client, createPaymentIntent helper
+    │   └── index.ts                     → Stripe client, Checkout Session helper
     ├── seo/
     │   ├── metadata.ts                  → generateMetadata factories per page type
     │   └── jsonld.ts                    → JSON-LD builders (Product schema)

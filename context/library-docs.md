@@ -1025,11 +1025,28 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   typescript: true,
 });
 
-export async function createPaymentIntent(amountCents: number, orderId: string) {
-  return stripe.paymentIntents.create({
-    amount: amountCents,
-    currency: "usd",
-    automatic_payment_methods: { enabled: true },
+export async function createCheckoutSession({
+  customerEmail,
+  lineItems,
+  orderId,
+}: {
+  customerEmail: string;
+  lineItems: Array<{ name: string; unitAmountCents: number; quantity: number }>;
+  orderId: string;
+}) {
+  return stripe.checkout.sessions.create({
+    ui_mode: "elements",
+    mode: "payment",
+    customer_email: customerEmail,
+    line_items: lineItems.map((item) => ({
+      price_data: {
+        currency: "usd",
+        product_data: { name: item.name },
+        unit_amount: item.unitAmountCents,
+      },
+      quantity: item.quantity,
+    })),
+    return_url: `${process.env.NEXT_PUBLIC_APP_URL}/checkout/success?orderId=${orderId}&session_id={CHECKOUT_SESSION_ID}`,
     metadata: { orderId },
   });
 }
@@ -1039,13 +1056,14 @@ export async function createPaymentIntent(amountCents: number, orderId: string) 
 
 ```
 1. Customer submits order form
-2. Server action creates Order (status: pending) + calls createPaymentIntent
+2. Server action creates Order (status: pending) + calls createCheckoutSession with `ui_mode: "elements"`
 3. Returns { clientSecret } to client
-4. Client mounts Stripe Elements (loadStripe + Elements provider)
-5. Customer enters test card and confirms payment
+4. Client mounts Stripe Checkout Elements (`CheckoutElementsProvider`)
+5. Customer enters test card and confirms with `checkout.confirm()`
 6. Stripe webhook → app/api/webhooks/stripe/route.ts
-7. Webhook verifies signature, updates Order status to confirmed
-8. revalidatePath on order pages
+7. Webhook verifies signature, handles `checkout.session.completed`, updates Order status to confirmed, and clears the customer's cart
+8. Success page also retrieves the stored Checkout Session and clears the cart if Stripe reports it paid, so local testing does not depend solely on webhook forwarding
+9. revalidatePath on order pages
 ```
 
 ### Webhook Handler
@@ -1070,9 +1088,9 @@ export async function POST(request: Request) {
     return new Response("Invalid signature", { status: 400 });
   }
 
-  if (event.type === "payment_intent.succeeded") {
-    const intent = event.data.object as Stripe.PaymentIntent;
-    const orderId = intent.metadata.orderId;
+  if (event.type === "checkout.session.completed") {
+    const checkoutSession = event.data.object as Stripe.Checkout.Session;
+    const orderId = checkoutSession.metadata?.orderId;
     // update order status to confirmed
   }
 
@@ -1084,7 +1102,7 @@ export async function POST(request: Request) {
 
 - Always test mode — `STRIPE_SECRET_KEY` must be a `sk_test_` key
 - Always verify webhook signature — never trust webhook payload without `constructEvent`
-- Always pass `orderId` in `metadata` — links the PaymentIntent back to our Order
+- Always pass `orderId` in `metadata` — links the Checkout Session back to our Order
 - Never store full card details — Stripe handles PCI compliance
 - Test card: `4242 4242 4242 4242` / any future date / any CVC
 
@@ -1344,6 +1362,8 @@ This section grows as new libraries are added during implementation. Before addi
 | `tsx` | latest | TypeScript seed script runner |
 | `dotenv` | latest | Env var loading for `prisma.config.ts` |
 | `stripe` | latest | Test-mode payment integration |
+| `@stripe/stripe-js` | latest | Stripe browser SDK for Payment Element confirmation |
+| `@stripe/react-stripe-js` | latest | React bindings for Stripe Elements checkout UI |
 | `resend` | latest | Transactional email delivery |
 | `@react-email/components` | latest | React Email template components |
 | `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` | v3 | Cloudflare R2 image storage |

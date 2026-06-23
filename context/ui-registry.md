@@ -1015,6 +1015,61 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `max-w-2xl rounded-3xl border border-border p-4`, `h-9 rounded-3xl border border-transparent bg-input/50`, `min-h-32 rounded-3xl border border-border bg-transparent`
 - **Notes:** Customer-only review form. If a customer already reviewed the product, the form edits that review; every edit returns the review to pending moderation.
 
+### CheckoutForm
+- **File:** `components/shop/checkout/checkout-form.tsx`
+- **Used on:** Feature 29 checkout page.
+- **Props:** `checkout: CheckoutData` — authenticated cart, saved addresses, tax, and shipping tiers.
+- **Props:** `publishableKey: string | null` — Stripe browser key used to load Stripe.js.
+- **Key classes:** `grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]`, `h-9 cursor-pointer rounded-3xl border border-border px-3`, `bg-primary text-primary-foreground`
+- **Notes:** Owns the single-page checkout wizard state for Address, Shipping, and Review & Pay. Creates the pending order before mounting Stripe Elements; the cart stays available until the Stripe webhook confirms payment and clears it.
+
+### AddressStep
+- **File:** `components/shop/checkout/address-step.tsx`
+- **Used on:** Feature 29 checkout address step.
+- **Props:** `addressMode: "saved" | "new"` — current address mode.
+- **Props:** `addresses: CheckoutAddress[]` — saved customer addresses.
+- **Props:** `control: Control<CheckoutFormValues>` — React Hook Form control.
+- **Props:** `errors: FieldErrors<CheckoutFormValues>` — validation errors.
+- **Props:** `savedAddressId: string` — selected saved address.
+- **Props:** `onAddressModeChange: (mode) => void` — switches saved/new mode.
+- **Props:** `onSavedAddressChange: (addressId) => void` — selects a saved address.
+- **Key classes:** `flex flex-col gap-5`, `cursor-pointer`, `flex gap-3 p-4`, `grid gap-4 md:grid-cols-3`
+- **Notes:** Uses shadcn `RadioGroup` with unique values per saved address and an inline new-address form using Field/FieldLabel/FieldError.
+
+### ShippingStep
+- **File:** `components/shop/checkout/shipping-step.tsx`
+- **Used on:** Feature 29 checkout shipping step.
+- **Props:** `control: Control<CheckoutFormValues>` — React Hook Form control.
+- **Props:** `shippingTiers: ShippingTierInput[]` — parsed Store Settings shipping tiers.
+- **Props:** `subtotalCents: number` — cart subtotal for free-shipping messaging.
+- **Key classes:** `gap-3`, `flex items-center gap-3 p-4`, `size-10 rounded-full bg-muted text-muted-foreground`
+- **Notes:** Radio list of settings-backed shipping tiers. Free-over thresholds are displayed in currency while tier IDs remain the submitted value.
+
+### PaymentStep
+- **File:** `components/shop/checkout/payment-step.tsx`
+- **Used on:** Feature 29 checkout review/payment step.
+- **Props:** `clientSecret: string` — Stripe Checkout Session client secret.
+- **Props:** `isPending: boolean` — disables confirmation while work is pending.
+- **Props:** `orderId: string` — used in the success return URL.
+- **Key classes:** `rounded-3xl border border-border bg-card p-4`, `cursor-pointer`
+- **Notes:** Must render inside Stripe `Elements`. Confirms payment with `redirect: "if_required"` and navigates to `/checkout/success?orderId=...` on success.
+
+### CheckoutSuccessCartSync
+- **File:** `components/shop/checkout/checkout-success-cart-sync.tsx`
+- **Used on:** Feature 29 checkout success page.
+- **Props:** `cart: CartView` — reconciled cart returned after Stripe payment sync.
+- **Key classes:** None; renders `null`.
+- **Notes:** Client bridge that dispatches `wardrobe-cart:updated` on the success page so the already-mounted shop shell cart badge and panel reflect the cleared customer cart.
+
+### OrderSummary
+- **File:** `components/shop/checkout/order-summary.tsx`
+- **Used on:** Feature 29 checkout review/sidebar summary.
+- **Props:** `cart: CartView` — current authenticated cart.
+- **Props:** `shippingTier: ShippingTierInput | null` — selected shipping tier.
+- **Props:** `taxRateBps: number` — Store Settings tax rate in basis points.
+- **Key classes:** `flex flex-col gap-4`, `line-clamp-1 font-heading text-sm font-semibold`, `text-lg font-semibold text-foreground`
+- **Notes:** Shared summary block used in both the payment step and sidebar card. Computes display-only shipping/tax/total from the selected tier; server action recalculates before writing the order.
+
 ---
 
 ## Update Log
@@ -1056,3 +1111,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-23 | GlobalSearchInput, SearchDrawer, FilterBar, ProductGrid, SearchPagination, MobileHomeSearch | Feature 26 added | Search page with reusable global search input, product suggestions under the input, Feature 24 grid/filter reuse without local search on `/search`, search pagination, and removal of the old mobile homepage search. |
 | 2026-06-23 | None | Feature 27 added | Collection landing page reused the existing storefront product grid, breadcrumb, and media styling without adding a new custom component. |
 | 2026-06-23 | CartPanel, CartInitializer, ProductPurchasePanel, Navbar, ShopShell | Feature 28 added | Full cart implementation with guest Zustand cart, authenticated database cart, customer merge bridge, reactive cart badge, and store-team view-only handling. |
+| 2026-06-23 | CheckoutForm, AddressStep, ShippingStep, PaymentStep, CheckoutSuccessCartSync, OrderSummary | Feature 29 added | Single-page customer checkout wizard with settings-backed shipping/tax, saved/new address selection, pending order creation, Stripe Checkout Sessions Payment Element confirmation, and cart badge clearing. |

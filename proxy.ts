@@ -12,6 +12,7 @@ export async function proxy(request: NextRequest) {
   );
   const isDashboard = pathname.startsWith("/dashboard");
   const isAccount = pathname.startsWith("/account");
+  const isCheckout = pathname.startsWith("/checkout");
   const isAdminOnly =
     pathname.startsWith("/dashboard/settings") ||
     pathname.startsWith("/dashboard/management");
@@ -26,7 +27,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(destination, request.url));
   }
 
-  if (isAccount) {
+  if (isAccount || isCheckout) {
     if (!session) {
       const url = new URL("/sign-in", request.url);
       url.searchParams.set("callbackUrl", pathname + request.nextUrl.search);

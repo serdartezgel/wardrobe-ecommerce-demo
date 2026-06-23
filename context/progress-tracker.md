@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 9 — Commerce
-**Last completed:** 28 Cart (Full Implementation)
+**Last completed:** 29 Checkout
 **In progress:** None
-**Next:** 29 Checkout
+**Next:** 30 Customer Account Pages
 
 ---
 
@@ -69,7 +69,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 9 — Commerce
 
 - [x] 28 Cart (Full Implementation)
-- [ ] 29 Checkout
+- [x] 29 Checkout
 - [ ] 30 Customer Account Pages
 
 ### Phase 10 — Polish
@@ -152,6 +152,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-23 - Feature 28 restores guest add-to-cart on the PDP while keeping wishlist, reviews, account pages, and checkout customer-only. Admin/staff storefront sessions remain view-only and do not read or mutate stale guest cart data.
 - 2026-06-23 - Feature 28 keeps the cart panel custom and non-modal. Customer cart state is loaded in the shop layout, held in `ShopShell`, and updated from cart server action return values so the panel and navbar badge stay in sync.
 - 2026-06-23 - Feature 28 guest-cart merge runs from a client bridge only after a customer session exists. Invalid, inactive, unpublished, or out-of-stock guest items are skipped during merge, and merged quantities are capped by stock and the cart quantity limit.
+- 2026-06-23 - Feature 29 checkout is one customer-only multi-step form at `/checkout`, not separate pages per step. `/checkout/success` is the only additional page after payment submission.
+- 2026-06-23 - Feature 29 uses Stripe Checkout Sessions with `ui_mode: "elements"` plus the Payment Element for the custom checkout UI, adding `@stripe/stripe-js` and `@stripe/react-stripe-js`. The order is created as `PENDING`, stock is decremented, and the Stripe webhook confirms the order to `CONFIRMED` before clearing the cart.
+- 2026-06-23 - Feature 29 adds shadcn `radio-group` for checkout address and shipping selection instead of hand-rolled radio controls.
 
 ---
 
@@ -190,3 +193,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-23 - Feature 26 Search Page: added `/search` with Store Settings-backed noindex metadata, empty-query redirect to `/`, global active/published product search, global refinement filters without a local search input, Feature 24 `FilterBar`/`ProductGrid` reuse, search-specific empty states, and pagination. Added reusable `GlobalSearchInput` for the search drawer with 5 product suggestions beneath the input, disabled empty search submission, closes the drawer after valid submit, removed the mobile homepage search, and preserved the root metadata title fix that prevents duplicated branding.
 - 2026-06-23 - Feature 27 Collections Landing Page: added `/collections/[slug]` with Store Settings-backed metadata, active-collection 404 behavior, a cover image banner with collection name overlay, description and product count copy, and the existing storefront product grid for assigned active/published products. Added `getPublicCollectionBySlug()` and implemented `buildCollectionMetadata()`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-23 - Feature 28 Cart Full Implementation: added `lib/db/queries/cart.queries.ts`, `lib/db/actions/cart.action.ts`, and `lib/validations/cart.validation.ts` for authenticated customer cart reads/mutations and guest-cart merge. Added `components/shop/cart/cart-initializer.tsx`, wired the shop layout/shell/navbar/cart panel to guest vs customer cart sources, restored guest add-to-cart on PDP, and kept admin/staff storefront cart access view-only. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
+- 2026-06-23 - Feature 29 Checkout: added customer-only `/checkout` as a single multi-step form for address, shipping, and review/payment, plus `/checkout/success`; added checkout query/action/validation layers, Stripe helper, Stripe webhook handler, Payment Element UI, shadcn radio-group, and Stripe browser dependencies. The checkout action validates stock, snapshots address/items, creates a pending order, decrements stock, and returns a Checkout Session client secret for confirmation; the webhook clears the authenticated cart after paid confirmation.

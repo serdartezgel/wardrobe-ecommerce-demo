@@ -847,6 +847,8 @@ Never install a new package without a clear reason. Check first:
 | `resend`                                             | Transactional email delivery                             |
 | `@react-email/components`                            | React Email template components                          |
 | `stripe`                                             | Stripe test-mode payment integration                     |
+| `@stripe/stripe-js`                                  | Stripe browser SDK for Payment Element confirmation      |
+| `@stripe/react-stripe-js`                             | React bindings for Stripe Elements checkout UI           |
 | `pino`, `pino-pretty`                                | Structured server-side logging                           |
 | `@faker-js/faker`                                    | Seed data generation                                     |
 | `tsx`                                                | TypeScript seed script runner (`npx tsx prisma/seed.ts`) |
