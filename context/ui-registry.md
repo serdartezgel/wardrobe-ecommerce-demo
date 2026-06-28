@@ -1070,6 +1070,85 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `flex flex-col gap-4`, `line-clamp-1 font-heading text-sm font-semibold`, `text-lg font-semibold text-foreground`
 - **Notes:** Shared summary block used in both the payment step and sidebar card. Computes display-only shipping/tax/total from the selected tier; server action recalculates before writing the order.
 
+### AccountTabs
+- **File:** `components/shop/account/account-tabs.tsx`
+- **Used on:** Feature 30 `/account/*` layout.
+- **Props:** `children: ReactNode` — active account page content rendered below the tab bar.
+- **Key classes:** `w-full justify-start overflow-x-auto`, `mt-6`
+- **Notes:** Client wrapper around shadcn Tabs using pathname-derived active state. It is the account navigation surface on both desktop and mobile; no account sidebar is used.
+
+### AccountProfileForm
+- **File:** `components/shop/account/account-profile-form.tsx`
+- **Used on:** Feature 30 `/account/profile`.
+- **Props:** `profile: CustomerProfile` — current customer name, email, avatar, and timestamps.
+- **Key classes:** `size-20`, `w-80 max-w-full`, `truncate rounded-3xl border border-border bg-muted/50`, `justify-end border-t`
+- **Notes:** Mirrors the dashboard profile form pattern for customers. Uses Better Auth session-safe profile updates via `updateCustomerProfile`, R2 avatar upload, read-only email, Field/FieldLabel/FieldError, and Sonner feedback.
+
+### AccountAddressesManager
+- **File:** `components/shop/account/account-addresses-manager.tsx`
+- **Used on:** Feature 30 `/account/addresses`.
+- **Props:** `addresses: CustomerAddress[]` — customer-owned saved delivery addresses.
+- **Key classes:** `grid gap-4 md:grid-cols-2`, `flex flex-wrap gap-2`, `max-h-[90vh] overflow-y-auto sm:max-w-lg`
+- **Notes:** Customer address CRUD surface with add/edit dialog, default-address action, and delete action. Uses shadcn Dialog plus React Hook Form/Zod Field controls. The first created address becomes default, and deleting the default promotes the newest remaining address.
+
+### AccountOrdersList
+- **File:** `components/shop/account/account-orders-list.tsx`
+- **Used on:** Feature 30 `/account/orders`.
+- **Props:** `orders: CustomerOrderRow[]` — customer-scoped order summaries.
+- **Key classes:** `grid gap-4`, `flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`, `py-12 text-center text-sm text-muted-foreground`
+- **Notes:** Read-only customer order history cards with status badge, item count, total, and View link. Empty state stays text-only.
+
+### AccountOrderItemsTable
+- **File:** `components/shop/account/account-order-items-table.tsx`
+- **Used on:** Feature 30 `/account/orders/[orderId]`.
+- **Props:** `items: AccountOrderItem[]` — order item snapshots visible to the owning customer.
+- **Key classes:** `overflow-hidden rounded-3xl border border-border bg-card`, `overflow-x-auto`, `flex size-14 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted`
+- **Notes:** Customer-facing line item table based on the dashboard order line item pattern, scoped to order snapshots and responsive overflow.
+
+### AccountOrderTimeline
+- **File:** `components/shop/account/account-order-timeline.tsx`
+- **Used on:** Feature 30 `/account/orders/[orderId]`.
+- **Props:** `status: OrderStatusValue` — current order status.
+- **Props:** `createdAt: Date` — order creation timestamp.
+- **Props:** `updatedAt: Date` — latest order update timestamp.
+- **Key classes:** `grid gap-4 md:grid-cols-5`, `border-l border-border pl-3`, `size-2 rounded-full`
+- **Notes:** Reuses the derived timeline behavior from dashboard orders. It remains schema-free until audit/status history is introduced later.
+
+### RequestReturnButton
+- **File:** `components/shop/account/request-return-button.tsx`
+- **Used on:** Feature 30 delivered order detail pages.
+- **Props:** `orderId: string` — customer-owned delivered order to move into return requested.
+- **Key classes:** `cursor-pointer`
+- **Notes:** Client server-action button that calls `requestReturn`, shows a spinner during `useTransition`, and refreshes the route after success. It is only rendered for `DELIVERED` orders.
+
+### AccountWishlistGrid
+- **File:** `components/shop/account/account-wishlist-grid.tsx`
+- **Used on:** Feature 30 `/account/wishlist`.
+- **Props:** `items: CustomerWishlistItem[]` — product-level wishlist items.
+- **Key classes:** `grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4`, `aspect-4/5 overflow-hidden rounded-3xl border border-border bg-muted`, `line-clamp-2 font-heading text-base font-semibold text-foreground`
+- **Notes:** Wishlist is product-level because `WishlistItem` references `Product`, not variants. The primary action links to the PDP to choose options; removal stays inline through `removeFromWishlist`.
+
+### AccountReviewsList
+- **File:** `components/shop/account/account-reviews-list.tsx`
+- **Used on:** Feature 30 `/account/reviews`.
+- **Props:** `reviews: CustomerReview[]` — current customer's submitted reviews.
+- **Key classes:** `grid gap-4`, `flex items-center gap-1 text-sm font-medium`, `text-sm leading-6 text-muted-foreground`
+- **Notes:** Read-only review history with semantic review status badge and PDP link for editing. The PDP remains the source of truth for review submit/edit behavior.
+
+### AccountOrderStatusBadge
+- **File:** `components/shop/account/account-order-status-badge.tsx`
+- **Used on:** Feature 30 account order list/detail pages.
+- **Props:** `status: OrderStatusValue` — order status to display.
+- **Key classes:** `ORDER_STATUS_CLASSES[status]`
+- **Notes:** Thin account-facing wrapper over existing semantic order status tokens.
+
+### AccountReviewStatusBadge
+- **File:** `components/shop/account/account-review-status-badge.tsx`
+- **Used on:** Feature 30 account reviews page.
+- **Props:** `status: ReviewStatusValue` — review moderation status to display.
+- **Key classes:** `REVIEW_STATUS_CLASSES[status]`
+- **Notes:** Thin account-facing wrapper over existing semantic review status tokens.
+
 ---
 
 ## Update Log
@@ -1112,3 +1191,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-23 | None | Feature 27 added | Collection landing page reused the existing storefront product grid, breadcrumb, and media styling without adding a new custom component. |
 | 2026-06-23 | CartPanel, CartInitializer, ProductPurchasePanel, Navbar, ShopShell | Feature 28 added | Full cart implementation with guest Zustand cart, authenticated database cart, customer merge bridge, reactive cart badge, and store-team view-only handling. |
 | 2026-06-23 | CheckoutForm, AddressStep, ShippingStep, PaymentStep, CheckoutSuccessCartSync, OrderSummary | Feature 29 added | Single-page customer checkout wizard with settings-backed shipping/tax, saved/new address selection, pending order creation, Stripe Checkout Sessions Payment Element confirmation, and cart badge clearing. |
+| 2026-06-29 | AccountTabs, AccountProfileForm, AccountAddressesManager, AccountOrdersList, AccountOrderItemsTable, AccountOrderTimeline, RequestReturnButton, AccountWishlistGrid, AccountReviewsList, AccountOrderStatusBadge, AccountReviewStatusBadge | Feature 30 added | Customer account pages with tabs-only navigation, profile/avatar update, order history/detail with return request, address CRUD, product-level wishlist PDP handoff, and read-only review history. |

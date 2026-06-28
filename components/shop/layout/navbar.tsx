@@ -226,6 +226,12 @@ function UserMenu({ user }: { user: ShopUser }) {
               >
                 <Link href="/account/wishlist">Wishlist</Link>
               </DropdownMenuItem>
+              <DropdownMenuItem
+                asChild
+                className="cursor-pointer focus:bg-primary/10 focus:text-primary"
+              >
+                <Link href="/account/reviews">Reviews</Link>
+              </DropdownMenuItem>
             </>
           ) : (
             <DropdownMenuItem

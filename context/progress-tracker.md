@@ -6,10 +6,10 @@ Update this file after every completed feature. Any AI agent reading this should
 
 ## Current Status
 
-**Phase:** Phase 9 — Commerce
-**Last completed:** 29 Checkout
+**Phase:** Phase 10 — Polish
+**Last completed:** 30 Customer Account Pages
 **In progress:** None
-**Next:** 30 Customer Account Pages
+**Next:** 31 SEO Implementation
 
 ---
 
@@ -70,7 +70,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 28 Cart (Full Implementation)
 - [x] 29 Checkout
-- [ ] 30 Customer Account Pages
+- [x] 30 Customer Account Pages
 
 ### Phase 10 — Polish
 
@@ -155,6 +155,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-23 - Feature 29 checkout is one customer-only multi-step form at `/checkout`, not separate pages per step. `/checkout/success` is the only additional page after payment submission.
 - 2026-06-23 - Feature 29 uses Stripe Checkout Sessions with `ui_mode: "elements"` plus the Payment Element for the custom checkout UI, adding `@stripe/stripe-js` and `@stripe/react-stripe-js`. The order is created as `PENDING`, stock is decremented, and the Stripe webhook confirms the order to `CONFIRMED` before clearing the cart.
 - 2026-06-23 - Feature 29 adds shadcn `radio-group` for checkout address and shipping selection instead of hand-rolled radio controls.
+- 2026-06-29 - Feature 30 customer account navigation uses shadcn Tabs for both desktop and mobile instead of the originally planned account sidebar, keeping the storefront account area lighter and less noisy.
+- 2026-06-29 - Feature 30 keeps wishlist actions product-level because `WishlistItem` stores `Product`, not `ProductVariant`; wishlist cards link to the PDP for size/color selection rather than adding an arbitrary variant to cart.
+- 2026-06-29 - Feature 30 customer return requests are limited to delivered orders and move the order to `RETURN_REQUESTED`; dashboard staff/admin remain responsible for return approval or rejection.
 
 ---
 
@@ -194,3 +197,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-23 - Feature 27 Collections Landing Page: added `/collections/[slug]` with Store Settings-backed metadata, active-collection 404 behavior, a cover image banner with collection name overlay, description and product count copy, and the existing storefront product grid for assigned active/published products. Added `getPublicCollectionBySlug()` and implemented `buildCollectionMetadata()`. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-23 - Feature 28 Cart Full Implementation: added `lib/db/queries/cart.queries.ts`, `lib/db/actions/cart.action.ts`, and `lib/validations/cart.validation.ts` for authenticated customer cart reads/mutations and guest-cart merge. Added `components/shop/cart/cart-initializer.tsx`, wired the shop layout/shell/navbar/cart panel to guest vs customer cart sources, restored guest add-to-cart on PDP, and kept admin/staff storefront cart access view-only. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check`.
 - 2026-06-23 - Feature 29 Checkout: added customer-only `/checkout` as a single multi-step form for address, shipping, and review/payment, plus `/checkout/success`; added checkout query/action/validation layers, Stripe helper, Stripe webhook handler, Payment Element UI, shadcn radio-group, and Stripe browser dependencies. The checkout action validates stock, snapshots address/items, creates a pending order, decrements stock, and returns a Checkout Session client secret for confirmation; the webhook clears the authenticated cart after paid confirmation.
+- 2026-06-29 - Feature 30 Customer Account Pages: added customer-only `/account` tabs layout and pages for profile, orders, order detail, addresses, wishlist, and reviews. Added `lib/db/queries/account.queries.ts`, `lib/db/actions/account.action.ts`, `lib/validations/account.validation.ts`, and `components/shop/account/` components. Profile updates use Better Auth `updateUser`, addresses support CRUD/defaulting, delivered order detail supports return requests, wishlist removal stays inline while add-to-cart hands off to the PDP, and review history links back to products for edits.

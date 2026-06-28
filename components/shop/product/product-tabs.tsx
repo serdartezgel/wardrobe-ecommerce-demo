@@ -36,7 +36,10 @@ export function ProductTabs({
         <dl className="grid max-w-3xl gap-3 text-sm sm:grid-cols-2">
           <DetailItem label="Brand" value={product.brandName} />
           <DetailItem label="Category" value={product.categoryName} />
-          <DetailItem label="SKU" value={selectedVariant?.sku ?? "Unavailable"} />
+          <DetailItem
+            label="SKU"
+            value={selectedVariant?.sku ?? "Unavailable"}
+          />
           <DetailItem
             label="Product details"
             value={product.details ?? "No additional details."}
@@ -44,12 +47,12 @@ export function ProductTabs({
         </dl>
       </TabsContent>
       <TabsContent value="reviews" className="flex flex-col gap-6">
-        <ReviewList reviews={reviews} />
         <ReviewForm
           productId={product.id}
           existingReview={customerState.review}
           userRole={userRole}
         />
+        <ReviewList reviews={reviews} />
       </TabsContent>
     </Tabs>
   );

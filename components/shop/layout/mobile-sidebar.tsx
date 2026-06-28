@@ -116,10 +116,23 @@ export function MobileSidebar({
                 </SheetClose>
                 <SheetClose asChild>
                   <Link
+                    href="/account/addresses"
+                    className="text-sm font-medium"
+                  >
+                    Addresses
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link
                     href="/account/wishlist"
                     className="text-sm font-medium"
                   >
                     Wishlist
+                  </Link>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link href="/account/reviews" className="text-sm font-medium">
+                    Reviews
                   </Link>
                 </SheetClose>
               </>
