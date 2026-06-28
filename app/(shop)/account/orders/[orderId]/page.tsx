@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -28,6 +29,10 @@ import { formatCents, formatDate, truncateText } from "@/lib/utils/format";
 interface AccountOrderDetailPageProps {
   params: Promise<{ orderId: string }>;
 }
+
+export const metadata: Metadata = {
+  title: "Order detail",
+};
 
 export default async function AccountOrderDetailPage({
   params,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { SearchParams } from "nuqs/server";
@@ -14,7 +15,13 @@ import {
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { syncCheckoutPayment } from "@/lib/db/actions/checkout.action";
 import { getCheckoutSuccessOrder } from "@/lib/db/queries/checkout.queries";
+import { noIndexMetadata } from "@/lib/seo/metadata";
 import { formatCents } from "@/lib/utils/format";
+
+export const metadata: Metadata = {
+  title: "Order confirmed",
+  robots: noIndexMetadata,
+};
 
 interface CheckoutSuccessPageProps {
   searchParams: Promise<SearchParams>;

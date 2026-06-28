@@ -13,7 +13,7 @@ import { getStoreBranding } from "@/lib/db/queries/settings.queries";
 
 export async function generateMetadata(): Promise<Metadata> {
   const branding = await getStoreBranding();
-  const title = `${branding.name} | Multi-brand essentials`;
+  const title = "Multi-brand essentials";
   const description = `Shop ${branding.name} for curated multi-brand essentials, current deals, featured collections, and new arrivals.`;
 
   return {

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
+
 import { AccountWishlistGrid } from "@/components/shop/account/account-wishlist-grid";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getCustomerWishlist } from "@/lib/db/queries/account.queries";
+
+export const metadata: Metadata = {
+  title: "Wishlist",
+};
 
 export default async function AccountWishlistPage() {
   const session = await requireAuth();

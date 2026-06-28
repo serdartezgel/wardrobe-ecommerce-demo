@@ -35,3 +35,7 @@ export function buildProductJsonLd(
     })),
   };
 }
+
+export function stringifyJsonLd(value: Record<string, unknown>): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}

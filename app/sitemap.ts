@@ -1,14 +1,36 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+import { getSitemapEntries } from "@/lib/db/queries/seo.queries";
+import { buildAbsoluteUrl } from "@/lib/seo/url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const entries = await getSitemapEntries();
+  const now = new Date();
+
   return [
     {
-      url: baseUrl,
-      lastModified: new Date(),
+      url: buildAbsoluteUrl("/"),
+      lastModified: now,
       changeFrequency: "daily",
       priority: 1,
     },
+    ...entries.categories.map((category) => ({
+      url: buildAbsoluteUrl(`/${category.slug}`),
+      lastModified: category.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+    ...entries.products.map((product) => ({
+      url: buildAbsoluteUrl(`/${product.categorySlug}/${product.slug}`),
+      lastModified: product.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
+    ...entries.collections.map((collection) => ({
+      url: buildAbsoluteUrl(`/collections/${collection.slug}`),
+      lastModified: collection.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
   ];
 }

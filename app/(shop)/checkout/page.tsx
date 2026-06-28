@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CheckoutForm } from "@/components/shop/checkout/checkout-form";
@@ -5,6 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getCheckoutData } from "@/lib/db/queries/checkout.queries";
+import { noIndexMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = {
+  title: "Checkout",
+  robots: noIndexMetadata,
+};
 
 export default async function CheckoutPage() {
   const session = await requireAuth();

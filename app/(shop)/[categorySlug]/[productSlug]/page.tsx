@@ -21,7 +21,7 @@ import {
 } from "@/lib/db/queries/product.queries";
 import { getApprovedReviews } from "@/lib/db/queries/review.queries";
 import { getStoreBranding } from "@/lib/db/queries/settings.queries";
-import { buildProductJsonLd } from "@/lib/seo/jsonld";
+import { buildProductJsonLd, stringifyJsonLd } from "@/lib/seo/jsonld";
 import { buildProductMetadata } from "@/lib/seo/metadata";
 
 type ProductPageProps = {
@@ -42,7 +42,11 @@ export async function generateMetadata({
 
   if (!product) {
     return {
-      title: `Product not found | ${branding.name}`,
+      title: "Product not found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
@@ -109,8 +113,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       <script
         type="application/ld+json"
-        // JSON-LD is generated from trusted server-side product fields.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: stringifyJsonLd(jsonLd) }}
       />
     </main>
   );

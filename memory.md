@@ -1,52 +1,56 @@
-# Memory - Feature 30 Customer Account Pages
+# Memory - Feature 31 SEO Implementation
 
-Last updated: 2026-06-29 02:20 +03:00
+Last updated: 2026-06-29 02:30 +03:00
 
 ## What was built
 
-Feature 30 Customer Account Pages is complete.
+Feature 31 SEO Implementation is complete.
 
-Added customer-only `/account` routes with tabs-only navigation instead of an account sidebar: `/account/profile`, `/account/orders`, `/account/orders/[orderId]`, `/account/addresses`, `/account/wishlist`, and `/account/reviews`.
+Root metadata in `app/layout.tsx` now uses Store Settings branding with `metadataBase`, `applicationName`, Open Graph site data, and a dynamic title template.
 
-Added account UI components under `components/shop/account/`: `AccountTabs`, `AccountProfileForm`, `AccountAddressesManager`, `AccountOrdersList`, `AccountOrderItemsTable`, `AccountOrderTimeline`, `RequestReturnButton`, `AccountWishlistGrid`, `AccountReviewsList`, `AccountOrderStatusBadge`, and `AccountReviewStatusBadge`.
+SEO helpers were refined in `lib/seo/metadata.ts` so page helpers return page-specific titles only while descriptions and Open Graph `siteName` still use dynamic Store Settings branding. `lib/seo/jsonld.ts` now includes `stringifyJsonLd()` to escape `<` in JSON-LD payloads.
 
-Added `lib/db/queries/account.queries.ts`, `lib/db/actions/account.action.ts`, and `lib/validations/account.validation.ts`.
+Added shared URL helpers in `lib/seo/url.ts` and a focused sitemap query layer in `lib/db/queries/seo.queries.ts`.
 
-Updated storefront account navigation in `components/shop/layout/navbar.tsx` and `components/shop/layout/mobile-sidebar.tsx` so Addresses and Reviews are discoverable.
+Replaced the placeholder `app/sitemap.ts` with a database-backed sitemap for home, all categories, active/published canonical product URLs, and active collections. `app/robots.ts` now uses the shared absolute URL helper.
 
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 30.
+Added noindex metadata to customer-only account and checkout surfaces, and added page titles to account subpages.
 
-Included the existing local edit in `components/shop/product/product-tabs.tsx`: the review form now renders before the approved review list, and the SKU detail item was reformatted.
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 31.
 
 ## Decisions made
 
-Account navigation uses shadcn Tabs on both desktop and mobile. The originally planned account sidebar was not built.
+Root metadata owns the dynamic store-name title suffix. Page metadata and `lib/seo/metadata.ts` helpers do not append the store name to titles, which prevents duplicated titles such as `Product | Store | Store`.
 
-Wishlist remains product-level because `WishlistItem` references `Product`, not `ProductVariant`. Wishlist cards remove inline, but their cart CTA links to the PDP so customers choose size and color before adding to cart.
+The sitemap intentionally lists only routes that exist and are public/indexable. `/deals` was not added because there is no `app/(shop)/deals/page.tsx` route in the current tree.
 
-Customer return requests are allowed only from delivered orders. The customer action moves the order to `RETURN_REQUESTED`; dashboard staff/admin still approve or reject returns.
+Sitemap reads live in `lib/db/queries/seo.queries.ts` instead of expanding storefront UI DTOs just to expose `updatedAt`.
 
-Customer profile updates use Better Auth `updateUser` so the session-backed name/avatar stays consistent with the shop shell.
+Account and checkout pages are protected customer surfaces and are marked noindex. Search remains noindex.
 
-No schema migration was needed.
+No UI components were added for this feature.
 
 ## Problems solved
 
-After adding the nested `/account` layout, `npx tsc --noEmit` initially failed on stale `.next/dev/types` route helpers. Running `npx next typegen` regenerated the route types and TypeScript passed.
+Feature 31 fixed the metadata ownership issue where dynamic store names could be rendered twice if both page metadata and layout metadata added the store suffix.
+
+The product JSON-LD script now follows the installed Next.js guidance to escape `<` during serialization.
+
+Lint initially warned that `branding` was unused after removing page-title suffixes; the helper now uses dynamic branding as Open Graph `siteName`.
 
 ## Current state
 
-Feature 30 is implemented and verified.
+Feature 31 is implemented and verified.
 
 Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`. The diff check reports only CRLF warnings.
 
-The user asked to commit all workspace changes including their local edits. Commit is the next step after this memory save.
+The user asked to save memory and commit all workspace changes with "yes to all." Memory has been saved; commit is the next step.
 
 ## Next session starts with
 
-Start Feature 31 SEO Implementation.
+Start Feature 32 Email Notifications.
 
-Read `AGENTS.md` order, restore this memory, then architect Feature 31 before building. Feature 31 should implement remaining storefront/account SEO rules, sitemap, robots, metadata, and JSON-LD polish according to `context/build-plan.md`.
+Restore memory, read `AGENTS.md` order, then architect Feature 32 before building. Feature 32 should use the Resend, React Email, and email best-practices skills before touching email code.
 
 ## Open questions
 

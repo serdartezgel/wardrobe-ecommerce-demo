@@ -28,11 +28,16 @@ type MetadataBrandingInput = {
   name: string;
 };
 
+export const noIndexMetadata: Metadata["robots"] = {
+  index: false,
+  follow: false,
+};
+
 export function buildProductMetadata(
   product: ProductMetadataInput,
   branding: MetadataBrandingInput
 ): Metadata {
-  const title = `${product.name} | ${branding.name}`;
+  const title = product.name;
   const description = product.description;
   const image = product.images[0]?.url;
 
@@ -42,6 +47,7 @@ export function buildProductMetadata(
     openGraph: {
       title,
       description,
+      siteName: branding.name,
       type: "website",
       ...(image && { images: [{ url: image, alt: product.name }] }),
     },
@@ -55,7 +61,7 @@ export function buildCategoryMetadata(
   category: CategoryMetadataInput,
   branding: MetadataBrandingInput
 ): Metadata {
-  const title = `${category.name} | ${branding.name}`;
+  const title = category.name;
   const description =
     category.productCount === undefined
       ? `Shop ${category.name} products at ${branding.name}.`
@@ -67,6 +73,7 @@ export function buildCategoryMetadata(
     openGraph: {
       title,
       description,
+      siteName: branding.name,
       type: "website",
     },
     alternates: {
@@ -79,7 +86,7 @@ export function buildCollectionMetadata(
   collection: CollectionMetadataInput,
   branding: MetadataBrandingInput
 ): Metadata {
-  const title = `${collection.name} | ${branding.name}`;
+  const title = collection.name;
   const description =
     collection.description ??
     (collection.productCount === undefined
@@ -92,6 +99,7 @@ export function buildCollectionMetadata(
     openGraph: {
       title,
       description,
+      siteName: branding.name,
       type: "website",
       ...(collection.coverImageUrl && {
         images: [{ url: collection.coverImageUrl, alt: collection.name }],

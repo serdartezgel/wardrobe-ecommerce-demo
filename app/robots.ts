@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+import { buildAbsoluteUrl } from "@/lib/seo/url";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -18,6 +18,6 @@ export default function robots(): MetadataRoute.Robots {
         "/api",
       ],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: buildAbsoluteUrl("/sitemap.xml"),
   };
 }

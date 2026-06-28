@@ -31,7 +31,11 @@ export async function generateMetadata({
 
   if (!collection) {
     return {
-      title: `Collection not found | ${branding.name}`,
+      title: "Collection not found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 

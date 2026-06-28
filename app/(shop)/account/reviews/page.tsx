@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
+
 import { AccountReviewsList } from "@/components/shop/account/account-reviews-list";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getCustomerReviews } from "@/lib/db/queries/account.queries";
+
+export const metadata: Metadata = {
+  title: "Reviews",
+};
 
 export default async function AccountReviewsPage() {
   const session = await requireAuth();

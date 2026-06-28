@@ -40,7 +40,11 @@ export async function generateMetadata({
 
   if (!category) {
     return {
-      title: `Category not found | ${branding.name}`,
+      title: "Category not found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 

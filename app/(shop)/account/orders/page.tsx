@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
+
 import { AccountOrdersList } from "@/components/shop/account/account-orders-list";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getCustomerOrders } from "@/lib/db/queries/account.queries";
+
+export const metadata: Metadata = {
+  title: "Orders",
+};
 
 export default async function AccountOrdersPage() {
   const session = await requireAuth();

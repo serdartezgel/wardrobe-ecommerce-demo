@@ -7,6 +7,7 @@ import { Toaster } from "sonner";
 import { inter, notoSerif } from "@/app/fonts";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getStoreBranding } from "@/lib/db/queries/settings.queries";
+import { getBaseUrl } from "@/lib/seo/url";
 import { cn } from "@/lib/utils/index";
 
 import "./globals.css";
@@ -15,9 +16,21 @@ export async function generateMetadata(): Promise<Metadata> {
   const branding = await getStoreBranding();
 
   return {
-    title: `${branding.name}`,
+    metadataBase: new URL(getBaseUrl()),
+    title: {
+      default: branding.name,
+      template: `%s | ${branding.name}`,
+    },
     description:
       "A multi-brand wardrobe and sportswear store with curated collections, deals, and account tools.",
+    applicationName: branding.name,
+    openGraph: {
+      title: branding.name,
+      description:
+        "A multi-brand wardrobe and sportswear store with curated collections, deals, and account tools.",
+      siteName: branding.name,
+      type: "website",
+    },
   };
 }
 

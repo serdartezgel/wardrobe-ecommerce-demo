@@ -33,9 +33,7 @@ export async function generateMetadata({
     searchSearchParamsCache.parse(searchParams),
   ]);
   const query = parsedParams.q.trim();
-  const title = query
-    ? `Search results for "${query}" | ${branding.name}`
-    : `Search | ${branding.name}`;
+  const title = query ? `Search results for "${query}"` : "Search";
 
   return {
     title,

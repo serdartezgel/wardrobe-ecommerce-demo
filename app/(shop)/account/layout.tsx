@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
+
 import { AccountTabs } from "@/components/shop/account/account-tabs";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
+import { noIndexMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = {
+  title: "Account",
+  robots: noIndexMetadata,
+};
 
 export default async function AccountLayout({
   children,
