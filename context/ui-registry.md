@@ -1149,6 +1149,16 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Key classes:** `REVIEW_STATUS_CLASSES[status]`
 - **Notes:** Thin account-facing wrapper over existing semantic review status tokens.
 
+### TransactionalEmailTemplates
+- **File:** `lib/email/templates/password-reset.tsx`
+- **File:** `lib/email/templates/order-confirm.tsx`
+- **File:** `lib/email/templates/order-shipped.tsx`
+- **File:** `lib/email/templates/return-update.tsx`
+- **Used on:** Feature 32 transactional email notifications.
+- **Props:** Template-specific plain data props such as store name, customer name, order ID, totals, shipping method, and return outcome.
+- **Key classes:** None; templates use React Email structural components without app Tailwind UI classes.
+- **Notes:** Emails use `<Html lang="en" dir="ltr">`, specific `<title>` text in `<Head>`, a `<Preview>`, a single main heading, and direct `<Container lang="en" dir="ltr">` content for accessibility. All sending stays server-side through `sendEmail()`.
+
 ---
 
 ## Update Log
@@ -1193,3 +1203,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-23 | CheckoutForm, AddressStep, ShippingStep, PaymentStep, CheckoutSuccessCartSync, OrderSummary | Feature 29 added | Single-page customer checkout wizard with settings-backed shipping/tax, saved/new address selection, pending order creation, Stripe Checkout Sessions Payment Element confirmation, and cart badge clearing. |
 | 2026-06-29 | AccountTabs, AccountProfileForm, AccountAddressesManager, AccountOrdersList, AccountOrderItemsTable, AccountOrderTimeline, RequestReturnButton, AccountWishlistGrid, AccountReviewsList, AccountOrderStatusBadge, AccountReviewStatusBadge | Feature 30 added | Customer account pages with tabs-only navigation, profile/avatar update, order history/detail with return request, address CRUD, product-level wishlist PDP handoff, and read-only review history. |
 | 2026-06-29 | None | Feature 31 added | SEO implementation changed metadata, JSON-LD, sitemap, and robots behavior without adding or updating custom UI components. |
+| 2026-06-29 | TransactionalEmailTemplates | Feature 32 added | React Email templates for password reset, order confirmation, shipped update, and return update, all routed through the shared Resend wrapper. |

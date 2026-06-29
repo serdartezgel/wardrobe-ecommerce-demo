@@ -9,6 +9,7 @@ import { getCart, type CartView } from "@/lib/db/queries/cart.queries";
 import {
   getStoreSettings,
 } from "@/lib/db/queries/settings.queries";
+import { sendOrderConfirmationEmail } from "@/lib/email/order-notifications";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
 import {
@@ -365,6 +366,8 @@ export async function syncCheckoutPayment(
       isPaid = checkoutSession.payment_status === "paid";
     }
 
+    let didConfirmOrder = false;
+
     if (isPaid) {
       await prisma.$transaction(async (tx) => {
         if (order.status === OrderStatus.PENDING) {
@@ -372,6 +375,7 @@ export async function syncCheckoutPayment(
             where: { id: order.id },
             data: { status: OrderStatus.CONFIRMED },
           });
+          didConfirmOrder = true;
         }
 
         const cart = await tx.cart.findUnique({
@@ -388,6 +392,10 @@ export async function syncCheckoutPayment(
 
       revalidateCheckoutSurfaces(order.id);
       revalidatePath("/checkout/success");
+
+      if (didConfirmOrder) {
+        await sendOrderConfirmationEmail(order.id);
+      }
     }
 
     return {

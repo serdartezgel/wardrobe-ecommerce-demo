@@ -22,13 +22,15 @@ export function PasswordResetEmail({
   storeName,
 }: PasswordResetEmailProps) {
   return (
-    <Html lang="en">
-      <Head />
+    <Html lang="en" dir="ltr">
+      <Head>
+        <title>Reset your {storeName} password</title>
+      </Head>
       <Preview>
         Reset your {storeName} password. This secure link expires in 1 hour.
       </Preview>
       <Body>
-        <Container>
+        <Container lang="en" dir="ltr">
           <Heading>Set your password</Heading>
           <Text>
             A secure password link was requested for your {storeName} account:{" "}

@@ -4,6 +4,7 @@ import Stripe from "stripe";
 
 import { OrderStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { sendOrderConfirmationEmail } from "@/lib/email/order-notifications";
 import { getStripe } from "@/lib/stripe";
 
 export async function POST(request: Request) {
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
     const orderId = checkoutSession.metadata?.orderId;
 
     if (orderId && checkoutSession.payment_status === "paid") {
+      let didConfirmOrder = false;
+
       await prisma.$transaction(async (tx) => {
         const order = await tx.order.findUnique({
           where: { id: orderId },
@@ -43,6 +46,7 @@ export async function POST(request: Request) {
           where: { id: orderId },
           data: { status: OrderStatus.CONFIRMED },
         });
+        didConfirmOrder = true;
 
         const cart = await tx.cart.findUnique({
           where: { userId: order.userId },
@@ -61,6 +65,10 @@ export async function POST(request: Request) {
       revalidatePath("/dashboard/orders");
       revalidatePath(`/dashboard/orders/${orderId}`);
       revalidatePath("/account/orders");
+
+      if (didConfirmOrder) {
+        await sendOrderConfirmationEmail(orderId);
+      }
     }
   }
 

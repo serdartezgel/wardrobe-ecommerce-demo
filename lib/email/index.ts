@@ -41,6 +41,6 @@ export async function sendEmail(
   );
 
   if (error) {
-    throw new Error(error.message);
+    throw new Error(`${error.name}: ${error.message}`);
   }
 }

@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 10 — Polish
-**Last completed:** 31 SEO Implementation
+**Last completed:** 32 Email Notifications
 **In progress:** None
-**Next:** 32 Email Notifications
+**Next:** 33 Audit Logging
 
 ---
 
@@ -75,7 +75,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ### Phase 10 — Polish
 
 - [x] 31 SEO Implementation
-- [ ] 32 Email Notifications
+- [x] 32 Email Notifications
 - [ ] 33 Audit Logging
 - [ ] 34 Responsive and Error Audit
 
@@ -160,6 +160,9 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-29 - Feature 30 customer return requests are limited to delivered orders and move the order to `RETURN_REQUESTED`; dashboard staff/admin remain responsible for return approval or rejection.
 - 2026-06-29 - Feature 31 makes the root metadata template own the dynamic Store Settings name suffix, while page metadata helpers return page-specific titles only. This prevents duplicate store names when page and layout metadata merge.
 - 2026-06-29 - Feature 31 sitemap generation is backed by a focused SEO query layer that includes existing indexable public routes only: home, categories, active/published product canonical URLs, and active collections. The planned `/deals` route is not listed because no route exists yet.
+- 2026-06-29 - Feature 32 sends order confirmation only when an order transitions from `PENDING` to `CONFIRMED` after paid Stripe confirmation, either through the webhook or checkout success sync. This avoids confirming unpaid pending orders.
+- 2026-06-29 - Feature 32 treats order lifecycle emails as post-commit side effects: Resend failures are logged with Pino and do not roll back paid checkout sync or dashboard order status changes. Password reset and staff invite flows remain fail-closed because email delivery is the purpose of those actions.
+- 2026-06-29 - Feature 32 uses deterministic Resend idempotency keys for transactional sends: `order-confirmation/{orderId}`, `order-shipped/{orderId}`, `return-update/{orderId}/{status}`, and the existing password reset hook key.
 
 ---
 
@@ -201,3 +204,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-23 - Feature 29 Checkout: added customer-only `/checkout` as a single multi-step form for address, shipping, and review/payment, plus `/checkout/success`; added checkout query/action/validation layers, Stripe helper, Stripe webhook handler, Payment Element UI, shadcn radio-group, and Stripe browser dependencies. The checkout action validates stock, snapshots address/items, creates a pending order, decrements stock, and returns a Checkout Session client secret for confirmation; the webhook clears the authenticated cart after paid confirmation.
 - 2026-06-29 - Feature 30 Customer Account Pages: added customer-only `/account` tabs layout and pages for profile, orders, order detail, addresses, wishlist, and reviews. Added `lib/db/queries/account.queries.ts`, `lib/db/actions/account.action.ts`, `lib/validations/account.validation.ts`, and `components/shop/account/` components. Profile updates use Better Auth `updateUser`, addresses support CRUD/defaulting, delivered order detail supports return requests, wishlist removal stays inline while add-to-cart hands off to the PDP, and review history links back to products for edits.
 - 2026-06-29 - Feature 31 SEO Implementation: refactored root metadata to use dynamic Store Settings branding with a title template, removed page-level store-name suffixes from SEO helpers, added noindex metadata to account and checkout surfaces, escaped JSON-LD serialization, added `lib/db/queries/seo.queries.ts`, and replaced the placeholder sitemap with category/product/collection entries plus shared base URL handling for sitemap and robots.
+- 2026-06-29 - Feature 32 Email Notifications: added `lib/email/order-notifications.tsx`, order confirmation/shipped/return-update React Email templates, and accessibility refinements to the password reset template. Checkout payment confirmation now sends order confirmations after the order becomes `CONFIRMED`; dashboard status changes send shipped and return update emails after successful transitions. Resend sends use `sendEmail()` with idempotency keys, order lifecycle email failures are logged without blocking the completed order mutation, and local email config now includes the Resend test sender.

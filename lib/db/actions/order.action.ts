@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 
 import { requireRole } from "@/lib/auth/auth";
 import { RequestError } from "@/lib/config/http-errors";
+import {
+  sendOrderShippedEmail,
+  sendReturnUpdateEmail,
+} from "@/lib/email/order-notifications";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
 import type { OrderStatusValue } from "@/lib/utils/order-status";
@@ -73,6 +77,18 @@ export async function updateOrderStatus(
     });
 
     revalidateOrderSurfaces(order.id);
+
+    if (validated!.status === "SHIPPED") {
+      await sendOrderShippedEmail(order.id);
+    }
+
+    if (
+      validated!.status === "RETURN_APPROVED" ||
+      validated!.status === "RETURN_REJECTED"
+    ) {
+      await sendReturnUpdateEmail(order.id, validated!.status);
+    }
+
     return { success: true, data: null };
   } catch (error) {
     return handleError(error) as ActionResponse;
