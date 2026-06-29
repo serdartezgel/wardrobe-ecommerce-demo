@@ -11,6 +11,7 @@ import {
   getR2KeyFromPublicUrl,
   uploadToR2,
 } from "@/lib/storage/r2";
+import { createAuditLog } from "@/lib/utils/audit";
 import { slugify } from "@/lib/utils/url";
 import {
   createBrandSchema,
@@ -80,12 +81,28 @@ export async function createBrand(
       );
     }
 
-    await prisma.brand.create({
-      data: {
-        name: validated!.name,
-        slug,
-        logoUrl,
-      },
+    await prisma.$transaction(async (tx) => {
+      const created = await tx.brand.create({
+        data: {
+          name: validated!.name,
+          slug,
+          logoUrl,
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          logoUrl: true,
+        },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "CREATE_BRAND",
+        entityType: "Brand",
+        entityId: created.id,
+        after: created,
+      });
     });
 
     revalidateBrandSurfaces();
@@ -117,6 +134,8 @@ export async function updateBrand(
       where: { id: validated!.id },
       select: {
         id: true,
+        name: true,
+        slug: true,
         logoUrl: true,
       },
     });
@@ -141,13 +160,30 @@ export async function updateBrand(
       );
     }
 
-    await prisma.brand.update({
-      where: { id: brand.id },
-      data: {
-        name: validated!.name,
-        slug,
-        ...(logoUrl !== undefined && { logoUrl }),
-      },
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.brand.update({
+        where: { id: brand.id },
+        data: {
+          name: validated!.name,
+          slug,
+          ...(logoUrl !== undefined && { logoUrl }),
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          logoUrl: true,
+        },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_BRAND",
+        entityType: "Brand",
+        entityId: brand.id,
+        before: brand,
+        after: updated,
+      });
     });
 
     const oldLogoKey =
@@ -198,7 +234,20 @@ export async function deleteBrand(
       throw new RequestError(400, "Move assigned products before deleting.");
     }
 
-    await prisma.brand.delete({ where: { id: brand.id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.brand.delete({ where: { id: brand.id } });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_BRAND",
+        entityType: "Brand",
+        entityId: brand.id,
+        before: {
+          id: brand.id,
+          logoUrl: brand.logoUrl,
+        },
+      });
+    });
 
     const logoKey = getR2KeyFromPublicUrl(brand.logoUrl);
     if (logoKey) await deleteFromR2(logoKey);

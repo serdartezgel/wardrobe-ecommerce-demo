@@ -8,6 +8,7 @@ import { RequestError } from "@/lib/config/http-errors";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
 import { uploadToR2 } from "@/lib/storage/r2";
+import { createAuditLog } from "@/lib/utils/audit";
 import { buildCompoundCategorySlug, slugify } from "@/lib/utils/url";
 import {
   createCategorySchema,
@@ -144,7 +145,7 @@ export async function createCategory(
 
     const displayOrder = await getSiblingDisplayOrder(prisma, parentId);
 
-    await prisma.category.create({
+    const created = await prisma.category.create({
       data: {
         name: validated!.name,
         slug,
@@ -153,6 +154,24 @@ export async function createCategory(
         imageUrl,
         displayOrder,
       },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        parentId: true,
+        level: true,
+        imageUrl: true,
+        displayOrder: true,
+      },
+    });
+
+    await createAuditLog({
+      prisma,
+      actor: session!.user,
+      action: "CREATE_CATEGORY",
+      entityType: "Category",
+      entityId: created.id,
+      after: created,
     });
 
     revalidateCategorySurfaces();
@@ -188,6 +207,8 @@ export async function updateCategory(
         slug: true,
         level: true,
         parentId: true,
+        imageUrl: true,
+        displayOrder: true,
       },
     });
 
@@ -253,8 +274,8 @@ export async function updateCategory(
       ? await getSiblingDisplayOrder(prisma, parentId)
       : undefined;
 
-    const updates = [
-      prisma.category.update({
+    await prisma.$transaction(async (tx) => {
+      await tx.category.update({
         where: { id: category.id },
         data: {
           name: validated!.name,
@@ -264,27 +285,42 @@ export async function updateCategory(
           ...(imageUrl !== undefined && { imageUrl }),
           ...(displayOrder !== undefined && { displayOrder }),
         },
-      }),
-    ];
+      });
 
-    descendants.forEach((descendant) => {
-      const levelOffset = descendant.level - category.level;
-      const relativeSlug = descendant.slug.startsWith(`${category.slug}-`)
-        ? descendant.slug.slice(category.slug.length + 1)
-        : slugify(descendant.name);
+      for (const descendant of descendants) {
+        const levelOffset = descendant.level - category.level;
+        const relativeSlug = descendant.slug.startsWith(`${category.slug}-`)
+          ? descendant.slug.slice(category.slug.length + 1)
+          : slugify(descendant.name);
 
-      updates.push(
-        prisma.category.update({
+        await tx.category.update({
           where: { id: descendant.id },
           data: {
             level: nextLevel + levelOffset,
             slug: buildCompoundCategorySlug([slug, relativeSlug]),
           },
-        })
-      );
-    });
+        });
+      }
 
-    await prisma.$transaction(updates);
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_CATEGORY",
+        entityType: "Category",
+        entityId: category.id,
+        before: category,
+        after: {
+          id: category.id,
+          name: validated!.name,
+          slug,
+          parentId,
+          level: nextLevel,
+          imageUrl: imageUrl ?? category.imageUrl,
+          displayOrder: displayOrder ?? category.displayOrder,
+          descendantIds: descendants.map((descendant) => descendant.id),
+        },
+      });
+    });
 
     revalidateCategorySurfaces();
     return { success: true, data: null };
@@ -315,6 +351,12 @@ export async function deleteCategory(
       where: { id: validated!.id },
       select: {
         id: true,
+        name: true,
+        slug: true,
+        parentId: true,
+        level: true,
+        imageUrl: true,
+        displayOrder: true,
         _count: {
           select: {
             children: true,
@@ -332,7 +374,25 @@ export async function deleteCategory(
       throw new RequestError(400, "Move assigned products before deleting.");
     }
 
-    await prisma.category.delete({ where: { id: category.id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.category.delete({ where: { id: category.id } });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_CATEGORY",
+        entityType: "Category",
+        entityId: category.id,
+        before: {
+          id: category.id,
+          name: category.name,
+          slug: category.slug,
+          parentId: category.parentId,
+          level: category.level,
+          imageUrl: category.imageUrl,
+          displayOrder: category.displayOrder,
+        },
+      });
+    });
 
     revalidateCategorySurfaces();
     return { success: true, data: null };
@@ -362,7 +422,8 @@ export async function reorderCategories(
     const parentId = normalizeParentId(validated!.parentId);
     const siblings = await prisma.category.findMany({
       where: { parentId },
-      select: { id: true },
+      select: { id: true, displayOrder: true },
+      orderBy: { displayOrder: "asc" },
     });
     const siblingIds = new Set(siblings.map((category) => category.id));
 
@@ -378,14 +439,30 @@ export async function reorderCategories(
       throw new RequestError(400, "Categories can only reorder within one parent.");
     }
 
-    await prisma.$transaction(
-      validated!.categoryIds.map((id, displayOrder) =>
-        prisma.category.update({
+    await prisma.$transaction(async (tx) => {
+      for (const [displayOrder, id] of validated!.categoryIds.entries()) {
+        await tx.category.update({
           where: { id },
           data: { displayOrder },
-        })
-      )
-    );
+        });
+      }
+
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "REORDER_CATEGORIES",
+        entityType: "Category",
+        entityId: parentId ?? "root",
+        before: {
+          parentId,
+          categoryIds: siblings.map((category) => category.id),
+        },
+        after: {
+          parentId,
+          categoryIds: validated!.categoryIds,
+        },
+      });
+    });
 
     revalidateCategorySurfaces();
     return { success: true, data: null };

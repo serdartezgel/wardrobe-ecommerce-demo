@@ -10,6 +10,7 @@ import {
 } from "@/lib/email/order-notifications";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
+import { createAuditLog } from "@/lib/utils/audit";
 import type { OrderStatusValue } from "@/lib/utils/order-status";
 import {
   orderIdSchema,
@@ -71,9 +72,20 @@ export async function updateOrderStatus(
 
     assertTransitionAllowed(order.status, validated!.status);
 
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: validated!.status },
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { id: order.id },
+        data: { status: validated!.status },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_ORDER_STATUS",
+        entityType: "Order",
+        entityId: order.id,
+        before: { id: order.id, status: order.status },
+        after: { id: order.id, status: validated!.status },
+      });
     });
 
     revalidateOrderSurfaces(order.id);
@@ -150,9 +162,20 @@ export async function forceCancelOrder(
       throw new RequestError(400, "This order can no longer be cancelled.");
     }
 
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "CANCELLED" },
+    await prisma.$transaction(async (tx) => {
+      await tx.order.update({
+        where: { id: order.id },
+        data: { status: "CANCELLED" },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "FORCE_CANCEL_ORDER",
+        entityType: "Order",
+        entityId: order.id,
+        before: { id: order.id, status: order.status },
+        after: { id: order.id, status: "CANCELLED" },
+      });
     });
 
     revalidateOrderSurfaces(order.id);

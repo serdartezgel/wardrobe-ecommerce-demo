@@ -12,6 +12,7 @@ import {
   getR2KeyFromPublicUrl,
   uploadToR2,
 } from "@/lib/storage/r2";
+import { createAuditLog } from "@/lib/utils/audit";
 import {
   generalSettingsSchema,
   taxShippingSettingsSchema,
@@ -72,35 +73,33 @@ export async function updateGeneralSettings(
       );
     }
 
-    await prisma.$transaction([
-      prisma.storeSettings.update({
+    await prisma.$transaction(async (tx) => {
+      await tx.storeSettings.update({
         where: { id: settings.id },
         data: {
           name: validated!.name,
           contactEmail: validated!.contactEmail,
           logoUrl,
         },
-      }),
-      prisma.auditLog.create({
-        data: {
-          actorId: session!.user.id,
-          actorRole: session!.user.role,
-          action: "UPDATE_GENERAL_SETTINGS",
-          entityType: "StoreSettings",
-          entityId: settings.id,
-          beforeJson: JSON.stringify({
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_GENERAL_SETTINGS",
+        entityType: "StoreSettings",
+        entityId: settings.id,
+        before: {
             name: settings.name,
             contactEmail: settings.contactEmail,
             logoUrl: settings.logoUrl,
-          }),
-          afterJson: JSON.stringify({
-            name: validated!.name,
-            contactEmail: validated!.contactEmail,
-            logoUrl,
-          }),
         },
-      }),
-    ]);
+        after: {
+          name: validated!.name,
+          contactEmail: validated!.contactEmail,
+          logoUrl,
+        },
+      });
+    });
 
     if (
       uploadedLogoKey &&
@@ -151,32 +150,30 @@ export async function updateTaxShippingSettings(
     const taxRateBps = Math.round(validated!.taxRatePercent * 100);
     const shippingTiersJson = JSON.stringify(validated!.shippingTiers);
 
-    await prisma.$transaction([
-      prisma.storeSettings.update({
+    await prisma.$transaction(async (tx) => {
+      await tx.storeSettings.update({
         where: { id: settings.id },
         data: {
           taxRateBps,
           shippingTiersJson,
         },
-      }),
-      prisma.auditLog.create({
-        data: {
-          actorId: session!.user.id,
-          actorRole: session!.user.role,
-          action: "UPDATE_TAX_SHIPPING_SETTINGS",
-          entityType: "StoreSettings",
-          entityId: settings.id,
-          beforeJson: JSON.stringify({
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_TAX_SHIPPING_SETTINGS",
+        entityType: "StoreSettings",
+        entityId: settings.id,
+        before: {
             taxRateBps: settings.taxRateBps,
             shippingTiersJson: settings.shippingTiersJson,
-          }),
-          afterJson: JSON.stringify({
-            taxRateBps,
-            shippingTiersJson,
-          }),
         },
-      }),
-    ]);
+        after: {
+          taxRateBps,
+          shippingTiersJson,
+        },
+      });
+    });
 
     revalidatePath(SETTINGS_PATH);
     return { success: true, data: null };

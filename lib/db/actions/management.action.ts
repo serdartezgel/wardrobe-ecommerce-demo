@@ -7,6 +7,7 @@ import { RequestError } from "@/lib/config/http-errors";
 import { prisma as prismaClient } from "@/lib/db";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
+import { createAuditLog } from "@/lib/utils/audit";
 import {
   inviteStaffSchema,
   staffIdSchema,
@@ -98,7 +99,7 @@ export async function inviteStaff(
         role: validated!.role,
         emailVerified: true,
       },
-      select: { id: true, email: true },
+      select: { id: true, name: true, email: true, role: true },
     });
 
     try {
@@ -112,6 +113,15 @@ export async function inviteStaff(
       await prisma.user.delete({ where: { id: user.id } });
       throw error;
     }
+
+    await createAuditLog({
+      prisma,
+      actor: session!.user,
+      action: "INVITE_STAFF",
+      entityType: "User",
+      entityId: user.id,
+      after: user,
+    });
 
     revalidatePath(MANAGEMENT_PATH);
     return { success: true, data: null };
@@ -144,9 +154,27 @@ export async function updateStaffRole(
 
     await assertActiveAdminInvariant(prisma, validated!.id, validated!.role);
 
-    await prisma.user.update({
-      where: { id: validated!.id },
-      data: { role: validated!.role },
+    const staff = await prisma.user.findFirst({
+      where: { id: validated!.id, role: { in: ["admin", "staff"] } },
+      select: { id: true, role: true },
+    });
+
+    if (!staff) throw new RequestError(404, "Staff account not found.");
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: validated!.id },
+        data: { role: validated!.role },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_STAFF_ROLE",
+        entityType: "User",
+        entityId: staff.id,
+        before: { id: staff.id, role: staff.role },
+        after: { id: staff.id, role: validated!.role },
+      });
     });
 
     revalidatePath(MANAGEMENT_PATH);
@@ -184,9 +212,27 @@ async function updateStaffSuspension(
 
     await assertActiveAdminInvariant(prisma, validated!.id, undefined, isSuspended);
 
-    await prisma.user.update({
-      where: { id: validated!.id },
-      data: { isSuspended },
+    const staff = await prisma.user.findFirst({
+      where: { id: validated!.id, role: { in: ["admin", "staff"] } },
+      select: { id: true, isSuspended: true },
+    });
+
+    if (!staff) throw new RequestError(404, "Staff account not found.");
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: validated!.id },
+        data: { isSuspended },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: isSuspended ? "DEACTIVATE_STAFF" : "REACTIVATE_STAFF",
+        entityType: "User",
+        entityId: staff.id,
+        before: { id: staff.id, isSuspended: staff.isSuspended },
+        after: { id: staff.id, isSuspended },
+      });
     });
 
     revalidatePath(MANAGEMENT_PATH);

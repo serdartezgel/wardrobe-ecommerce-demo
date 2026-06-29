@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth/auth";
 import { RequestError } from "@/lib/config/http-errors";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
+import { createAuditLog } from "@/lib/utils/audit";
 import {
   createCouponSchema,
   createPromotionSchema,
@@ -103,7 +104,7 @@ export async function createCoupon(
     const collectionIds = uniqueIds(validated!.collectionIds);
     await assertCollectionIdsExist(prisma, collectionIds);
 
-    await prisma.coupon.create({
+    const created = await prisma.coupon.create({
       data: {
         code,
         type: validated!.type,
@@ -118,6 +119,27 @@ export async function createCoupon(
           create: collectionIds.map((collectionId) => ({ collectionId })),
         },
       },
+      select: {
+        id: true,
+        code: true,
+        type: true,
+        valueCents: true,
+        minPurchaseCents: true,
+        maxDiscountCents: true,
+        usageLimit: true,
+        validFrom: true,
+        validUntil: true,
+        isActive: true,
+      },
+    });
+
+    await createAuditLog({
+      prisma,
+      actor: session!.user,
+      action: "CREATE_COUPON",
+      entityType: "Coupon",
+      entityId: created.id,
+      after: { ...created, collectionIds },
     });
 
     revalidateDiscountSurfaces();
@@ -147,7 +169,21 @@ export async function updateCoupon(
 
     const coupon = await prisma.coupon.findUnique({
       where: { id: validated!.id },
-      select: { id: true },
+      select: {
+        id: true,
+        code: true,
+        type: true,
+        valueCents: true,
+        minPurchaseCents: true,
+        maxDiscountCents: true,
+        usageLimit: true,
+        validFrom: true,
+        validUntil: true,
+        isActive: true,
+        collections: {
+          select: { collectionId: true },
+        },
+      },
     });
 
     if (!coupon) throw new RequestError(404, "Coupon not found.");
@@ -164,7 +200,7 @@ export async function updateCoupon(
     await assertCollectionIdsExist(prisma, collectionIds);
 
     await prisma.$transaction(async (tx) => {
-      await tx.coupon.update({
+      const updated = await tx.coupon.update({
         where: { id: coupon.id },
         data: {
           code,
@@ -180,6 +216,18 @@ export async function updateCoupon(
           validUntil: new Date(validated!.validUntil),
           isActive: validated!.isActive,
         },
+        select: {
+          id: true,
+          code: true,
+          type: true,
+          valueCents: true,
+          minPurchaseCents: true,
+          maxDiscountCents: true,
+          usageLimit: true,
+          validFrom: true,
+          validUntil: true,
+          isActive: true,
+        },
       });
 
       await tx.collectionCoupon.deleteMany({
@@ -194,6 +242,22 @@ export async function updateCoupon(
           })),
         });
       }
+
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_COUPON",
+        entityType: "Coupon",
+        entityId: coupon.id,
+        before: {
+          ...coupon,
+          collectionIds: coupon.collections.map(
+            (collection) => collection.collectionId
+          ),
+          collections: undefined,
+        },
+        after: { ...updated, collectionIds },
+      });
     });
 
     revalidateDiscountSurfaces();
@@ -221,7 +285,44 @@ export async function deleteCoupon(
   try {
     requireRole(session!, "admin", "staff");
 
-    await prisma.coupon.delete({ where: { id: validated!.id } });
+    const coupon = await prisma.coupon.findUnique({
+      where: { id: validated!.id },
+      select: {
+        id: true,
+        code: true,
+        type: true,
+        valueCents: true,
+        minPurchaseCents: true,
+        maxDiscountCents: true,
+        usageLimit: true,
+        validFrom: true,
+        validUntil: true,
+        isActive: true,
+        collections: {
+          select: { collectionId: true },
+        },
+      },
+    });
+
+    if (!coupon) throw new RequestError(404, "Coupon not found.");
+
+    await prisma.$transaction(async (tx) => {
+      await tx.coupon.delete({ where: { id: coupon.id } });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_COUPON",
+        entityType: "Coupon",
+        entityId: coupon.id,
+        before: {
+          ...coupon,
+          collectionIds: coupon.collections.map(
+            (collection) => collection.collectionId
+          ),
+          collections: undefined,
+        },
+      });
+    });
 
     revalidateDiscountSurfaces();
     return { success: true, data: null };
@@ -261,36 +362,71 @@ export async function createPromotion(
     const productIds = uniqueIds(validated!.productIds);
     const collectionIds = uniqueIds(validated!.collectionIds);
 
-    const promotion = await prisma.promotion.create({
-      data: {
-        name: validated!.name,
-        code,
-        type: validated!.type,
-        discountType:
-          validated!.type === "FREE_SHIPPING" ? null : validated!.discountType!,
-        discountValueCents:
-          validated!.type === "FREE_SHIPPING"
-            ? null
-            : toDiscountStorageValue(
-                validated!.discountType!,
-                validated!.discountValue
-              ),
-        minPurchaseCents: toCents(validated!.minPurchase),
-        maxDiscountCents: toCents(validated!.maxDiscount),
-        usageLimit: validated!.usageLimit ?? null,
-        validFrom: new Date(validated!.validFrom),
-        validUntil: new Date(validated!.validUntil),
-        isActive: validated!.isActive,
-        applyToAllProducts: validated!.applyToAllProducts,
-        excludeSaleItems: validated!.excludeSaleItems,
-      },
-    });
+    await prisma.$transaction(async (tx) => {
+      const promotion = await tx.promotion.create({
+        data: {
+          name: validated!.name,
+          code,
+          type: validated!.type,
+          discountType:
+            validated!.type === "FREE_SHIPPING"
+              ? null
+              : validated!.discountType!,
+          discountValueCents:
+            validated!.type === "FREE_SHIPPING"
+              ? null
+              : toDiscountStorageValue(
+                  validated!.discountType!,
+                  validated!.discountValue
+                ),
+          minPurchaseCents: toCents(validated!.minPurchase),
+          maxDiscountCents: toCents(validated!.maxDiscount),
+          usageLimit: validated!.usageLimit ?? null,
+          validFrom: new Date(validated!.validFrom),
+          validUntil: new Date(validated!.validUntil),
+          isActive: validated!.isActive,
+          applyToAllProducts: validated!.applyToAllProducts,
+          excludeSaleItems: validated!.excludeSaleItems,
+        },
+        select: {
+          id: true,
+          name: true,
+          code: true,
+          type: true,
+          discountType: true,
+          discountValueCents: true,
+          minPurchaseCents: true,
+          maxDiscountCents: true,
+          usageLimit: true,
+          validFrom: true,
+          validUntil: true,
+          isActive: true,
+          applyToAllProducts: true,
+          excludeSaleItems: true,
+        },
+      });
 
-    await syncPromotionScopes(prisma, promotion.id, {
-      categoryIds,
-      brandIds,
-      productIds,
-      collectionIds,
+      await syncPromotionScopes(tx, promotion.id, {
+        categoryIds,
+        brandIds,
+        productIds,
+        collectionIds,
+      });
+
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "CREATE_PROMOTION",
+        entityType: "Promotion",
+        entityId: promotion.id,
+        after: {
+          ...promotion,
+          categoryIds,
+          brandIds,
+          productIds,
+          collectionIds,
+        },
+      });
     });
 
     revalidateDiscountSurfaces();
@@ -320,7 +456,26 @@ export async function updatePromotion(
 
     const promotion = await prisma.promotion.findUnique({
       where: { id: validated!.id },
-      select: { id: true },
+      select: {
+        id: true,
+        name: true,
+        code: true,
+        type: true,
+        discountType: true,
+        discountValueCents: true,
+        minPurchaseCents: true,
+        maxDiscountCents: true,
+        usageLimit: true,
+        validFrom: true,
+        validUntil: true,
+        isActive: true,
+        applyToAllProducts: true,
+        excludeSaleItems: true,
+        categories: { select: { categoryId: true } },
+        brands: { select: { brandId: true } },
+        products: { select: { productId: true } },
+        collections: { select: { collectionId: true } },
+      },
     });
 
     if (!promotion) throw new RequestError(404, "Promotion not found.");
@@ -339,7 +494,7 @@ export async function updatePromotion(
     const collectionIds = uniqueIds(validated!.collectionIds);
 
     await prisma.$transaction(async (tx) => {
-      await tx.promotion.update({
+      const updated = await tx.promotion.update({
         where: { id: promotion.id },
         data: {
           name: validated!.name,
@@ -365,6 +520,22 @@ export async function updatePromotion(
           applyToAllProducts: validated!.applyToAllProducts,
           excludeSaleItems: validated!.excludeSaleItems,
         },
+        select: {
+          id: true,
+          name: true,
+          code: true,
+          type: true,
+          discountType: true,
+          discountValueCents: true,
+          minPurchaseCents: true,
+          maxDiscountCents: true,
+          usageLimit: true,
+          validFrom: true,
+          validUntil: true,
+          isActive: true,
+          applyToAllProducts: true,
+          excludeSaleItems: true,
+        },
       });
 
       await syncPromotionScopes(tx, promotion.id, {
@@ -372,6 +543,43 @@ export async function updatePromotion(
         brandIds,
         productIds,
         collectionIds,
+      });
+
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_PROMOTION",
+        entityType: "Promotion",
+        entityId: promotion.id,
+        before: {
+          id: promotion.id,
+          name: promotion.name,
+          code: promotion.code,
+          type: promotion.type,
+          discountType: promotion.discountType,
+          discountValueCents: promotion.discountValueCents,
+          minPurchaseCents: promotion.minPurchaseCents,
+          maxDiscountCents: promotion.maxDiscountCents,
+          usageLimit: promotion.usageLimit,
+          validFrom: promotion.validFrom,
+          validUntil: promotion.validUntil,
+          isActive: promotion.isActive,
+          applyToAllProducts: promotion.applyToAllProducts,
+          excludeSaleItems: promotion.excludeSaleItems,
+          categoryIds: promotion.categories.map((scope) => scope.categoryId),
+          brandIds: promotion.brands.map((scope) => scope.brandId),
+          productIds: promotion.products.map((scope) => scope.productId),
+          collectionIds: promotion.collections.map(
+            (scope) => scope.collectionId
+          ),
+        },
+        after: {
+          ...updated,
+          categoryIds,
+          brandIds,
+          productIds,
+          collectionIds,
+        },
       });
     });
 
@@ -400,7 +608,46 @@ export async function deletePromotion(
   try {
     requireRole(session!, "admin", "staff");
 
-    await prisma.promotion.delete({ where: { id: validated!.id } });
+    const promotion = await prisma.promotion.findUnique({
+      where: { id: validated!.id },
+      select: {
+        id: true,
+        name: true,
+        code: true,
+        type: true,
+        isActive: true,
+        categories: { select: { categoryId: true } },
+        brands: { select: { brandId: true } },
+        products: { select: { productId: true } },
+        collections: { select: { collectionId: true } },
+      },
+    });
+
+    if (!promotion) throw new RequestError(404, "Promotion not found.");
+
+    await prisma.$transaction(async (tx) => {
+      await tx.promotion.delete({ where: { id: promotion.id } });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_PROMOTION",
+        entityType: "Promotion",
+        entityId: promotion.id,
+        before: {
+          id: promotion.id,
+          name: promotion.name,
+          code: promotion.code,
+          type: promotion.type,
+          isActive: promotion.isActive,
+          categoryIds: promotion.categories.map((scope) => scope.categoryId),
+          brandIds: promotion.brands.map((scope) => scope.brandId),
+          productIds: promotion.products.map((scope) => scope.productId),
+          collectionIds: promotion.collections.map(
+            (scope) => scope.collectionId
+          ),
+        },
+      });
+    });
 
     revalidateDiscountSurfaces();
     return { success: true, data: null };

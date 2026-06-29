@@ -7,9 +7,9 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 10 — Polish
-**Last completed:** 32 Email Notifications
+**Last completed:** 33 Audit Logging
 **In progress:** None
-**Next:** 33 Audit Logging
+**Next:** 34 Responsive and Error Audit
 
 ---
 
@@ -76,7 +76,7 @@ Update this file after every completed feature. Any AI agent reading this should
 
 - [x] 31 SEO Implementation
 - [x] 32 Email Notifications
-- [ ] 33 Audit Logging
+- [x] 33 Audit Logging
 - [ ] 34 Responsive and Error Audit
 
 ---
@@ -163,6 +163,8 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-29 - Feature 32 sends order confirmation only when an order transitions from `PENDING` to `CONFIRMED` after paid Stripe confirmation, either through the webhook or checkout success sync. This avoids confirming unpaid pending orders.
 - 2026-06-29 - Feature 32 treats order lifecycle emails as post-commit side effects: Resend failures are logged with Pino and do not roll back paid checkout sync or dashboard order status changes. Password reset and staff invite flows remain fail-closed because email delivery is the purpose of those actions.
 - 2026-06-29 - Feature 32 uses deterministic Resend idempotency keys for transactional sends: `order-confirmation/{orderId}`, `order-shipped/{orderId}`, `return-update/{orderId}/{status}`, and the existing password reset hook key.
+- 2026-06-29 - Feature 33 centralizes admin/staff audit writes in `lib/utils/audit.ts`. Audit coverage includes the planned catalog/order/customer/discount/settings/management mutations plus inventory stock adjustments and review moderation; dashboard profile/password self-service stays out of scope.
+- 2026-06-29 - Feature 33 preserves the Feature 17 order-history boundary: order detail timelines remain derived from order status and timestamps, while `AuditLog` records capture staff/admin status changes for the Settings audit tab.
 
 ---
 
@@ -205,3 +207,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-29 - Feature 30 Customer Account Pages: added customer-only `/account` tabs layout and pages for profile, orders, order detail, addresses, wishlist, and reviews. Added `lib/db/queries/account.queries.ts`, `lib/db/actions/account.action.ts`, `lib/validations/account.validation.ts`, and `components/shop/account/` components. Profile updates use Better Auth `updateUser`, addresses support CRUD/defaulting, delivered order detail supports return requests, wishlist removal stays inline while add-to-cart hands off to the PDP, and review history links back to products for edits.
 - 2026-06-29 - Feature 31 SEO Implementation: refactored root metadata to use dynamic Store Settings branding with a title template, removed page-level store-name suffixes from SEO helpers, added noindex metadata to account and checkout surfaces, escaped JSON-LD serialization, added `lib/db/queries/seo.queries.ts`, and replaced the placeholder sitemap with category/product/collection entries plus shared base URL handling for sitemap and robots.
 - 2026-06-29 - Feature 32 Email Notifications: added `lib/email/order-notifications.tsx`, order confirmation/shipped/return-update React Email templates, and accessibility refinements to the password reset template. Checkout payment confirmation now sends order confirmations after the order becomes `CONFIRMED`; dashboard status changes send shipped and return update emails after successful transitions. Resend sends use `sendEmail()` with idempotency keys, order lifecycle email failures are logged without blocking the completed order mutation, and local email config now includes the Resend test sender.
+- 2026-06-29 - Feature 33 Audit Logging: added `lib/utils/audit.ts` and wired append-only `AuditLog` records into admin/staff mutations for products, categories, brands, collections, orders, customers, discounts, settings, management, inventory stock adjustments, and review moderation. Existing Settings audit tab now receives cross-feature entries with compact changed-field before/after JSON snapshots. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check` with expected CRLF warnings only.

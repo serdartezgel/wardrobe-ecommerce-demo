@@ -11,6 +11,7 @@ import {
   getR2KeyFromPublicUrl,
   uploadToR2,
 } from "@/lib/storage/r2";
+import { createAuditLog } from "@/lib/utils/audit";
 import { slugify } from "@/lib/utils/url";
 import {
   createCollectionSchema,
@@ -104,20 +105,38 @@ export async function createCollection(
       );
     }
 
-    await prisma.collection.create({
-      data: {
-        name: validated!.name,
-        slug,
-        description: validated!.description || null,
-        coverImageUrl,
-        isActive: validated!.isActive,
-        products: {
-          create: productIds.map((productId, index) => ({
-            productId,
-            displayOrder: index,
-          })),
+    await prisma.$transaction(async (tx) => {
+      const created = await tx.collection.create({
+        data: {
+          name: validated!.name,
+          slug,
+          description: validated!.description || null,
+          coverImageUrl,
+          isActive: validated!.isActive,
+          products: {
+            create: productIds.map((productId, index) => ({
+              productId,
+              displayOrder: index,
+            })),
+          },
         },
-      },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          description: true,
+          coverImageUrl: true,
+          isActive: true,
+        },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "CREATE_COLLECTION",
+        entityType: "Collection",
+        entityId: created.id,
+        after: { ...created, productIds },
+      });
     });
 
     revalidateCollectionSurfaces();
@@ -149,7 +168,17 @@ export async function updateCollection(
       where: { id: validated!.id },
       select: {
         id: true,
+        name: true,
+        slug: true,
+        description: true,
         coverImageUrl: true,
+        isActive: true,
+        products: {
+          select: {
+            productId: true,
+          },
+          orderBy: { displayOrder: "asc" },
+        },
       },
     });
 
@@ -192,7 +221,7 @@ export async function updateCollection(
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.collection.update({
+      const updatedCollection = await tx.collection.update({
         where: { id: collection.id },
         data: {
           name: validated!.name,
@@ -200,6 +229,14 @@ export async function updateCollection(
           description: validated!.description || null,
           isActive: validated!.isActive,
           ...(coverImageUrl !== undefined && { coverImageUrl }),
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          description: true,
+          coverImageUrl: true,
+          isActive: true,
         },
       });
 
@@ -216,6 +253,25 @@ export async function updateCollection(
           })),
         });
       }
+
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "UPDATE_COLLECTION",
+        entityType: "Collection",
+        entityId: collection.id,
+        before: {
+          id: collection.id,
+          name: collection.name,
+          slug: collection.slug,
+          description: collection.description,
+          coverImageUrl: collection.coverImageUrl,
+          isActive: collection.isActive,
+          productIds: collection.products.map((product) => product.productId),
+        },
+        after: { ...updatedCollection, productIds },
+      });
+
     });
 
     const oldCoverKey =
@@ -254,13 +310,27 @@ export async function deleteCollection(
       where: { id: validated!.id },
       select: {
         id: true,
+        name: true,
+        slug: true,
+        description: true,
         coverImageUrl: true,
+        isActive: true,
       },
     });
 
     if (!collection) throw new RequestError(404, "Collection not found.");
 
-    await prisma.collection.delete({ where: { id: collection.id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.collection.delete({ where: { id: collection.id } });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_COLLECTION",
+        entityType: "Collection",
+        entityId: collection.id,
+        before: collection,
+      });
+    });
 
     const coverKey = getR2KeyFromPublicUrl(collection.coverImageUrl);
     if (coverKey) await deleteFromR2(coverKey);

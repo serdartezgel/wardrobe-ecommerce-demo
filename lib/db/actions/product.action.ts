@@ -12,6 +12,7 @@ import {
   getR2KeyFromPublicUrl,
   uploadToR2,
 } from "@/lib/storage/r2";
+import { createAuditLog } from "@/lib/utils/audit";
 import { slugify } from "@/lib/utils/url";
 import {
   createProductSchema,
@@ -154,19 +155,60 @@ export async function createProduct(
     const uploadedUrls = await uploadProductImages(validated!.imageFiles);
 
     try {
-      await prisma.product.create({
-        data: {
-          name: validated!.name,
-          slug,
-          description: validated!.description,
-          details: validated!.details || null,
-          categoryId: validated!.categoryId,
-          brandId: validated!.brandId,
-          isActive: validated!.isActive,
-          isPublished: validated!.isPublished,
-          isFeatured: validated!.isFeatured,
-          variants: {
-            create: validated!.variants.map((variant) => ({
+      await prisma.$transaction(async (tx) => {
+        const created = await tx.product.create({
+          data: {
+            name: validated!.name,
+            slug,
+            description: validated!.description,
+            details: validated!.details || null,
+            categoryId: validated!.categoryId,
+            brandId: validated!.brandId,
+            isActive: validated!.isActive,
+            isPublished: validated!.isPublished,
+            isFeatured: validated!.isFeatured,
+            variants: {
+              create: validated!.variants.map((variant) => ({
+                sku: variant.sku.trim(),
+                size: variant.size.trim(),
+                color: variant.color.trim(),
+                stock: variant.stock,
+                lowStockThreshold: variant.lowStockThreshold,
+                priceCents: variant.priceCents,
+              })),
+            },
+            images: {
+              create: uploadedUrls.map((url, index) => ({
+                url,
+                alt: validated!.name,
+                displayOrder: index,
+              })),
+            },
+          },
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            description: true,
+            details: true,
+            categoryId: true,
+            brandId: true,
+            isActive: true,
+            isPublished: true,
+            isFeatured: true,
+          },
+        });
+
+        await createAuditLog({
+          prisma: tx,
+          actor: session!.user,
+          action: "CREATE_PRODUCT",
+          entityType: "Product",
+          entityId: created.id,
+          after: {
+            ...created,
+            imageCount: uploadedUrls.length,
+            variants: validated!.variants.map((variant) => ({
               sku: variant.sku.trim(),
               size: variant.size.trim(),
               color: variant.color.trim(),
@@ -175,14 +217,7 @@ export async function createProduct(
               priceCents: variant.priceCents,
             })),
           },
-          images: {
-            create: uploadedUrls.map((url, index) => ({
-              url,
-              alt: validated!.name,
-              displayOrder: index,
-            })),
-          },
-        },
+        });
       });
     } catch (error) {
       await cleanupUploadedImages(uploadedUrls);
@@ -218,6 +253,15 @@ export async function updateProduct(
       where: { id: validated!.id },
       select: {
         id: true,
+        name: true,
+        slug: true,
+        description: true,
+        details: true,
+        categoryId: true,
+        brandId: true,
+        isActive: true,
+        isPublished: true,
+        isFeatured: true,
         images: {
           select: {
             id: true,
@@ -227,6 +271,12 @@ export async function updateProduct(
         variants: {
           select: {
             id: true,
+            sku: true,
+            size: true,
+            color: true,
+            stock: true,
+            lowStockThreshold: true,
+            priceCents: true,
           },
         },
       },
@@ -295,7 +345,7 @@ export async function updateProduct(
 
     try {
       await prisma.$transaction(async (tx) => {
-        await tx.product.update({
+        const updated = await tx.product.update({
           where: { id: product.id },
           data: {
             name: validated!.name,
@@ -307,6 +357,18 @@ export async function updateProduct(
             isActive: validated!.isActive,
             isPublished: validated!.isPublished,
             isFeatured: validated!.isFeatured,
+          },
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            description: true,
+            details: true,
+            categoryId: true,
+            brandId: true,
+            isActive: true,
+            isPublished: true,
+            isFeatured: true,
           },
         });
 
@@ -371,6 +433,42 @@ export async function updateProduct(
             })),
           });
         }
+
+        await createAuditLog({
+          prisma: tx,
+          actor: session!.user,
+          action: "UPDATE_PRODUCT",
+          entityType: "Product",
+          entityId: product.id,
+          before: {
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            description: product.description,
+            details: product.details,
+            categoryId: product.categoryId,
+            brandId: product.brandId,
+            isActive: product.isActive,
+            isPublished: product.isPublished,
+            isFeatured: product.isFeatured,
+            imageIds: product.images.map((image) => image.id),
+            variants: product.variants,
+          },
+          after: {
+            ...updated,
+            retainedImageIds: validated!.existingImageIds,
+            addedImageCount: uploadedUrls.length,
+            variants: validated!.variants.map((variant) => ({
+              id: variant.id ?? null,
+              sku: variant.sku.trim(),
+              size: variant.size.trim(),
+              color: variant.color.trim(),
+              stock: variant.stock,
+              lowStockThreshold: variant.lowStockThreshold,
+              priceCents: variant.priceCents,
+            })),
+          },
+        });
       });
     } catch (error) {
       await cleanupUploadedImages(uploadedUrls);
@@ -409,14 +507,35 @@ export async function toggleProductActive(
   try {
     requireRole(session!, "admin", "staff");
 
-    await prisma.product.update({
+    const product = await prisma.product.findUnique({
       where: { id: validated!.id },
-      data: {
-        isActive: validated!.isActive,
+      select: {
+        id: true,
+        isActive: true,
       },
     });
 
-    revalidateProductSurfaces(validated!.id);
+    if (!product) throw new RequestError(404, "Product not found.");
+
+    await prisma.$transaction(async (tx) => {
+      await tx.product.update({
+        where: { id: product.id },
+        data: {
+          isActive: validated!.isActive,
+        },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "TOGGLE_PRODUCT_ACTIVE",
+        entityType: "Product",
+        entityId: product.id,
+        before: { id: product.id, isActive: product.isActive },
+        after: { id: product.id, isActive: validated!.isActive },
+      });
+    });
+
+    revalidateProductSurfaces(product.id);
     return { success: true, data: null };
   } catch (error) {
     return handleError(error) as ActionResponse;
@@ -445,6 +564,13 @@ export async function deleteProduct(
       where: { id: validated!.id },
       select: {
         id: true,
+        name: true,
+        slug: true,
+        categoryId: true,
+        brandId: true,
+        isActive: true,
+        isPublished: true,
+        isFeatured: true,
         images: {
           select: {
             url: true,
@@ -477,7 +603,27 @@ export async function deleteProduct(
       );
     }
 
-    await prisma.product.delete({ where: { id: product.id } });
+    await prisma.$transaction(async (tx) => {
+      await tx.product.delete({ where: { id: product.id } });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_PRODUCT",
+        entityType: "Product",
+        entityId: product.id,
+        before: {
+          id: product.id,
+          name: product.name,
+          slug: product.slug,
+          categoryId: product.categoryId,
+          brandId: product.brandId,
+          isActive: product.isActive,
+          isPublished: product.isPublished,
+          isFeatured: product.isFeatured,
+          imageCount: product.images.length,
+        },
+      });
+    });
 
     await Promise.all(
       product.images.map(async (image) => {

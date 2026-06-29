@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth/auth";
 import { RequestError } from "@/lib/config/http-errors";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
+import { createAuditLog } from "@/lib/utils/audit";
 import {
   reviewIdSchema,
   submitReviewSchema,
@@ -48,12 +49,27 @@ async function updateReviewStatus(
       return { success: true, data: null };
     }
 
-    await prisma.review.update({
-      where: { id: review.id },
-      data: {
-        status,
-        isApproved,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.review.update({
+        where: { id: review.id },
+        data: {
+          status,
+          isApproved,
+        },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: status === ReviewStatus.APPROVED ? "APPROVE_REVIEW" : "REJECT_REVIEW",
+        entityType: "Review",
+        entityId: review.id,
+        before: review,
+        after: {
+          id: review.id,
+          status,
+          isApproved,
+        },
+      });
     });
 
     revalidatePath(REVIEWS_PATH);
@@ -95,13 +111,23 @@ export async function deleteReview(
 
     const review = await prisma.review.findUnique({
       where: { id: validated!.id },
-      select: { id: true },
+      select: { id: true, status: true, isApproved: true },
     });
 
     if (!review) throw new RequestError(404, "Review not found.");
 
-    await prisma.review.delete({
-      where: { id: review.id },
+    await prisma.$transaction(async (tx) => {
+      await tx.review.delete({
+        where: { id: review.id },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_REVIEW",
+        entityType: "Review",
+        entityId: review.id,
+        before: review,
+      });
     });
 
     revalidatePath(REVIEWS_PATH);

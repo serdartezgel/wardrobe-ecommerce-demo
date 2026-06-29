@@ -1,64 +1,70 @@
-# Memory - Feature 32 Email Notifications
+# Memory - Feature 33 Audit Logging and README Update
 
-Last updated: 2026-06-29 12:55 +03:00
+Last updated: 2026-06-29 13:15 +03:00
 
 ## What was built
 
-Feature 32 Email Notifications is complete.
+Feature 33 Audit Logging is complete.
 
-Added `lib/email/order-notifications.tsx` as the server-side orchestration layer for order lifecycle emails. It builds order email payloads from Prisma, formats totals and dates, uses Store Settings branding, and logs non-blocking send failures with Pino.
+Added `lib/utils/audit.ts` as the centralized helper for append-only `AuditLog` creation. The helper writes actor ID, actor role, action, entity type, entity ID, and compact before/after JSON snapshots.
 
-Added React Email templates:
+Wired audit records into admin/staff dashboard mutations across:
 
-- `lib/email/templates/order-confirm.tsx`
-- `lib/email/templates/order-shipped.tsx`
-- `lib/email/templates/return-update.tsx`
+- `lib/db/actions/product.action.ts`
+- `lib/db/actions/category.action.ts`
+- `lib/db/actions/brand.action.ts`
+- `lib/db/actions/collection.action.ts`
+- `lib/db/actions/order.action.ts`
+- `lib/db/actions/customer.action.ts`
+- `lib/db/actions/discount.action.ts`
+- `lib/db/actions/settings.action.ts`
+- `lib/db/actions/management.action.ts`
+- `lib/db/actions/inventory.action.ts`
+- `lib/db/actions/review.action.ts`
 
-Refined `lib/email/templates/password-reset.tsx` with explicit title, `lang`, `dir`, preview text, and accessible structure.
+Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 33. No new UI components were added; the existing Settings audit log table now receives cross-feature audit entries.
 
-Updated `lib/email/index.ts` so Resend API errors include both name and message while still requiring all sends to go through `sendEmail()`.
-
-Wired order confirmation sends into both paid-confirmation paths: `app/api/webhooks/stripe/route.ts` and `lib/db/actions/checkout.action.ts`. Wired shipped and return update sends into `lib/db/actions/order.action.ts`.
-
-Updated `context/progress-tracker.md` and `context/ui-registry.md` for Feature 32.
+Replaced the root `README.md` starter content with a Wardrobe-specific portfolio README using the provided example structure: badges, introduction, tech stack, features, environment variables, Prisma setup, seed instructions, and runtime commands.
 
 ## Decisions made
 
-Order confirmation emails are sent only when an order transitions from `PENDING` to `CONFIRMED` after Stripe reports paid payment. They are not sent when `createCheckoutOrder()` creates the initial pending order.
+Audit coverage includes the build-plan scope plus inventory stock adjustments and review moderation because they are admin/staff dashboard mutations. Dashboard profile and password self-service changes remain out of audit scope.
 
-Order lifecycle emails are post-commit side effects. If Resend fails, the error is logged and the successful checkout sync or dashboard order status transition is not rolled back.
+Order detail status history remains schema-free and derived from the order status and timestamps. `AuditLog` records capture staff/admin order status mutations without changing order history semantics.
 
-Password reset and staff invite flows remain fail-closed because email delivery is the purpose of those actions.
+Audit snapshots intentionally store changed business fields and assignment IDs, not full Prisma objects or uploaded file payloads.
 
-Feature 32 does not add a queue, delivery log table, Resend webhook, or marketing-email system. It uses deterministic Resend idempotency keys for transactional sends.
-
-Local email sending uses a Resend test sender through `RESEND_FROM_EMAIL` in `.env.local`; do not persist API keys or webhook secrets in memory.
+Settings-specific audit writes from Feature 09 now use the shared audit helper instead of inline `auditLog.create` calls.
 
 ## Problems solved
 
-Avoided false order confirmation emails by sending only after paid confirmation, not at pending order creation.
+Avoided duplicate audit styles by centralizing all new audit writes in `lib/utils/audit.ts`.
 
-Avoided duplicate order lifecycle emails by using deterministic idempotency keys:
+Preserved post-commit side-effect behavior: Stripe/order email and R2 cleanup flows remain outside the audit-critical database transaction boundaries where appropriate.
 
-- `order-confirmation/{orderId}`
-- `order-shipped/{orderId}`
-- `return-update/{orderId}/{status}`
-
-Kept order mutations resilient by logging email failures rather than turning a successful paid/order-state transition into a user-visible failure.
+Confirmed README setup commands match this repo's actual scripts: Prisma setup uses `npx prisma generate`, `npx prisma migrate dev`, and `npx tsx prisma/seed.ts` because there are no custom Prisma npm scripts.
 
 ## Current state
 
-Feature 32 is implemented and verified.
+Feature 33 and the README update are implemented and verified.
 
-Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build`, and `git diff --check`. The diff check reports only expected CRLF warnings.
+Verification passed:
 
-The user asked to save memory and commit all workspace changes with "yes to all." Memory has been saved; commit is the next step.
+- `npx tsc --noEmit`
+- `npm run lint`
+- `npm run build` with network approval
+- `git diff --check`
+- `git diff --check -- README.md`
+
+Diff checks report only expected CRLF warnings.
+
+The user asked to save memory and commit the changes. Memory has been saved; commit is the next step.
 
 ## Next session starts with
 
-Start Feature 33 Audit Logging.
+Start Feature 34 Responsive and Error Audit.
 
-Restore memory, read `AGENTS.md` order, then architect Feature 33 before building. Feature 33 should implement the cross-feature audit logging utility and wire admin/staff mutations without changing order history semantics.
+Restore memory, read `AGENTS.md` order, then architect Feature 34 before building. The feature should focus on responsive behavior, loading/error states, empty states, and final UI correctness without broad redesign.
 
 ## Open questions
 

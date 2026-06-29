@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth/auth";
 import { RequestError } from "@/lib/config/http-errors";
 import action from "@/lib/handlers/action";
 import handleError from "@/lib/handlers/error";
+import { createAuditLog } from "@/lib/utils/audit";
 import {
   customerIdSchema,
   type CustomerIdInput,
@@ -48,9 +49,20 @@ async function updateCustomerSuspension(
       return { success: true, data: null };
     }
 
-    await prisma.user.update({
-      where: { id: customer.id },
-      data: { isSuspended },
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: customer.id },
+        data: { isSuspended },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: isSuspended ? "SUSPEND_CUSTOMER" : "REACTIVATE_CUSTOMER",
+        entityType: "User",
+        entityId: customer.id,
+        before: { id: customer.id, isSuspended: customer.isSuspended },
+        after: { id: customer.id, isSuspended },
+      });
     });
 
     revalidateCustomerSurfaces(customer.id);
@@ -111,8 +123,21 @@ export async function deleteCustomer(
       );
     }
 
-    await prisma.user.delete({
-      where: { id: customer.id },
+    await prisma.$transaction(async (tx) => {
+      await tx.user.delete({
+        where: { id: customer.id },
+      });
+      await createAuditLog({
+        prisma: tx,
+        actor: session!.user,
+        action: "DELETE_CUSTOMER",
+        entityType: "User",
+        entityId: customer.id,
+        before: {
+          id: customer.id,
+          role: "customer",
+        },
+      });
     });
 
     revalidatePath(CUSTOMERS_PATH);
