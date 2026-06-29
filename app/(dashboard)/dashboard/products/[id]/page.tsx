@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProductForm } from "@/components/dashboard/products/product-form";
@@ -10,6 +11,10 @@ import {
 interface EditProductPageProps {
   params: Promise<{ id: string }>;
 }
+
+export const metadata: Metadata = {
+  title: "Edit Product",
+};
 
 export default async function EditProductPage({
   params,

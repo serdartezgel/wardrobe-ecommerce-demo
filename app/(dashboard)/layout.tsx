@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { DashboardHeader } from "@/components/dashboard/layout/header";
 import { DashboardSidebar } from "@/components/dashboard/layout/sidebar";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -6,6 +8,13 @@ import { requireAuth, requireRole } from "@/lib/auth/auth";
 import type { Role } from "@/lib/auth/auth";
 import { getDashboardNotifications } from "@/lib/db/queries/notifications.queries";
 import { getStoreBranding } from "@/lib/db/queries/settings.queries";
+
+export const metadata: Metadata = {
+  title: {
+    default: "Dashboard",
+    template: "%s | Dashboard",
+  },
+};
 
 function getDashboardRole(role: string): Extract<Role, "admin" | "staff"> {
   if (role === "admin" || role === "staff") return role;

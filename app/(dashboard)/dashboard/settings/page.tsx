@@ -4,6 +4,8 @@ import {
   getStoreSettings,
 } from "@/lib/db/queries/settings.queries";
 import { AuditLogTable } from "@/components/dashboard/settings/audit-log-table";
+import type { Metadata } from "next";
+
 import { GeneralSettingsForm } from "@/components/dashboard/settings/general-settings-form";
 import {
   SettingsTabs,
@@ -15,6 +17,10 @@ import { TaxShippingForm } from "@/components/dashboard/settings/tax-shipping-fo
 interface SettingsPageProps {
   searchParams: Promise<{ tab?: string | string[] }>;
 }
+
+export const metadata: Metadata = {
+  title: "Settings",
+};
 
 function parseActiveTab(tab: string | string[] | undefined): SettingsTabValue {
   const value = Array.isArray(tab) ? tab[0] : tab;

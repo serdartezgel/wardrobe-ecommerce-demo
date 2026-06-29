@@ -1211,3 +1211,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-29 | None | Feature 33 added | Audit logging centralized backend mutation records and reused the existing Settings audit log table without adding or updating custom UI components. |
 | 2026-06-29 | Navbar, CategoryMenu, MobileSidebar, DataTable | Feature 34 polished | Responsive/error audit fixed the compact desktop shop nav collision, staff/admin mobile sidebar account state, dashboard table wrapping, and shared polish states without adding new custom UI components. |
 | 2026-06-29 | DealBanner | Deals page added | Public `/deals` now maps active promotions and coupons into the existing homepage deal banner component without adding a product grid or filter surface. |
+| 2026-06-30 | None | Dashboard metadata added | Added browser-tab title metadata to dashboard routes without adding or changing custom UI components. |

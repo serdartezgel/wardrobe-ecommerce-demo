@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { AnalyticsTabContent } from "@/components/dashboard/analytics/analytics-tab-content";
 import { AnalyticsTabs } from "@/components/dashboard/analytics/analytics-tabs";
 import { ExportDropdown } from "@/components/dashboard/analytics/export-dropdown";
@@ -17,6 +19,10 @@ interface AnalyticsPageProps {
     timeframe?: string | string[];
   }>;
 }
+
+export const metadata: Metadata = {
+  title: "Analytics",
+};
 
 export default async function AnalyticsPage({
   searchParams,

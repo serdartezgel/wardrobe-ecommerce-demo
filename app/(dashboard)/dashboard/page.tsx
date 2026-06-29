@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BoxesIcon,
   PackageCheckIcon,
@@ -15,6 +16,10 @@ import {
   getRecentOrders,
 } from "@/lib/db/queries/overview.queries";
 import { formatCents } from "@/lib/utils/format";
+
+export const metadata: Metadata = {
+  title: "Overview",
+};
 
 export default async function DashboardPage() {
   const session = await requireAuth();

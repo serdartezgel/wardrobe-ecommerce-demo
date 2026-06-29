@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   CheckCircleIcon,
   ClockIcon,
@@ -9,6 +10,10 @@ import { ReviewsManager } from "@/components/dashboard/reviews/reviews-manager";
 import { KpiCard } from "@/components/dashboard/overview/kpi-card";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getReviewKpis, getReviews } from "@/lib/db/queries/review.queries";
+
+export const metadata: Metadata = {
+  title: "Reviews",
+};
 
 export default async function ReviewsPage() {
   const session = await requireAuth();

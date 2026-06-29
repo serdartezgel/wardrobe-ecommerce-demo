@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BadgeDollarSignIcon,
   ClipboardListIcon,
@@ -10,6 +11,10 @@ import { KpiCard } from "@/components/dashboard/overview/kpi-card";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getOrderKpis, getOrders } from "@/lib/db/queries/order.queries";
 import { formatCents } from "@/lib/utils/format";
+
+export const metadata: Metadata = {
+  title: "Orders",
+};
 
 export default async function OrdersPage() {
   const session = await requireAuth();

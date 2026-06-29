@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   ArchiveIcon,
   BoxesIcon,
@@ -9,6 +10,10 @@ import { ProductsManager } from "@/components/dashboard/products/products-manage
 import { KpiCard } from "@/components/dashboard/overview/kpi-card";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getProductKpis, getProducts } from "@/lib/db/queries/product.queries";
+
+export const metadata: Metadata = {
+  title: "Products",
+};
 
 export default async function ProductsPage() {
   const session = await requireAuth();

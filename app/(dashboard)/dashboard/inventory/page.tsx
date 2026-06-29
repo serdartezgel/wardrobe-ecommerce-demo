@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BoxesIcon,
   CircleAlertIcon,
@@ -12,6 +13,10 @@ import {
   getInventory,
   getInventoryKpis,
 } from "@/lib/db/queries/inventory.queries";
+
+export const metadata: Metadata = {
+  title: "Inventory",
+};
 
 export default async function InventoryPage() {
   const session = await requireAuth();

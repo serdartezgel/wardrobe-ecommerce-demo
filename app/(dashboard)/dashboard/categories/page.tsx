@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BoxesIcon,
   FolderTreeIcon,
@@ -13,6 +14,10 @@ import {
   getCategoryParentOptions,
   getDashboardCategoryTree,
 } from "@/lib/db/queries/category.queries";
+
+export const metadata: Metadata = {
+  title: "Categories",
+};
 
 export default async function CategoriesPage() {
   const session = await requireAuth();

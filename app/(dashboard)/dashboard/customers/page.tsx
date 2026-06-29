@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BadgeDollarSignIcon,
   UserCheckIcon,
@@ -13,6 +14,10 @@ import {
   getCustomers,
 } from "@/lib/db/queries/customer.queries";
 import { formatCents } from "@/lib/utils/format";
+
+export const metadata: Metadata = {
+  title: "Customers",
+};
 
 export default async function CustomersPage() {
   const session = await requireAuth();

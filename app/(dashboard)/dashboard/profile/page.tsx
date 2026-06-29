@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CalendarIcon, MailIcon, ShieldIcon } from "lucide-react";
 
@@ -14,6 +15,10 @@ import {
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getDashboardProfile } from "@/lib/db/queries/profile.queries";
 import { formatDate } from "@/lib/utils/format";
+
+export const metadata: Metadata = {
+  title: "Profile",
+};
 
 export default async function DashboardProfilePage() {
   const session = await requireAuth();

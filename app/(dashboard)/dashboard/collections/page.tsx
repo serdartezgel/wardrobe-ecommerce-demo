@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BadgeCheckIcon,
   CircleOffIcon,
@@ -13,6 +14,10 @@ import {
   getCollections,
   getPublishedProductsForSelect,
 } from "@/lib/db/queries/collection.queries";
+
+export const metadata: Metadata = {
+  title: "Collections",
+};
 
 export default async function CollectionsPage() {
   const session = await requireAuth();

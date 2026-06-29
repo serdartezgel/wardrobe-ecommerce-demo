@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BadgeCheckIcon,
   CircleOffIcon,
@@ -9,6 +10,10 @@ import { BrandsManager } from "@/components/dashboard/brands/brands-manager";
 import { KpiCard } from "@/components/dashboard/overview/kpi-card";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getBrandKpis, getBrands } from "@/lib/db/queries/brand.queries";
+
+export const metadata: Metadata = {
+  title: "Brands",
+};
 
 export default async function BrandsPage() {
   const session = await requireAuth();

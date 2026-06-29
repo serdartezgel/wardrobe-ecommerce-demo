@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   ArrowLeftIcon,
@@ -30,6 +31,10 @@ import { formatCents, formatDate } from "@/lib/utils/format";
 interface CustomerDetailPageProps {
   params: Promise<{ id: string }>;
 }
+
+export const metadata: Metadata = {
+  title: "Customer Detail",
+};
 
 export default async function CustomerDetailPage({
   params,

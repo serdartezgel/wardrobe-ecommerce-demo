@@ -1,34 +1,30 @@
-# Memory - Deals Page
+# Memory - Dashboard Page Title Metadata
 
-Last updated: 2026-06-29 14:00 +03:00
+Last updated: 2026-06-30
 
 ## What was built
 
-Added the public `/deals` storefront page.
+Added browser-tab title metadata across the dashboard.
 
-- `app/(shop)/deals/page.tsx` renders Store Settings-backed metadata, a Home > Deals breadcrumb, and a simple vertical stack of current deal banners.
-- `lib/db/queries/deal.queries.ts` fetches active promotions and coupons that are enabled, date-valid, and still under usage limits when a usage limit exists.
-- `components/shop/home/deal-banner.tsx` now exposes a reusable `DealBannerContent` shape plus optional `actionLabel` and `headingLevel` props so homepage and `/deals` can share the banner safely.
-- `app/sitemap.ts` now includes `/deals`.
-- `context/ui-registry.md` and `context/progress-tracker.md` were updated for the page and DealBanner reuse.
+- `app/(dashboard)/layout.tsx` now defines a dashboard route-group title template: page title, then `Dashboard`, then the root Store Settings name suffix.
+- Every `/dashboard/*` page now exports page-specific static `metadata.title`, including overview, catalog pages, orders, customers, discounts, reviews, analytics, management, settings, profile, create product, and detail routes.
+- `context/progress-tracker.md` and `context/ui-registry.md` were updated to record the metadata-only change.
 
 ## Decisions made
 
-The `/deals` page intentionally does not include a product grid, product filters, or URL-param filtering. The user explicitly asked to map active deals and reuse the shop homepage deal banner component.
+Dashboard title metadata uses static operational labels rather than fetching per-record names for detail pages. This keeps tab labels stable and avoids extra database work for metadata.
 
-Deal CTAs point to `/search` with the label "Browse products" because the deals page is a promotional index, not a scoped product listing.
+The root layout continues to own the dynamic Store Settings name suffix, so dashboard titles render as page-specific labels without duplicating the store name.
 
-Active deal eligibility is based on `isActive`, `validFrom <= now`, `validUntil >= now`, and `usageCount < usageLimit` when `usageLimit` is present.
+No UI components were added or changed.
 
 ## Problems solved
 
-The route had previously been excluded from the sitemap because it did not exist. It now exists as a real public route and is included in sitemap generation.
-
-Reusing `DealBanner` required avoiding multiple `h1` elements on `/deals`; the component now supports `headingLevel="h2"` for repeated page sections.
+Dashboard pages previously fell back to the root default browser title, making multiple open dashboard tabs hard to distinguish. Each dashboard route now has a clear page title.
 
 ## Current state
 
-Deals page implementation is complete and verified.
+Dashboard title metadata implementation is complete and verified.
 
 Verification passed:
 
@@ -41,7 +37,7 @@ Verification passed:
 
 ## Next session starts with
 
-Restore memory and inspect the latest committed state. The next likely step is any final demo/manual browser review or project wrap-up request.
+Restore memory and inspect the latest committed state. The project is ready for final manual browser review or the next polish request.
 
 ## Open questions
 

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
+
 import { ProductForm } from "@/components/dashboard/products/product-form";
 import { requireAuth, requireRole } from "@/lib/auth/auth";
 import { getProductFormOptions } from "@/lib/db/queries/product.queries";
+
+export const metadata: Metadata = {
+  title: "New Product",
+};
 
 export default async function NewProductPage() {
   const session = await requireAuth();

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   BadgePercentIcon,
   CalendarClockIcon,
@@ -30,6 +31,10 @@ import {
 interface DiscountsPageProps {
   searchParams: Promise<{ tab?: string | string[] }>;
 }
+
+export const metadata: Metadata = {
+  title: "Discounts",
+};
 
 function parseActiveTab(tab: string | string[] | undefined): DiscountTabValue {
   const value = Array.isArray(tab) ? tab[0] : tab;

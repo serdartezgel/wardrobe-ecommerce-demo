@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   ShieldCheckIcon,
   UserCheckIcon,
@@ -12,6 +13,10 @@ import {
   getManagementKpis,
   getStaffUsers,
 } from "@/lib/db/queries/management.queries";
+
+export const metadata: Metadata = {
+  title: "Management",
+};
 
 export default async function ManagementPage() {
   const session = await requireAuth();
