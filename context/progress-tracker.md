@@ -7,7 +7,7 @@ Update this file after every completed feature. Any AI agent reading this should
 ## Current Status
 
 **Phase:** Phase 10 — Polish
-**Last completed:** 34 Responsive and Error Audit
+**Last completed:** Deals page
 **In progress:** None
 **Next:** Complete
 
@@ -209,3 +209,4 @@ Update this file after every completed feature. Any AI agent reading this should
 - 2026-06-29 - Feature 32 Email Notifications: added `lib/email/order-notifications.tsx`, order confirmation/shipped/return-update React Email templates, and accessibility refinements to the password reset template. Checkout payment confirmation now sends order confirmations after the order becomes `CONFIRMED`; dashboard status changes send shipped and return update emails after successful transitions. Resend sends use `sendEmail()` with idempotency keys, order lifecycle email failures are logged without blocking the completed order mutation, and local email config now includes the Resend test sender.
 - 2026-06-29 - Feature 33 Audit Logging: added `lib/utils/audit.ts` and wired append-only `AuditLog` records into admin/staff mutations for products, categories, brands, collections, orders, customers, discounts, settings, management, inventory stock adjustments, and review moderation. Existing Settings audit tab now receives cross-feature entries with compact changed-field before/after JSON snapshots. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check` with expected CRLF warnings only.
 - 2026-06-29 - Feature 34 Responsive and Error Audit: fixed the shop desktop navbar collision by using a compact menu between `lg` and 1349px that shows only the first 3 dynamic categories and omits Deals, while 1350px+ keeps the full Deals + categories menu and mobile/tablet keeps the hamburger sidebar. Tightened shared dashboard table toolbar/pagination wrapping, mobile dialog scroll constraints, shop mobile sidebar signed-in staff/admin links, checkout pending navigation, generic unexpected server-action error copy, and missing pointer cursor states. Verification passed: `npx tsc --noEmit`, `npm run lint`, `npm run build` with network approval, and `git diff --check` with expected CRLF warnings only.
+- 2026-06-29 - Deals page: added public `/deals` with Store Settings-backed metadata and a simple stack of active promotion/coupon banners, reusing the homepage `DealBanner` component instead of adding a product grid or filter surface. Active deals are enabled, date-valid, and under usage limits where a limit exists.

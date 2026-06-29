@@ -871,11 +871,13 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 
 ### DealBanner
 - **File:** `components/shop/home/deal-banner.tsx`
-- **Used on:** Feature 23 homepage latest deal banner.
-- **Props:** `deal: HomeDeal | null` — active promotion/coupon highlight or null fallback.
+- **Used on:** Feature 23 homepage latest deal banner; public `/deals`.
+- **Props:** `deal: DealBannerContent | null` — active promotion/coupon highlight or null fallback.
 - **Props:** `storeName: string` — fallback badge text when no active deal exists.
+- **Props:** `actionLabel?: string` — optional CTA label, defaults to `Shop Deals`.
+- **Props:** `headingLevel?: "h1" | "h2"` — semantic heading level for homepage hero vs repeated deal banners.
 - **Key classes:** `overflow-hidden rounded-3xl border border-border bg-card`, `p-6 md:p-8`, `font-heading text-4xl font-bold text-foreground md:text-5xl`, `rounded-3xl border border-primary/20 bg-primary/10 p-6 text-primary`
-- **Notes:** Homepage hero-style deal section. Uses a neutral card surface with token-based primary accents and links to `/deals`.
+- **Notes:** Homepage hero-style deal section. Uses a neutral card surface with token-based primary accents. `/deals` maps active promotions and coupons into this component with `headingLevel="h2"` and a browse-products CTA instead of adding a product grid/filter surface.
 
 ### ProductRowSection
 - **File:** `components/shop/home/product-row-section.tsx`
@@ -1208,3 +1210,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-29 | TransactionalEmailTemplates | Feature 32 added | React Email templates for password reset, order confirmation, shipped update, and return update, all routed through the shared Resend wrapper. |
 | 2026-06-29 | None | Feature 33 added | Audit logging centralized backend mutation records and reused the existing Settings audit log table without adding or updating custom UI components. |
 | 2026-06-29 | Navbar, CategoryMenu, MobileSidebar, DataTable | Feature 34 polished | Responsive/error audit fixed the compact desktop shop nav collision, staff/admin mobile sidebar account state, dashboard table wrapping, and shared polish states without adding new custom UI components. |
+| 2026-06-29 | DealBanner | Deals page added | Public `/deals` now maps active promotions and coupons into the existing homepage deal banner component without adding a product grid or filter surface. |

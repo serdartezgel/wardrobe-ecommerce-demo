@@ -3,14 +3,28 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { HomeDeal } from "@/lib/db/queries/home.queries";
 
-type DealBannerProps = {
-  deal: HomeDeal | null;
-  storeName: string;
+export type DealBannerContent = {
+  label: string;
+  title: string;
+  description: string;
+  href: string;
+  badge: string;
 };
 
-export function DealBanner({ deal, storeName }: DealBannerProps) {
+type DealBannerProps = {
+  deal: DealBannerContent | null;
+  storeName: string;
+  actionLabel?: string;
+  headingLevel?: "h1" | "h2";
+};
+
+export function DealBanner({
+  deal,
+  storeName,
+  actionLabel = "Shop Deals",
+  headingLevel = "h1",
+}: DealBannerProps) {
   const banner = deal ?? {
     label: "Latest Deal",
     title: "Seasonal savings are landing soon.",
@@ -19,6 +33,7 @@ export function DealBanner({ deal, storeName }: DealBannerProps) {
     href: "/deals",
     badge: storeName,
   };
+  const Heading = headingLevel;
 
   return (
     <section className="overflow-hidden rounded-3xl border border-border bg-card">
@@ -31,16 +46,16 @@ export function DealBanner({ deal, storeName }: DealBannerProps) {
             </Badge>
           </div>
           <div className="flex flex-col gap-3">
-            <h1 className="max-w-3xl font-heading text-4xl font-bold text-foreground md:text-5xl">
+            <Heading className="max-w-3xl font-heading text-4xl font-bold text-foreground md:text-5xl">
               {banner.title}
-            </h1>
+            </Heading>
             <p className="max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">
               {banner.description}
             </p>
           </div>
           <Button asChild className="w-fit cursor-pointer">
             <Link href={banner.href}>
-              Shop Deals
+              {actionLabel}
               <ArrowRightIcon data-icon="inline-end" />
             </Link>
           </Button>
