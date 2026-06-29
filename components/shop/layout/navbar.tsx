@@ -54,7 +54,7 @@ export function Navbar({
   const guestCartSummary = useCartSummary();
   const itemCount =
     user?.role === "customer"
-      ? cartItemCount ?? 0
+      ? (cartItemCount ?? 0)
       : user
         ? 0
         : guestCartSummary.itemCount;
@@ -63,7 +63,14 @@ export function Navbar({
     <header className="sticky top-0 z-50 h-16 border-b border-border bg-background">
       <div className="relative mx-auto flex h-full max-w-screen-2xl items-center justify-between px-4 md:px-6 lg:px-8">
         <div className="flex min-w-0 flex-1 items-center justify-start">
-          <div className="hidden lg:block">
+          <div className="hidden min-[1024px]:max-[1349px]:block">
+            <CategoryMenu
+              categories={categories}
+              maxCategories={3}
+              showDeals={false}
+            />
+          </div>
+          <div className="hidden min-[1350px]:block">
             <CategoryMenu categories={categories} />
           </div>
           <div className="lg:hidden">
@@ -87,7 +94,7 @@ export function Navbar({
 
         <Link
           href="/"
-          className="absolute left-1/2 -translate-x-1/2 font-heading text-2xl font-bold uppercase tracking-normal text-primary"
+          className="absolute left-1/2 max-w-40 -translate-x-1/2 truncate font-heading text-2xl font-bold uppercase tracking-normal text-primary sm:max-w-64 lg:max-w-80"
         >
           {branding.name}
         </Link>
@@ -104,10 +111,12 @@ export function Navbar({
               <SearchIcon />
             </Button>
           </SearchDrawer>
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <ThemeToggle />
           </div>
-          <UserMenu user={user} />
+          <div className="hidden lg:block">
+            <UserMenu user={user} />
+          </div>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

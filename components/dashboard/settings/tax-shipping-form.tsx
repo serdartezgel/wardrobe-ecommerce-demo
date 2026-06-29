@@ -118,6 +118,7 @@ export function TaxShippingForm({ settings }: TaxShippingFormProps) {
                 <Button
                   type="button"
                   variant="outline"
+                  className="cursor-pointer"
                   onClick={() =>
                     append({
                       id: crypto.randomUUID(),
@@ -146,7 +147,7 @@ export function TaxShippingForm({ settings }: TaxShippingFormProps) {
           </FieldGroup>
         </CardContent>
         <CardFooter className="justify-end border-t">
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" className="cursor-pointer" disabled={isPending}>
             {isPending ? (
               <Spinner data-icon="inline-start" />
             ) : (

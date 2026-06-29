@@ -23,7 +23,11 @@ export default function ErrorPage({
           Try again in a moment. If it keeps happening, head back home and
           continue browsing from there.
         </p>
-        <Button type="button" onClick={() => unstable_retry()}>
+        <Button
+          type="button"
+          className="cursor-pointer"
+          onClick={() => unstable_retry()}
+        >
           Try again
         </Button>
       </section>

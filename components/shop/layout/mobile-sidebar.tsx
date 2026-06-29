@@ -136,6 +136,12 @@ export function MobileSidebar({
                   </Link>
                 </SheetClose>
               </>
+            ) : user ? (
+              <SheetClose asChild>
+                <Link href="/dashboard" className="text-sm font-medium">
+                  Dashboard
+                </Link>
+              </SheetClose>
             ) : (
               <>
                 <SheetClose asChild>

@@ -21,11 +21,12 @@ export function DataTablePagination<TData>({
         {table.getFilteredRowModel().rows.length} row
         {table.getFilteredRowModel().rows.length === 1 ? "" : "s"}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           type="button"
           variant="outline"
           size="sm"
+          className="cursor-pointer"
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
@@ -40,6 +41,7 @@ export function DataTablePagination<TData>({
           type="button"
           variant="outline"
           size="sm"
+          className="cursor-pointer"
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >

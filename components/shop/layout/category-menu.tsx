@@ -13,24 +13,37 @@ import {
 
 type CategoryMenuProps = {
   categories: ShopCategory[];
+  maxCategories?: number;
+  showDeals?: boolean;
 };
 
-export function CategoryMenu({ categories }: CategoryMenuProps) {
+export function CategoryMenu({
+  categories,
+  maxCategories,
+  showDeals = true,
+}: CategoryMenuProps) {
+  const visibleCategories =
+    typeof maxCategories === "number"
+      ? categories.slice(0, maxCategories)
+      : categories;
+
   return (
     <NavigationMenu viewport={false}>
       <NavigationMenuList>
-        <NavigationMenuItem>
-          <NavigationMenuLink asChild>
-            <Link
-              href="/deals"
-              className="font-medium hover:bg-primary/10 hover:text-primary"
-            >
-              <TagIcon data-icon="inline-start" />
-              Deals
-            </Link>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
-        {categories.map((category) => (
+        {showDeals && (
+          <NavigationMenuItem>
+            <NavigationMenuLink asChild>
+              <Link
+                href="/deals"
+                className="font-medium hover:bg-primary/10 hover:text-primary"
+              >
+                <TagIcon data-icon="inline-start" />
+                Deals
+              </Link>
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        )}
+        {visibleCategories.map((category) => (
           <NavigationMenuItem key={category.id}>
             <NavigationMenuTrigger className="data-open:bg-primary/10 data-open:text-primary data-popup-open:bg-primary/10 data-popup-open:text-primary">
               {category.name}

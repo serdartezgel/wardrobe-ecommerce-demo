@@ -134,7 +134,7 @@ export function CategoryFormDialog({
         onOpenChange(open);
       }}
     >
-      <DialogContent className="overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
             {category ? "Edit Category" : "Add Category"}

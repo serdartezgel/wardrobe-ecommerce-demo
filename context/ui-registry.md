@@ -92,14 +92,16 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Props:** `isCartOpen: boolean` — cart panel state for `aria-expanded`.
 - **Props:** `onCartOpenChange: (open: boolean) => void` — toggles the cart panel.
 - **Key classes:** `sticky top-0 z-50 h-16`, `border-b border-border bg-background`, `absolute left-1/2 -translate-x-1/2`, `font-heading text-2xl font-bold uppercase tracking-normal text-primary`, `cursor-pointer`
-- **Notes:** Three-zone shop nav. Store name comes from Store Settings, is absolutely centered, uppercase, and primary-colored. Right-side icon actions use shadcn `Tooltip`; guest account icon links directly to `/sign-in`, while authenticated customers get Profile, Orders, Addresses, Wishlist, and destructive Sign Out. Account dropdown items use primary-tint focus colors to match the category menus. Theme toggle is desktop-only here and moves to `MobileSidebar` on mobile. User sign-out uses Better Auth client sign-out plus router refresh.
+- **Notes:** Three-zone shop nav. Store name comes from Store Settings, is absolutely centered, uppercase, primary-colored, and truncates before colliding with the action zones. Right-side icon actions use shadcn `Tooltip`; guest account icon links directly to `/sign-in`, while authenticated customers get Profile, Orders, Addresses, Wishlist, and destructive Sign Out. Account dropdown items use primary-tint focus colors to match the category menus. Theme toggle and account menu are desktop-only here and move to `MobileSidebar` on mobile. User sign-out uses Better Auth client sign-out plus router refresh.
 
 ### CategoryMenu
 - **File:** `components/shop/layout/category-menu.tsx`
 - **Used on:** Desktop shop navbar.
 - **Props:** `categories: ShopCategory[]` — top-level categories with nested children.
+- **Props:** `maxCategories?: number` — optional cap for compact desktop navigation.
+- **Props:** `showDeals?: boolean` — controls whether the static `/deals` entry is rendered.
 - **Key classes:** `w-120`, `grid-cols-2 gap-3`, `data-open:bg-primary/10 data-open:text-primary`, `data-popup-open:bg-primary/10 data-popup-open:text-primary`, `hover:bg-primary/10 hover:text-primary`, `rounded-2xl border border-primary/20 bg-primary/10 p-4 hover:bg-primary/15`, `font-heading text-lg font-semibold text-primary`, `text-sm text-muted-foreground`
-- **Notes:** Renders static `/deals` first, then dynamic level-1 categories via shadcn `NavigationMenu`. Open category triggers, dropdown links, and the dropdown hero link use a primary-tinted treatment to make active menus feel more polished while staying token-based. Level-2 and level-3 links are shown inside dropdown panels.
+- **Notes:** Renders static `/deals` first, then dynamic level-1 categories via shadcn `NavigationMenu` by default. The compact desktop navbar uses `showDeals={false}` and `maxCategories={3}` between `lg` and 1349px so the centered brand does not overlap navigation. Open category triggers, dropdown links, and the dropdown hero link use a primary-tinted treatment to make active menus feel more polished while staying token-based. Level-2 and level-3 links are shown inside dropdown panels.
 
 ### MobileSidebar
 - **File:** `components/shop/layout/mobile-sidebar.tsx`
@@ -109,7 +111,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Props:** `user: ShopUser` — account links for guest/customer state.
 - **Props:** `children: ReactNode` — hamburger trigger.
 - **Key classes:** `border-b border-border p-4`, `flex flex-1 flex-col gap-5 overflow-y-auto p-4`, `rounded-2xl`, `hover:bg-muted`, `text-sm font-medium`
-- **Notes:** Uses shadcn `Sheet` from the left and Radix `Accordion`; does not use the dashboard Sidebar component. Contains the mobile theme toggle.
+- **Notes:** Uses shadcn `Sheet` from the left and Radix `Accordion`; does not use the dashboard Sidebar component. Contains the mobile theme toggle. Customer sessions show account links, admin/staff sessions show a Dashboard link, and guests show Sign In/Create Account.
 
 ### SearchDrawer
 - **File:** `components/shop/layout/search-drawer.tsx`
@@ -193,7 +195,7 @@ _(Agent populates this section during the build. Do not add placeholder entries.
 - **Props:** `table: Table<TData>` — fully configured TanStack table instance; wrapper never receives raw rows or columns.
 - **Props:** `toolbarFilters?: ReactNode` — optional table-specific filter controls rendered beside global search.
 - **Key classes:** `flex flex-col gap-4`, `rounded-3xl border border-border bg-card`, `h-24 text-center text-muted-foreground`
-- **Notes:** Pure client render wrapper. Owns the global search input, column visibility dropdown, table shell, empty state, and pagination. Dashboard feature tables must configure TanStack state client-side and pass the table instance in; never use manual pagination/sorting/filtering. Search resets pagination to the first page. Because `reactCompiler: true` is enabled and TanStack Table exposes compiler-incompatible mutable APIs, shared table files use `use no memo` so table state updates render visually.
+- **Notes:** Pure client render wrapper. Owns the global search input, column visibility dropdown, table shell, empty state, and pagination. Dashboard feature tables must configure TanStack state client-side and pass the table instance in; never use manual pagination/sorting/filtering. Search resets pagination to the first page. Toolbar filters wrap on narrow screens and pagination controls can wrap instead of squeezing the layout. Because `reactCompiler: true` is enabled and TanStack Table exposes compiler-incompatible mutable APIs, shared table files use `use no memo` so table state updates render visually.
 
 ### SettingsTabs
 - **File:** `components/dashboard/settings/settings-tabs.tsx`
@@ -1205,3 +1207,4 @@ _(Agent appends one line here after each session in which a component was added 
 | 2026-06-29 | None | Feature 31 added | SEO implementation changed metadata, JSON-LD, sitemap, and robots behavior without adding or updating custom UI components. |
 | 2026-06-29 | TransactionalEmailTemplates | Feature 32 added | React Email templates for password reset, order confirmation, shipped update, and return update, all routed through the shared Resend wrapper. |
 | 2026-06-29 | None | Feature 33 added | Audit logging centralized backend mutation records and reused the existing Settings audit log table without adding or updating custom UI components. |
+| 2026-06-29 | Navbar, CategoryMenu, MobileSidebar, DataTable | Feature 34 polished | Responsive/error audit fixed the compact desktop shop nav collision, staff/admin mobile sidebar account state, dashboard table wrapping, and shared polish states without adding new custom UI components. |

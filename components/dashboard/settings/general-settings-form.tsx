@@ -194,7 +194,7 @@ export function GeneralSettingsForm({ settings }: GeneralSettingsFormProps) {
           </FieldGroup>
         </CardContent>
         <CardFooter className="justify-end border-t">
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" className="cursor-pointer" disabled={isPending}>
             {isPending ? (
               <Spinner data-icon="inline-start" />
             ) : (

@@ -58,7 +58,11 @@ const handleError = (error: unknown, responseType: ResponseType = "server") => {
 
   if (error instanceof Error) {
     logger.error(error.message);
-    return formatResponse(responseType, 500, error.message);
+    return formatResponse(
+      responseType,
+      500,
+      "Something went wrong. Please try again."
+    );
   }
 
   logger.error({ err: error }, "An unexpected error has occurred.");

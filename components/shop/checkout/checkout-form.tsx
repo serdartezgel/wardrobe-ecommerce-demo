@@ -321,6 +321,7 @@ export function CheckoutForm({ checkout, publishableKey }: CheckoutFormProps) {
                 <Button
                   type="button"
                   className="cursor-pointer"
+                  disabled={isPending}
                   onClick={() => void goToShipping()}
                 >
                   Continue
@@ -331,6 +332,7 @@ export function CheckoutForm({ checkout, publishableKey }: CheckoutFormProps) {
                 <Button
                   type="button"
                   className="cursor-pointer"
+                  disabled={isPending}
                   onClick={() => void goToPayment()}
                 >
                   Review Order

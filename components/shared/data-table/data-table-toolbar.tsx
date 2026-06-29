@@ -40,8 +40,8 @@ export function DataTableToolbar<TData>({
   const globalFilter = table.getState().globalFilter;
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
           value={typeof globalFilter === "string" ? globalFilter : ""}
           onChange={(event) => {
@@ -49,11 +49,11 @@ export function DataTableToolbar<TData>({
             table.setGlobalFilter(event.target.value);
           }}
           placeholder="Search table..."
-          className="sm:w-80"
+          className="w-full sm:w-80"
         />
         {children}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="cursor-pointer">
